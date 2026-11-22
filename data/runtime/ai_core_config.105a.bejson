@@ -1,0 +1,99 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "AIGlobalConfig"
+  ],
+  "Fields": [
+    {
+      "name": "setting_key",
+      "type": "string",
+      "field_uuid": "3b72c87f-6614-4f67-8749-7b18235c1f3f"
+    },
+    {
+      "name": "setting_value_json",
+      "type": "string",
+      "field_uuid": "65c6c05e-e884-4d35-971e-37a2157d1d83"
+    },
+    {
+      "name": "setting_type_label",
+      "type": "string",
+      "field_uuid": "9579855d-ff63-49a6-ac03-208a2e173d13"
+    }
+  ],
+  "Values": [
+    [
+      "0eefdaed-427e-4966-82ea-b4afbcf450f2",
+      "tooling_enabled",
+      "false",
+      "bool"
+    ],
+    [
+      "48a2d7b8-0ccf-4a8c-8185-ff57a5ed8eb6",
+      "active_tooling_system",
+      "\"interactions_tools\"",
+      "str"
+    ],
+    [
+      "869807a1-6d98-4664-a693-41708c1f1ccd",
+      "default_provider",
+      "\"geminirest\"",
+      "str"
+    ],
+    [
+      "80504879-e220-4a46-9e27-462e6eff8306",
+      "default_model",
+      "\"gemini-3.8-flash\"",
+      "str"
+    ],
+    [
+      "8f6eb6aa-5648-48e8-9152-c03a9d4efe39",
+      "max_tool_roundtrips",
+      "5",
+      "int"
+    ],
+    [
+      "5acd81d1-2964-4243-88e1-f694bb9721b8",
+      "stdout_routing",
+      "false",
+      "bool"
+    ],
+    [
+      "466e799a-e724-4a46-9d94-1c48354de30d",
+      "global_pre_parser_enabled",
+      "false",
+      "bool"
+    ],
+    [
+      "3d092236-f7cb-4679-8547-c98a746584e6",
+      "global_post_parser_enabled",
+      "false",
+      "bool"
+    ],
+    [
+      "5cf10a89-ffc9-4f5d-96ee-1fa97704a41f",
+      "extension_parser_enabled",
+      "false",
+      "bool"
+    ],
+    [
+      "0fb6cc6e-01ee-4bb1-bf8f-aaa9e29320db",
+      "renderer_enabled",
+      "false",
+      "bool"
+    ],
+    [
+      "4b643201-0f32-4af3-9e12-544f7167fbe1",
+      "active_renderer",
+      "\"default\"",
+      "str"
+    ],
+    [
+      "db4da5ae-f789-4ef4-977a-4ca711d583a0",
+      "plugins_enabled",
+      "false",
+      "bool"
+    ]
+  ]
+}

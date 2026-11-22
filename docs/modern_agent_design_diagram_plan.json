@@ -1,0 +1,320 @@
+{
+  "diagramId": "diag_modern_agent_core",
+  "name": "Modern Hardened Agent Core Architecture",
+  "description": "6-Tier Hardened Asynchronous Terminal Agent with Multi-Session Concurrency, Resilient PID Locking, and Hierarchical Config Gates.",
+  "shapes": [
+    {
+      "id": "s_launcher",
+      "tempId": "s_launcher",
+      "label": "Root Launcher",
+      "text": "run_agent.py entry point and terminal CLI interface.",
+      "kind": "rect",
+      "sizeClass": "medium",
+      "color": "#d9d9d9",
+      "fontColor": "auto",
+      "cx": 400,
+      "cy": 200,
+      "parentId": null,
+      "parentTempId": null
+    },
+    {
+      "id": "s_event_loop",
+      "tempId": "s_event_loop",
+      "label": "Event Loop Orchestrator",
+      "text": "Async single-threaded loop runner with POSIX signal interception.",
+      "kind": "rect",
+      "sizeClass": "medium",
+      "color": "#b3b3b3",
+      "fontColor": "auto",
+      "cx": 750,
+      "cy": 200,
+      "parentId": "s_launcher",
+      "parentTempId": "s_launcher"
+    },
+    {
+      "id": "s_gatekeeper",
+      "tempId": "s_gatekeeper",
+      "label": "Action Security Gatekeeper",
+      "text": "Unified AST evaluator, deny-lists, and delegation capability tokens.",
+      "kind": "rect",
+      "sizeClass": "medium",
+      "color": "#b3b3b3",
+      "fontColor": "auto",
+      "cx": 350,
+      "cy": 550,
+      "parentId": "s_event_loop",
+      "parentTempId": "s_event_loop"
+    },
+    {
+      "id": "s_provider",
+      "tempId": "s_provider",
+      "label": "Transport Dispatch Client",
+      "text": "Zero-SDK provider client with out-of-band header authentication.",
+      "kind": "rect",
+      "sizeClass": "medium",
+      "color": "#b3b3b3",
+      "fontColor": "auto",
+      "cx": 650,
+      "cy": 550,
+      "parentId": "s_event_loop",
+      "parentTempId": "s_event_loop"
+    },
+    {
+      "id": "s_stream",
+      "tempId": "s_stream",
+      "label": "Bounded Stream Accumulator",
+      "text": "Token-bounded circular stream buffer with TCP window backpressure.",
+      "kind": "rect",
+      "sizeClass": "small",
+      "color": "#8c8c8c",
+      "fontColor": "auto",
+      "cx": 950,
+      "cy": 550,
+      "parentId": "s_provider",
+      "parentTempId": "s_provider"
+    },
+    {
+      "id": "s_supervisor",
+      "tempId": "s_supervisor",
+      "label": "Process Tree Supervisor",
+      "text": "Linux process group (setpgid) supervisor with cascading SIGKILL reapers.",
+      "kind": "rect",
+      "sizeClass": "medium",
+      "color": "#b3b3b3",
+      "fontColor": "auto",
+      "cx": 350,
+      "cy": 900,
+      "parentId": "s_gatekeeper",
+      "parentTempId": "s_gatekeeper"
+    },
+    {
+      "id": "s_multi_session",
+      "tempId": "s_multi_session",
+      "label": "Multi-Session Manager",
+      "text": "Native multi-session multiplexer managing isolated contexts by UUID.",
+      "kind": "rect",
+      "sizeClass": "medium",
+      "color": "#b3b3b3",
+      "fontColor": "auto",
+      "cx": 650,
+      "cy": 900,
+      "parentId": "s_event_loop",
+      "parentTempId": "s_event_loop"
+    },
+    {
+      "id": "s_turn_graph",
+      "tempId": "s_turn_graph",
+      "label": "Turn Graph Engine",
+      "text": "Immutable graph nodes with side-effect revert locking.",
+      "kind": "rect",
+      "sizeClass": "small",
+      "color": "#8c8c8c",
+      "fontColor": "auto",
+      "cx": 950,
+      "cy": 900,
+      "parentId": "s_multi_session",
+      "parentTempId": "s_multi_session"
+    },
+    {
+      "id": "s_resilient_lock",
+      "tempId": "s_resilient_lock",
+      "label": "Resilient PID Lock",
+      "text": "Two-tier path locking with /proc/<pid> liveness check and stale break.",
+      "kind": "rect",
+      "sizeClass": "medium",
+      "color": "#b3b3b3",
+      "fontColor": "auto",
+      "cx": 400,
+      "cy": 1250,
+      "parentId": "s_multi_session",
+      "parentTempId": "s_multi_session"
+    },
+    {
+      "id": "s_mfdb_store",
+      "tempId": "s_mfdb_store",
+      "label": "Format 105 MFDB Cluster",
+      "text": "105a master manifest and 8 entity tables with SHA-256 row checksums.",
+      "kind": "rect",
+      "sizeClass": "medium",
+      "color": "#b3b3b3",
+      "fontColor": "auto",
+      "cx": 750,
+      "cy": 1250,
+      "parentId": "s_multi_session",
+      "parentTempId": "s_multi_session"
+    },
+    {
+      "id": "s_engine_router",
+      "tempId": "s_engine_router",
+      "label": "Dynamic Engine Router",
+      "text": "Microkernel SPI registry with zero-code switch flipping and fallbacks.",
+      "kind": "rect",
+      "sizeClass": "medium",
+      "color": "#b3b3b3",
+      "fontColor": "auto",
+      "cx": 400,
+      "cy": 1600,
+      "parentId": "s_event_loop",
+      "parentTempId": "s_event_loop"
+    },
+    {
+      "id": "s_hier_gates",
+      "tempId": "s_hier_gates",
+      "label": "Hierarchical Feature Gates",
+      "text": "N-tier recursive config gates with automatic ancestor cascade quarantine.",
+      "kind": "rect",
+      "sizeClass": "medium",
+      "color": "#b3b3b3",
+      "fontColor": "auto",
+      "cx": 750,
+      "cy": 1600,
+      "parentId": "s_engine_router",
+      "parentTempId": "s_engine_router"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "c_launch_to_loop",
+      "from": "s_launcher",
+      "to": "s_event_loop",
+      "fromTempId": "s_launcher",
+      "toTempId": "s_event_loop",
+      "flow": "forward"
+    },
+    {
+      "id": "c_loop_to_provider",
+      "from": "s_event_loop",
+      "to": "s_provider",
+      "fromTempId": "s_event_loop",
+      "toTempId": "s_provider",
+      "flow": "forward"
+    },
+    {
+      "id": "c_provider_to_stream",
+      "from": "s_provider",
+      "to": "s_stream",
+      "fromTempId": "s_provider",
+      "toTempId": "s_stream",
+      "flow": "forward"
+    },
+    {
+      "id": "c_loop_to_gate",
+      "from": "s_event_loop",
+      "to": "s_gatekeeper",
+      "fromTempId": "s_event_loop",
+      "toTempId": "s_gatekeeper",
+      "flow": "forward"
+    },
+    {
+      "id": "c_gate_to_super",
+      "from": "s_gatekeeper",
+      "to": "s_supervisor",
+      "fromTempId": "s_gatekeeper",
+      "toTempId": "s_supervisor",
+      "flow": "forward"
+    },
+    {
+      "id": "c_loop_to_session",
+      "from": "s_event_loop",
+      "to": "s_multi_session",
+      "fromTempId": "s_event_loop",
+      "toTempId": "s_multi_session",
+      "flow": "forward"
+    },
+    {
+      "id": "c_session_to_turn",
+      "from": "s_multi_session",
+      "to": "s_turn_graph",
+      "fromTempId": "s_multi_session",
+      "toTempId": "s_turn_graph",
+      "flow": "forward"
+    },
+    {
+      "id": "c_session_to_lock",
+      "from": "s_multi_session",
+      "to": "s_resilient_lock",
+      "fromTempId": "s_multi_session",
+      "toTempId": "s_resilient_lock",
+      "flow": "forward"
+    },
+    {
+      "id": "c_session_to_mfdb",
+      "from": "s_multi_session",
+      "to": "s_mfdb_store",
+      "fromTempId": "s_multi_session",
+      "toTempId": "s_mfdb_store",
+      "flow": "forward"
+    },
+    {
+      "id": "c_lock_to_mfdb",
+      "from": "s_resilient_lock",
+      "to": "s_mfdb_store",
+      "fromTempId": "s_resilient_lock",
+      "toTempId": "s_mfdb_store",
+      "flow": "bidirectional"
+    },
+    {
+      "id": "c_loop_to_router",
+      "from": "s_event_loop",
+      "to": "s_engine_router",
+      "fromTempId": "s_event_loop",
+      "toTempId": "s_engine_router",
+      "flow": "forward"
+    },
+    {
+      "id": "c_router_to_gates",
+      "from": "s_engine_router",
+      "to": "s_hier_gates",
+      "fromTempId": "s_engine_router",
+      "toTempId": "s_hier_gates",
+      "flow": "forward"
+    }
+  ],
+  "territories": [
+    {
+      "id": "t_tier6",
+      "kind": "rect",
+      "cx": 575,
+      "cy": 200,
+      "size": 280,
+      "label": "Host Entry & Event Loop (Tier 6)",
+      "color": "#DE2626"
+    },
+    {
+      "id": "t_tier45",
+      "kind": "rect",
+      "cx": 650,
+      "cy": 550,
+      "size": 280,
+      "label": "Action Security & Transport (Tiers 4 & 5)",
+      "color": "#000000"
+    },
+    {
+      "id": "t_tier23",
+      "kind": "rect",
+      "cx": 650,
+      "cy": 900,
+      "size": 280,
+      "label": "Multi-Session & Process Supervisor (Tiers 2 & 3)",
+      "color": "#404040"
+    },
+    {
+      "id": "t_tier1",
+      "kind": "rect",
+      "cx": 575,
+      "cy": 1250,
+      "size": 280,
+      "label": "Persistence & Resilient Locking (Tier 1)",
+      "color": "#DE2626"
+    },
+    {
+      "id": "t_tier_gates",
+      "kind": "rect",
+      "cx": 575,
+      "cy": 1600,
+      "size": 280,
+      "label": "Microkernel SPI & Hierarchical Gating",
+      "color": "#000000"
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "session_registry"
+  ],
+  "Fields": [
+    {
+      "name": "sess_working_directory_path",
+      "type": "string",
+      "field_uuid": "968de48a-8b05-47d6-856e-2821a0a91ba8"
+    },
+    {
+      "name": "sess_state_enum",
+      "type": "string",
+      "field_uuid": "3c9952d3-868e-4dfb-a286-b525fae1bfea"
+    },
+    {
+      "name": "sess_head_turn_uuid",
+      "type": "string",
+      "field_uuid": "03461d6b-0032-45e4-bbf9-44a94ced5924"
+    },
+    {
+      "name": "sess_owner_pid",
+      "type": "integer",
+      "field_uuid": "23232c78-298c-48d0-b819-0a4afcd9b685"
+    },
+    {
+      "name": "sess_owner_start_ticks",
+      "type": "integer",
+      "field_uuid": "582d3a31-e9f4-4a8a-b561-08557af9bc55"
+    },
+    {
+      "name": "sess_context_version",
+      "type": "integer",
+      "field_uuid": "a1c7a69c-c792-44b6-9ec0-c7d00012f348"
+    },
+    {
+      "name": "sess_created_at",
+      "type": "string",
+      "field_uuid": "5edfcbf1-2677-45c0-9258-262ba513c55a"
+    },
+    {
+      "name": "sess_updated_at",
+      "type": "string",
+      "field_uuid": "51b1d641-c243-41fe-9973-7f38fb6cac43"
+    },
+    {
+      "name": "sess_row_sha256_digest",
+      "type": "string",
+      "field_uuid": "7a8f159d-bf4b-4f59-b547-74ece3307e2a"
+    }
+  ],
+  "Values": [
+    [
+      "6ed51ff7-923b-4779-8b7e-1a59ec745e9c",
+      "/storage/emulated/0/Admin/Dev/Repos/Modern Agent/updates/Modern_Agent_Design-V10102-PKG102/data/sessions/6ed51ff7-923b-4779-8b7e-1a59ec745e9c/workspace",
+      "TERMINATED",
+      "f8fcea6d-fa2e-4153-9f59-7f561ebccb4e",
+      6022,
+      1052105,
+      9,
+      "2026-11-19T05:45:27.663829+00:00",
+      "2026-11-19T05:47:05.075382+00:00",
+      "eb3ff13bb41cb3fb6dc859983fed34448b0194f42e5f55eeac0dd9b6723588ae"
+    ],
+    [
+      "5d9fcab8-2658-4389-858a-e9df891ac450",
+      "/storage/emulated/0/Admin/Dev/Repos/Modern Agent/updates/Modern_Agent_Design-V10102-PKG102/data/sessions/5d9fcab8-2658-4389-858a-e9df891ac450/workspace",
+      "TERMINATED",
+      "b3451080-be0a-48b6-a9d2-66a042ff8f27",
+      8712,
+      1099973,
+      11,
+      "2026-11-19T05:53:26.832470+00:00",
+      "2026-11-19T05:53:39.302435+00:00",
+      "627bdbd33dc19aef1d2e8ccf05117bae05bd059cf01d9499c4972f576bf292d4"
+    ],
+    [
+      "5fa1f78c-8abb-4888-bf30-f5622c3d5430",
+      "/storage/emulated/0/Admin/Dev/Repos/Modern Agent/updates/Modern_Agent_Design-V10102-PKG102/data/sessions/5fa1f78c-8abb-4888-bf30-f5622c3d5430/workspace",
+      "TERMINATED",
+      "43317dc0-bf48-43c5-848e-d041a6d9f331",
+      8496,
+      1701628,
+      9,
+      "2026-11-19T07:33:43.022114+00:00",
+      "2026-11-19T07:33:55.099125+00:00",
+      "f3277ead21b1309b90ae55e118ddeb0189139888b94cc63b238cea04315c7600"
+    ],
+    [
+      "a96ad115-44f9-4ad5-bcbf-465038355a52",
+      "/storage/emulated/0/Admin/Dev/Repos/Modern Agent/data/sessions/a96ad115-44f9-4ad5-bcbf-465038355a52/workspace",
+      "TERMINATED",
+      "aba3d573-5f17-474f-983f-47094d6fe6ed",
+      15069,
+      2355631,
+      9,
+      "2026-11-19T09:22:43.241887+00:00",
+      "2026-11-19T09:23:00.248806+00:00",
+      "96c73c902417bf8243661ad536dc07b585fea7732eee608e6aa504b0cf5fda45"
+    ],
+    [
+      "a7ec852b-22ca-4875-b1c7-9a97d4739728",
+      "/storage/emulated/0/Admin/Dev/Repos/Modern Agent/data/sessions/a7ec852b-22ca-4875-b1c7-9a97d4739728/workspace",
+      "TERMINATED",
+      "3ac85982-8d23-4b6a-ab94-0f57fde68c37",
+      15786,
+      2371418,
+      38,
+      "2026-11-19T09:25:21.117580+00:00",
+      "2026-11-19T09:25:37.887424+00:00",
+      "a8022a1a720da9388107998cd86954c8293a116455f784ebb4dc863ac70257c0"
+    ],
+    [
+      "e9aaf767-b37a-4dc5-b38d-df0405afcb92",
+      "/storage/emulated/0/Admin/Dev/Repos/Modern Agent/data/sessions/e9aaf767-b37a-4dc5-b38d-df0405afcb92/workspace",
+      "TERMINATED",
+      "baaa256c-de88-4888-9df3-339c9a09005c",
+      15943,
+      2377241,
+      56,
+      "2026-11-19T09:26:19.201427+00:00",
+      "2026-11-19T09:26:39.499050+00:00",
+      "dda89352b0524eae89e713f24b784af1f6dc01c62b345e4bfcc07127769a12d9"
+    ],
+    [
+      "e4f2a71a-f3cc-4bfd-8fda-b15a940e9153",
+      "/storage/emulated/0/Admin/Dev/Repos/Modern_Agent/data/sessions/e4f2a71a-f3cc-4bfd-8fda-b15a940e9153/workspace",
+      "TERMINATED",
+      "58f3aad6-e24f-4f37-b181-968c9b904b4f",
+      7354,
+      6267452,
+      9,
+      "2026-11-22T03:30:22.400925+00:00",
+      "2026-11-22T03:32:26.563648+00:00",
+      "e712333742f7f94989eb826d6db8566bf8cd26110e7c3826e2626d2959d13ebd"
+    ],
+    [
+      "07af45e8-75ca-4f49-b0e1-72b34afbec80",
+      "/storage/emulated/0/Admin/Dev/Repos/Modern_Agent/data/sessions/07af45e8-75ca-4f49-b0e1-72b34afbec80/workspace",
+      "STREAMING_RESPONSE",
+      "45632893-8a1d-4ce8-ad66-c1371535e503",
+      8961,
+      6283704,
+      5,
+      "2026-11-22T03:33:04.089245+00:00",
+      "2026-11-22T03:33:04.551762+00:00",
+      "be029c9ba6f0971aac5a9ae461a778ac42cc4de780d095c80329193181c63460"
+    ],
+    [
+      "d80713e8-9fc7-427d-9338-671b5d3abc34",
+      "/storage/emulated/0/Admin/Dev/Repos/Modern_Agent/data/sessions/d80713e8-9fc7-427d-9338-671b5d3abc34/workspace",
+      "TERMINATED",
+      "06c4adef-610e-43b7-9d10-88e72d8cec14",
+      9171,
+      6296177,
+      28,
+      "2026-11-22T03:35:08.788958+00:00",
+      "2026-11-22T03:35:15.441641+00:00",
+      "a6ec219bd5afcefff127bd0d01f27456a872960c850d75111bb09cd62ab884c2"
+    ],
+    [
+      "fbb6f8fe-321c-4785-bb35-b5845bbf6d58",
+      "/storage/emulated/0/Admin/Dev/Repos/Modern_Agent/data/sessions/fbb6f8fe-321c-4785-bb35-b5845bbf6d58/workspace",
+      "TERMINATED",
+      "7916b86d-4a73-4c2f-83b5-3823e64f1a12",
+      13577,
+      6345669,
+      27,
+      "2026-11-22T03:43:25.474671+00:00",
+      "2026-11-22T03:43:40.303109+00:00",
+      "a798915c65498585d34ea27a81ea4d97f19701022fe19769fefd39ebd43c92e1"
+    ]
+  ]
+}

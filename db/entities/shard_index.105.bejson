@@ -1,0 +1,285 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "shard_index"
+  ],
+  "Fields": [
+    {
+      "name": "shard_session_uuid_fk",
+      "type": "string",
+      "field_uuid": "fda2e138-e462-42f7-bf1d-4365625e5485",
+      "fk_target_entity": "session_registry",
+      "fk_on_delete": "restrict"
+    },
+    {
+      "name": "shard_kind_enum",
+      "type": "string",
+      "field_uuid": "4d0080ae-7749-45df-b989-b07ccfdf4897"
+    },
+    {
+      "name": "shard_sequence_index",
+      "type": "integer",
+      "field_uuid": "b8d74547-c727-4876-aad4-18af24acfde0"
+    },
+    {
+      "name": "shard_relative_path",
+      "type": "string",
+      "field_uuid": "04c7b271-2a9e-4951-9f46-44b7cb1dfb03"
+    },
+    {
+      "name": "shard_row_count",
+      "type": "integer",
+      "field_uuid": "69f64b3c-8896-4dc8-9e1f-fc70b512f426"
+    },
+    {
+      "name": "shard_sha256",
+      "type": "string",
+      "field_uuid": "deb49442-9884-47bb-a458-a5563034fde4"
+    },
+    {
+      "name": "shard_previous_sha256",
+      "type": "string",
+      "field_uuid": "dad7b56b-8070-4612-aad9-9b8a5739b05a"
+    },
+    {
+      "name": "shard_sealed_flag",
+      "type": "boolean",
+      "field_uuid": "377a284f-4440-49ce-932b-e9ded6048edc"
+    },
+    {
+      "name": "shard_created_at",
+      "type": "string",
+      "field_uuid": "c50b417e-97de-4cdc-af2e-81649a5d2f7b"
+    },
+    {
+      "name": "shard_row_sha256_digest",
+      "type": "string",
+      "field_uuid": "b7659b7f-db23-4e02-86f2-e59e41f81061"
+    }
+  ],
+  "Values": [
+    [
+      "93a1212d-a274-4852-8c2f-f45fd742c1f9",
+      "6ed51ff7-923b-4779-8b7e-1a59ec745e9c",
+      "TURNS",
+      1,
+      "shards/6ed51ff7-923b-4779-8b7e-1a59ec745e9c/turns_0001.105a.bejson",
+      0,
+      "",
+      "",
+      false,
+      "2026-11-19T05:45:28.127065+00:00",
+      "9ff27f5811b1b8456e61cfc9ad65541ed2916c593da52ebb80f744b77073885c"
+    ],
+    [
+      "b32a0cd9-f71e-4c5e-9b89-0eed7e17b3d2",
+      "5d9fcab8-2658-4389-858a-e9df891ac450",
+      "TURNS",
+      1,
+      "shards/5d9fcab8-2658-4389-858a-e9df891ac450/turns_0001.105a.bejson",
+      0,
+      "",
+      "",
+      false,
+      "2026-11-19T05:53:27.017373+00:00",
+      "da48569f076cda383d8ceec70a8268fad56d913a9b2729f23071b49ac0221822"
+    ],
+    [
+      "f08502ba-5ae8-4682-86e1-15825ee8ec7c",
+      "5fa1f78c-8abb-4888-bf30-f5622c3d5430",
+      "TURNS",
+      1,
+      "shards/5fa1f78c-8abb-4888-bf30-f5622c3d5430/turns_0001.105a.bejson",
+      0,
+      "",
+      "",
+      false,
+      "2026-11-19T07:33:53.736056+00:00",
+      "027b88bacba8aa865eb5a1f99099e0b2658180efadc50d78a8fa65c173b82f24"
+    ],
+    [
+      "73f1c01b-b9d4-4756-a729-09219ffcf109",
+      "a96ad115-44f9-4ad5-bcbf-465038355a52",
+      "TURNS",
+      1,
+      "shards/a96ad115-44f9-4ad5-bcbf-465038355a52/turns_0001.105a.bejson",
+      0,
+      "",
+      "",
+      false,
+      "2026-11-19T09:22:43.804238+00:00",
+      "46d194baa4974cb6d78c2cc87836d8e371c3b1e0a220ed403cef2be8aba61fe8"
+    ],
+    [
+      "f5a22bc7-9de0-4a76-ab8b-d2e45ddd1501",
+      "a7ec852b-22ca-4875-b1c7-9a97d4739728",
+      "TURNS",
+      1,
+      "shards/a7ec852b-22ca-4875-b1c7-9a97d4739728/turns_0001.105a.bejson",
+      0,
+      "",
+      "",
+      false,
+      "2026-11-19T09:25:21.247334+00:00",
+      "6cf1e612588fb5877c94bffd857d3b286d241d018936704a5756e9af57b7fbc8"
+    ],
+    [
+      "66dfc8fb-f153-43d8-9916-d25c179994d2",
+      "a7ec852b-22ca-4875-b1c7-9a97d4739728",
+      "AUDIT",
+      1,
+      "shards/a7ec852b-22ca-4875-b1c7-9a97d4739728/audit_0001.105a.bejson",
+      0,
+      "",
+      "",
+      false,
+      "2026-11-19T09:25:22.662914+00:00",
+      "fea39c6ffa809a83ff524e733eab21d0638be30a1a03d3c920deda548ff7a2c3"
+    ],
+    [
+      "2438a2ae-f9c9-4127-bed5-4577f784afd9",
+      "a7ec852b-22ca-4875-b1c7-9a97d4739728",
+      "PROCESS",
+      1,
+      "shards/a7ec852b-22ca-4875-b1c7-9a97d4739728/process_0001.105a.bejson",
+      0,
+      "",
+      "",
+      false,
+      "2026-11-19T09:25:28.230206+00:00",
+      "6ccf5a669549cbf5854a6b22f6e9b470803e26b3bd144494a604eccb22877f55"
+    ],
+    [
+      "c2c66883-a509-4a16-a381-1fe97d2713bc",
+      "e9aaf767-b37a-4dc5-b38d-df0405afcb92",
+      "TURNS",
+      1,
+      "shards/e9aaf767-b37a-4dc5-b38d-df0405afcb92/turns_0001.105a.bejson",
+      0,
+      "",
+      "",
+      false,
+      "2026-11-19T09:26:19.330221+00:00",
+      "c027690bb8f440505a200ddaefad453c481b0b0b4d2c390a892c26fce9104840"
+    ],
+    [
+      "30acadad-92e8-4cd1-b127-621c1c7ebda8",
+      "e9aaf767-b37a-4dc5-b38d-df0405afcb92",
+      "AUDIT",
+      1,
+      "shards/e9aaf767-b37a-4dc5-b38d-df0405afcb92/audit_0001.105a.bejson",
+      0,
+      "",
+      "",
+      false,
+      "2026-11-19T09:26:23.082575+00:00",
+      "bd3b6887039038f17ed0285e61334d1d9ead37f388ebcd956f06b22b2f7969ca"
+    ],
+    [
+      "a9ce25d9-b348-447e-a9dc-2f8c58e7211b",
+      "e9aaf767-b37a-4dc5-b38d-df0405afcb92",
+      "PROCESS",
+      1,
+      "shards/e9aaf767-b37a-4dc5-b38d-df0405afcb92/process_0001.105a.bejson",
+      0,
+      "",
+      "",
+      false,
+      "2026-11-19T09:26:25.622204+00:00",
+      "1058f16e1cdff97068a66771188c503a3381571df858a8e6e585b54ae3144bd0"
+    ],
+    [
+      "1341f07f-9dec-4b3f-ab6f-87d30a4a28e7",
+      "e4f2a71a-f3cc-4bfd-8fda-b15a940e9153",
+      "TURNS",
+      1,
+      "shards/e4f2a71a-f3cc-4bfd-8fda-b15a940e9153/turns_0001.105a.bejson",
+      0,
+      "",
+      "",
+      false,
+      "2026-11-22T03:30:22.667515+00:00",
+      "c69e1da0a4f0302cc22c9e7bd04aa6124b5294213c918a26cd7f1a785ed94342"
+    ],
+    [
+      "d4df4b5b-b28d-4cd5-9fff-851a26bd2525",
+      "07af45e8-75ca-4f49-b0e1-72b34afbec80",
+      "TURNS",
+      1,
+      "shards/07af45e8-75ca-4f49-b0e1-72b34afbec80/turns_0001.105a.bejson",
+      0,
+      "",
+      "",
+      false,
+      "2026-11-22T03:33:04.278561+00:00",
+      "c32b66d4ef8ff307a26cd634075420ff836c6ffea57bcf8d627b2d18b8e3a0b9"
+    ],
+    [
+      "ffe0c5d3-c118-4131-a89d-0f8551efbed3",
+      "d80713e8-9fc7-427d-9338-671b5d3abc34",
+      "TURNS",
+      1,
+      "shards/d80713e8-9fc7-427d-9338-671b5d3abc34/turns_0001.105a.bejson",
+      0,
+      "",
+      "",
+      false,
+      "2026-11-22T03:35:08.982773+00:00",
+      "fea7169cb74f57c9e54fa5cc845f875be197a833a6887a79fdd60198fe94c217"
+    ],
+    [
+      "2904ae88-a9b8-41a9-a1d4-ce8b8de4ca23",
+      "d80713e8-9fc7-427d-9338-671b5d3abc34",
+      "AUDIT",
+      1,
+      "shards/d80713e8-9fc7-427d-9338-671b5d3abc34/audit_0001.105a.bejson",
+      0,
+      "",
+      "",
+      false,
+      "2026-11-22T03:35:10.743245+00:00",
+      "bf01dfa6c76fa6f23683feb61007ac710ec7664268ad388ad00c64cbe61205b8"
+    ],
+    [
+      "15af248e-3130-4db3-a579-2359e80d27f9",
+      "d80713e8-9fc7-427d-9338-671b5d3abc34",
+      "PROCESS",
+      1,
+      "shards/d80713e8-9fc7-427d-9338-671b5d3abc34/process_0001.105a.bejson",
+      0,
+      "",
+      "",
+      false,
+      "2026-11-22T03:35:12.954582+00:00",
+      "e5a5fc8f55b89eaa03ba32ced115b26a078e95a9547de462925341556a7a18d6"
+    ],
+    [
+      "c45ffa3f-1690-46d1-b6de-8a8ed1592453",
+      "fbb6f8fe-321c-4785-bb35-b5845bbf6d58",
+      "TURNS",
+      1,
+      "shards/fbb6f8fe-321c-4785-bb35-b5845bbf6d58/turns_0001.105a.bejson",
+      0,
+      "",
+      "",
+      false,
+      "2026-11-22T03:43:25.613375+00:00",
+      "3ce959f13703f6740c229cee27ac66b312e42803af18a87bc08a86b7718380db"
+    ],
+    [
+      "0f283708-4a70-4bae-a492-5648660676ef",
+      "fbb6f8fe-321c-4785-bb35-b5845bbf6d58",
+      "AUDIT",
+      1,
+      "shards/fbb6f8fe-321c-4785-bb35-b5845bbf6d58/audit_0001.105a.bejson",
+      0,
+      "",
+      "",
+      false,
+      "2026-11-22T03:43:27.128907+00:00",
+      "2d1d2e9e248b88393a92a4cb50e854b1747e8c5c596602e924fe8db8a45e7356"
+    ]
+  ]
+}

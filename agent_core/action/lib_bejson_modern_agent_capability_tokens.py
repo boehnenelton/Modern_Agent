@@ -1,0 +1,101 @@
+"""
+lib_bejson_modern_agent_capability_tokens.py | HMAC-SHA256 capability tokens with attenuation and non-delegable surface checks | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+"""
+import base64
+import hashlib
+import hmac
+import json
+import secrets
+import time
+from typing import Any, Mapping, Optional, Sequence
+
+from agent_core.lib_bejson_modern_agent_errors import (
+    E_AGENT_CAPABILITY_TOKEN_INVALID, E_AGENT_DELEGATION_ESCALATION, AgentError,
+)
+from agent_core.spi.lib_bejson_modern_agent_interfaces import (
+    CapabilityTokenInterface, RISK_LEVEL_ORDER, SURFACE_DELEGATED_WORKER,
+)
+
+VERSION = 10102
+NON_DELEGABLE_SURFACES = frozenset({SURFACE_DELEGATED_WORKER})
+
+
+def _risk_rank(risk_level_enum: str) -> int:
+    try:
+        return RISK_LEVEL_ORDER.index(risk_level_enum)
+    except ValueError as exc:
+        raise AgentError(f"unknown risk level: {risk_level_enum!r}", E_AGENT_CAPABILITY_TOKEN_INVALID) from exc
+
+
+class HmacCapabilityTokenManager(CapabilityTokenInterface):
+    """Mints and verifies HMAC-SHA256 capability tokens; enforces strict attenuation on child tokens."""
+
+    def __init__(self, signing_secret: Optional[bytes] = None):
+        if signing_secret is None:
+            signing_secret = secrets.token_bytes(32)
+        elif isinstance(signing_secret, str):
+            signing_secret = signing_secret.encode("utf-8")
+        self._signing_secret = bytes(signing_secret)
+
+    def _sign(self, payload_b64: bytes) -> str:
+        return hmac.new(self._signing_secret, payload_b64, hashlib.sha256).hexdigest()
+
+    def mint(self, session_uuid: str, allowed_tools: Sequence[str], allowed_surfaces: Sequence[str],
+             maximum_risk_level: str, lifetime_seconds: int = 300, parent_token: str = "") -> str:
+        _risk_rank(maximum_risk_level)
+        requested_tools = sorted(set(str(t) for t in allowed_tools))
+        requested_surfaces = sorted(set(str(s) for s in allowed_surfaces))
+
+        for surface in requested_surfaces:
+            if surface in NON_DELEGABLE_SURFACES:
+                raise AgentError(
+                    f"surface {surface!r} is non-delegable",
+                    E_AGENT_DELEGATION_ESCALATION,
+                )
+
+        now_epoch = time.time()
+        expires_at = now_epoch + max(1, int(lifetime_seconds))
+
+        if parent_token:
+            parent_claims = self.verify(parent_token)
+            if parent_claims.get("session_uuid") != session_uuid:
+                raise AgentError("child token session_uuid mismatch", E_AGENT_DELEGATION_ESCALATION)
+            parent_tools = set(parent_claims.get("allowed_tools", []))
+            if not set(requested_tools).issubset(parent_tools):
+                raise AgentError("child token widens allowed_tools beyond parent", E_AGENT_DELEGATION_ESCALATION)
+            parent_surfaces = set(parent_claims.get("allowed_surfaces", []))
+            if not set(requested_surfaces).issubset(parent_surfaces):
+                raise AgentError("child token widens allowed_surfaces beyond parent", E_AGENT_DELEGATION_ESCALATION)
+            if _risk_rank(maximum_risk_level) > _risk_rank(str(parent_claims.get("maximum_risk_level"))):
+                raise AgentError("child token escalates maximum_risk_level beyond parent", E_AGENT_DELEGATION_ESCALATION)
+            expires_at = min(expires_at, float(parent_claims.get("expires_at", expires_at)))
+
+        claims = {
+            "token_nonce": secrets.token_hex(8),
+            "session_uuid": session_uuid,
+            "allowed_tools": requested_tools,
+            "allowed_surfaces": requested_surfaces,
+            "maximum_risk_level": maximum_risk_level,
+            "issued_at": now_epoch,
+            "expires_at": expires_at,
+        }
+        raw_json = json.dumps(claims, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        payload_b64 = base64.urlsafe_b64encode(raw_json)
+        signature = self._sign(payload_b64)
+        return f"{payload_b64.decode('ascii')}.{signature}"
+
+    def verify(self, token_text: str) -> Mapping[str, Any]:
+        if not token_text or "." not in token_text:
+            raise AgentError("malformed capability token", E_AGENT_CAPABILITY_TOKEN_INVALID)
+        payload_part, _, signature_part = token_text.partition(".")
+        expected_sig = self._sign(payload_part.encode("ascii"))
+        if not hmac.compare_digest(expected_sig, signature_part):
+            raise AgentError("capability token HMAC signature mismatch", E_AGENT_CAPABILITY_TOKEN_INVALID)
+        try:
+            raw_json = base64.urlsafe_b64decode(payload_part.encode("ascii"))
+            claims = json.loads(raw_json.decode("utf-8"))
+        except Exception as exc:
+            raise AgentError(f"invalid capability token payload: {exc}", E_AGENT_CAPABILITY_TOKEN_INVALID) from exc
+        if time.time() > float(claims.get("expires_at", 0)):
+            raise AgentError("capability token has expired", E_AGENT_CAPABILITY_TOKEN_INVALID)
+        return claims

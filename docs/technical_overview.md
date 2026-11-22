@@ -1,0 +1,13 @@
+# Technical Overview
+agent_core/engines/lib_bejson_modern_agent_ai_core_transport / AICoreProviderTransport (credential_resolver, ai_core_dispatcher, tool_channel, action_tags_enabled)
+agent_core/engines/lib_bejson_modern_agent_ai_core_transport / build_ai_core_payload (request)
+agent_core/engines/lib_bejson_modern_agent_ai_core_transport / map_envelope (envelope, request)
+agent_core/engines/lib_bejson_modern_agent_ai_core_transport / verify_ready ()
+agent_core/provider/lib_bejson_modern_agent_action_tags / parse_action_tags (text, max_tags, max_payload_bytes, response_was_truncated)
+agent_core/provider/lib_bejson_modern_agent_action_tags / render_action_tag (tool_name, arguments)
+agent_core/provider/lib_bejson_modern_agent_action_tags / wrap_tool_output (tool_name, call_identifier, output_text)
+agent_core/process/lib_bejson_modern_agent_process_group / wait_for_root_exit (process)
+run_agent.py / main (argv)
+agent_core/provider/lib_bejson_modern_agent_free_models / pull_free_models (output_path, url, fetcher, timeout_seconds, max_attempts)
+agent_core/provider/lib_bejson_modern_agent_free_models / is_free_model (model_record)
+run_agent.py / pull_free_models_command ()

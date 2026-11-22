@@ -1,0 +1,20 @@
+# Python cache and bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Local archives and delivery bundles
+*.zip
+*.tar.gz
+backups/
+
+# Runtime session logs and execution shards
+data/sessions/
+data/logs/
+db/shards/
+
+# Ephemeral locks and OS metadata
+*.lock
+*.tmp
+.DS_Store
