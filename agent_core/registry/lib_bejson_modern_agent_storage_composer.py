@@ -5,13 +5,14 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
+from agent_core.lib_bejson_modern_agent_constants import DEFAULT_SHARD_ROW_CAP
 from agent_core.registry.lib_bejson_modern_agent_component_router import ComponentRouter
 from agent_core.spi.lib_bejson_modern_agent_interfaces import (
     AtomicWriterInterface, EntityDocumentsInterface, PathLockInterface, RowDigestInterface,
     SanitizerInterface, SchemaRegistryInterface, ShardStoreInterface,
 )
 
-VERSION = 10102
+VERSION = 10107
 STORAGE_SUBSYSTEM = "storage"
 
 
@@ -42,7 +43,7 @@ def compose_storage_stack(router: ComponentRouter, database_root_path: Path,
         "shard_store", ShardStoreInterface,
         registry=schema_registry, database_root_path=database_root_path,
         entity_documents=entity_documents, atomic_writer=atomic_writer, path_lock=path_lock,
-        shard_row_cap=int(router.config.get("shard_row_cap", 256)),
+        shard_row_cap=int(router.config.get("shard_row_cap", DEFAULT_SHARD_ROW_CAP)),
     )
     return StorageStack(sanitizer, row_digest, atomic_writer, path_lock,
                         schema_registry, entity_documents, shard_store)

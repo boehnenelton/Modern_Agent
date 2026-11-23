@@ -4,6 +4,9 @@ lib_bejson_modern_agent_session_composer.py | Builds session stack by resolving 
 from dataclasses import dataclass
 from pathlib import Path
 
+from agent_core.lib_bejson_modern_agent_constants import (
+    DEFAULT_MAX_TOOL_ITERATIONS_PER_TURN, DEFAULT_PAYLOAD_INLINE_CAP_BYTES,
+)
 from agent_core.registry.lib_bejson_modern_agent_component_router import ComponentRouter
 from agent_core.registry.lib_bejson_modern_agent_process_composer import ProcessStack
 from agent_core.registry.lib_bejson_modern_agent_storage_composer import StorageStack
@@ -11,7 +14,7 @@ from agent_core.session.lib_bejson_modern_agent_audit_trail import AuditTrailMan
 from agent_core.session.lib_bejson_modern_agent_state_machine import StateMachineValidator
 from agent_core.spi.lib_bejson_modern_agent_interfaces import ReconcilerInterface, SessionManagerInterface
 
-VERSION = 10102
+VERSION = 10107
 SESSION_SUBSYSTEM = "session"
 
 
@@ -31,7 +34,7 @@ def compose_session_stack(router: ComponentRouter, storage_stack: StorageStack,
 
     state_machine = resolve(
         "state_machine", StateMachineValidator,
-        max_tool_iterations=int(config.get("max_tool_iterations_per_turn", 16)),
+        max_tool_iterations=int(config.get("max_tool_iterations_per_turn", DEFAULT_MAX_TOOL_ITERATIONS_PER_TURN)),
     )
     audit_trail = resolve(
         "audit_trail", AuditTrailManager,
@@ -47,7 +50,7 @@ def compose_session_stack(router: ComponentRouter, storage_stack: StorageStack,
         inspector=process_stack.inspector,
         database_root_path=storage_stack.shard_store.database_root_path,
         data_root_path=Path(data_root_path),
-        payload_inline_cap=int(config.get("payload_inline_cap", 65536)),
+        payload_inline_cap=int(config.get("payload_inline_cap", DEFAULT_PAYLOAD_INLINE_CAP_BYTES)),
     )
     reconciler = resolve(
         "reconciler", ReconcilerInterface,

@@ -1,0 +1,38 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "AttachmentFile"
+  ],
+  "Schema_Name": "AttachmentFileRegistry",
+  "Schema_Version": "2.0.0",
+  "Fields": [
+    {
+      "name": "file_id",
+      "type": "string",
+      "field_uuid": "439ee1bd-cba3-46a0-b10e-c32bd89858e9"
+    },
+    {
+      "name": "filename",
+      "type": "string",
+      "field_uuid": "5790d071-d7b8-4b1e-9607-2bf369eed765"
+    },
+    {
+      "name": "enabled",
+      "type": "boolean",
+      "field_uuid": "182b1406-61ec-4d1e-bc43-3a01097dd387"
+    },
+    {
+      "name": "char_count",
+      "type": "integer",
+      "field_uuid": "c66e75c1-9050-4008-8572-bcf5da486730"
+    },
+    {
+      "name": "imported_at",
+      "type": "string",
+      "field_uuid": "ced2f548-e995-4611-a425-a50f9fabe722"
+    }
+  ],
+  "Values": []
+}

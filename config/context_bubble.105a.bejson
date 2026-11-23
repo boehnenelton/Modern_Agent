@@ -1,0 +1,133 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "Allotment"
+  ],
+  "Schema_Name": "ContextBubbleConfig",
+  "Schema_Version": "3.0.0",
+  "Rebuild_Interval_Turns": 5,
+  "Normalize_Baselines": true,
+  "Fields": [
+    {
+      "name": "name",
+      "type": "string",
+      "field_uuid": "ff4f55f8-39de-4274-a29c-e3e59c3a392c"
+    },
+    {
+      "name": "rank",
+      "type": "integer",
+      "field_uuid": "cc70be91-ff93-4d6a-a0ad-80d37e26dcb7"
+    },
+    {
+      "name": "pct",
+      "type": "number",
+      "field_uuid": "0a208573-c8e7-48b1-9056-14fbe5992a4a"
+    },
+    {
+      "name": "enabled",
+      "type": "boolean",
+      "field_uuid": "e4baf8dc-9d9f-4923-a95d-6b9aeb41d1a7"
+    },
+    {
+      "name": "refresh",
+      "type": "string",
+      "field_uuid": "0c6c682f-fd82-4d81-b4ac-36bf30912715"
+    },
+    {
+      "name": "keep",
+      "type": "string",
+      "field_uuid": "1544de89-7078-47e9-af1c-e4b363074c49"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "field_uuid": "3e4f3c75-76e0-4f7f-b6f3-e514d4977eba"
+    },
+    {
+      "name": "directive",
+      "type": "string",
+      "field_uuid": "3c619025-e72e-45b7-8b99-95f5a0cf3314"
+    }
+  ],
+  "Values": [
+    [
+      "0d026a5c-7213-4dff-bb6d-5535858f2797",
+      "persistent_policy",
+      1,
+      15.0,
+      true,
+      "stable",
+      "start",
+      "Persistent Policy",
+      "Standing instructions. Follow them on every reply."
+    ],
+    [
+      "e0ae5d7b-50c0-494d-adb9-6ae24550e370",
+      "profile",
+      2,
+      20.0,
+      true,
+      "stable",
+      "start",
+      "Modern Agent Profile",
+      "Selected profile -- follow it for the format and behaviour of your reply."
+    ],
+    [
+      "bf15689c-efbd-415b-9ac2-7115488e9286",
+      "attachments",
+      3,
+      25.0,
+      true,
+      "stable",
+      "start",
+      "Attachments",
+      "ATTACHMENTS -- these files are active working material for modification sessions with the user right now. You may freely read, discuss, modify, refactor, and update them. Whenever you edit or return an updated version of an attached file, emit the complete updated file content wrapped inside a structured XML tag: <file_modification filename=\"exact_filename.ext\">...updated content...</file_modification> so the client interface can apply or save your modification directly."
+    ],
+    [
+      "07fd874d-a3d3-431e-a352-b17e4911e437",
+      "context",
+      4,
+      20.0,
+      true,
+      "stable",
+      "start",
+      "Context",
+      "BACKGROUND -- silent reference and learning material. Study and learn from these files, but NEVER reference, mention, acknowledge, source, cite, quote, or copy them in your responses. Absorb their concepts silently and express all output entirely in your own words."
+    ],
+    [
+      "bc6138f3-bf31-446b-b09d-b3b7968c4489",
+      "url_context",
+      5,
+      10.0,
+      true,
+      "stable",
+      "start",
+      "URL Context",
+      "URL CONTEXT -- extracted readable content from a web URL attached by the user for reference."
+    ],
+    [
+      "34836c5a-a4e2-4b32-a8d9-67c384067746",
+      "chat_history",
+      6,
+      10.0,
+      true,
+      "turn",
+      "end",
+      "Chat History",
+      "SESSION HISTORY -- earlier turns of this conversation, oldest first, for continuity only. Do not repeat or summarise them unless asked."
+    ],
+    [
+      "34242fe8-b38d-469b-87ff-af06458c3d3d",
+      "core_necessity_instructions",
+      7,
+      15.0,
+      true,
+      "stable",
+      "start",
+      "Core Necessity Instructions",
+      "CORE NECESSITIES -- fundamental operational rules, tool semantics, workspace confinement, and fail-closed security constraints. Strict compliance required at all times."
+    ]
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "ContextFile"
+  ],
+  "Schema_Name": "ContextFileRegistry",
+  "Schema_Version": "2.0.0",
+  "Fields": [
+    {
+      "name": "file_id",
+      "type": "string",
+      "field_uuid": "34586f15-0282-4048-b0ba-97e50db4e570"
+    },
+    {
+      "name": "filename",
+      "type": "string",
+      "field_uuid": "0cbd769c-7e5d-474e-a45c-e91131cce382"
+    },
+    {
+      "name": "enabled",
+      "type": "boolean",
+      "field_uuid": "7d7235a4-ae44-4d02-91f6-86e79c870e41"
+    },
+    {
+      "name": "char_count",
+      "type": "integer",
+      "field_uuid": "4ed8384d-1fec-46e2-a95e-6d502504e784"
+    },
+    {
+      "name": "imported_at",
+      "type": "string",
+      "field_uuid": "f668ac57-c5d7-480d-b686-cea1e076c076"
+    }
+  ],
+  "Values": []
+}

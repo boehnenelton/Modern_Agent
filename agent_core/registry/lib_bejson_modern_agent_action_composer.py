@@ -4,6 +4,9 @@ lib_bejson_modern_agent_action_composer.py | Builds the Tier 5 action and gateke
 from dataclasses import dataclass
 from typing import Awaitable, Callable, Optional
 
+from agent_core.lib_bejson_modern_agent_constants import (
+    DEFAULT_CONFIRMATION_TIMEOUT_SECONDS,
+)
 from agent_core.registry.lib_bejson_modern_agent_component_router import ComponentRouter
 from agent_core.registry.lib_bejson_modern_agent_process_composer import ProcessStack
 from agent_core.registry.lib_bejson_modern_agent_storage_composer import StorageStack
@@ -13,7 +16,7 @@ from agent_core.spi.lib_bejson_modern_agent_interfaces import (
     ToolExecutorInterface,
 )
 
-VERSION = 10102
+VERSION = 10107
 ACTION_SUBSYSTEM = "action"
 
 
@@ -45,7 +48,7 @@ def compose_action_stack(router: ComponentRouter,
         ConfirmationDispatcherInterface,
         auto_approve_up_to=str(config.get("gatekeeper_auto_approve_up_to", "HIGH")),
         decision_callback=decision_callback,
-        timeout_seconds=float(config.get("gatekeeper_confirmation_timeout_seconds", 10.0)),
+        timeout_seconds=float(config.get("gatekeeper_confirmation_timeout_seconds", DEFAULT_CONFIRMATION_TIMEOUT_SECONDS)),
     )
     gatekeeper = resolve(
         "gatekeeper",
@@ -57,7 +60,7 @@ def compose_action_stack(router: ComponentRouter,
     containment = resolve(
         "containment",
         ContainmentInterface,
-        require_namespace_sandbox=config.get("containment_require_namespace_sandbox", False) is True,
+        require_namespace_sandbox=config.gate_enabled("containment_require_namespace_sandbox", False),
     )
     tool_executor = resolve(
         "tool_executor",

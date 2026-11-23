@@ -13,6 +13,8 @@ backups/
 data/sessions/
 data/logs/
 db/shards/
+data/context/bubble/
+data/context/bubble_state.json
 
 # Ephemeral locks and OS metadata
 *.lock

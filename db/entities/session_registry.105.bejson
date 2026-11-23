@@ -172,6 +172,66 @@
       "2026-11-22T03:43:25.474671+00:00",
       "2026-11-22T03:43:40.303109+00:00",
       "a798915c65498585d34ea27a81ea4d97f19701022fe19769fefd39ebd43c92e1"
+    ],
+    [
+      "12a47723-66c8-4237-b758-13271eb987c7",
+      "/storage/emulated/0/Admin/Dev/Repos/Modern_Agent/data/sessions/12a47723-66c8-4237-b758-13271eb987c7/workspace",
+      "TERMINATED",
+      "de6ab720-ec11-4587-b3a2-96c00bb71041",
+      5797,
+      915962,
+      9,
+      "2026-11-22T07:31:06.266244+00:00",
+      "2026-11-22T07:31:18.796609+00:00",
+      "02e79cbff840515c5c546c2549baf4e7657235fa40b803ffa5e49310207158b6"
+    ],
+    [
+      "8e7005c4-865c-46fc-91f1-65e445d36fed",
+      "/storage/emulated/0/Admin/Dev/Repos/Modern_Agent/data/sessions/8e7005c4-865c-46fc-91f1-65e445d36fed/workspace",
+      "TERMINATED",
+      "c5a57110-4e21-47c4-8486-0c663907c8e2",
+      20501,
+      9855643,
+      11,
+      "2026-11-23T08:21:02.373357+00:00",
+      "2026-11-23T08:21:08.887591+00:00",
+      "c64942a50d44bf29107d1c643af4644d28aa2a0901deef8fe7a4bb0aaac19614"
+    ],
+    [
+      "c87f3211-e883-48e3-a514-d26eb3964a1c",
+      "/storage/emulated/0/Admin/Dev/Repos/Modern_Agent/data/sessions/c87f3211-e883-48e3-a514-d26eb3964a1c/workspace",
+      "TERMINATED",
+      "39b2a8c0-aeb4-49af-8dc1-d314cb51b3ca",
+      20521,
+      9856903,
+      20,
+      "2026-11-23T08:21:14.944317+00:00",
+      "2026-11-23T08:21:36.296532+00:00",
+      "c2eee4bc60a63eef149dec7ed07c47ac99aea921397263182c37e1a49756117e"
+    ],
+    [
+      "2e401ee1-39c9-4487-aabe-f13682c8b1ce",
+      "/storage/emulated/0/Admin/Dev/Repos/Modern_Agent/data/sessions/2e401ee1-39c9-4487-aabe-f13682c8b1ce/workspace",
+      "TERMINATED",
+      "",
+      20680,
+      9866504,
+      3,
+      "2026-11-23T08:22:51.196867+00:00",
+      "2026-11-23T08:24:47.061845+00:00",
+      "43a3d9bdab18e5d8ad24f8361b47bd2d624ed0a382f18b3923144ffc926eb8c4"
+    ],
+    [
+      "4c2498c0-5f41-4125-8047-184e44911c61",
+      "/storage/emulated/0/Admin/Dev/Repos/Modern_Agent/data/sessions/4c2498c0-5f41-4125-8047-184e44911c61/workspace",
+      "TERMINATED",
+      "6ad80409-0033-4c35-9218-83d11ee73098",
+      21086,
+      9868747,
+      61,
+      "2026-11-23T08:23:13.681318+00:00",
+      "2026-11-23T08:24:47.144830+00:00",
+      "dabeb376c3d012650b9a788d246ba1415d267f3f0fcd1a052e5fbc8c4232ad9b"
     ]
   ]
 }

@@ -53,11 +53,18 @@ def _load_ai_core() -> Dict[str, Any]:
         import lib_bejson_AI_Core_errors as errors_module
         import lib_bejson_AI_Core_client_geminirest as rest_module
         import lib_bejson_AI_Core_dispatcher as dispatcher_module
+        import lib_bejson_AI_Core_preprocessor as preprocessor_module
         import lib_bejson_AI_Core_tooling_registry as tooling_module
     except ImportError as import_error:
         raise AgentError(f"AI_Core is not importable from {AI_CORE_DIRECTORY_PATH}: {import_error}",
                          E_AGENT_PROVIDER_CAPABILITY_MISSING) from import_error
-    return {"errors": errors_module, "rest": rest_module, "dispatcher": dispatcher_module, "tooling": tooling_module}
+    return {
+        "errors": errors_module,
+        "rest": rest_module,
+        "dispatcher": dispatcher_module,
+        "preprocessor": preprocessor_module,
+        "tooling": tooling_module,
+    }
 
 
 class AICoreProviderTransport(ProviderTransportInterface):
@@ -88,6 +95,11 @@ class AICoreProviderTransport(ProviderTransportInterface):
                  action_tags_enabled: bool = False,
                  action_tags_max_per_response: int = DEFAULT_MAX_TAGS_PER_RESPONSE,
                  action_tags_max_payload_bytes: int = DEFAULT_MAX_PAYLOAD_BYTES,
+                 context_bubble_enabled: bool = False,
+                 context_bubble_context_dir: Optional[Path] = None,
+                 context_bubble_config_dir: Optional[Path] = None,
+                 context_bubble_profiles_dir: Optional[Path] = None,
+                 context_bubble_rebuild_interval: int = 5,
                  **ignored_rest_only_options: Any):
         self._ai_core = _load_ai_core()
         self.credential_resolver = credential_resolver
@@ -109,10 +121,29 @@ class AICoreProviderTransport(ProviderTransportInterface):
         self.max_backoff_seconds = float(max_backoff_seconds)
         self.circuit_failure_threshold = int(circuit_failure_threshold)
         self.circuit_cooldown_seconds = float(circuit_cooldown_seconds)
+        self.context_bubble_enabled = bool(context_bubble_enabled)
+        self.context_bubble_context_dir = (
+            Path(context_bubble_context_dir) if context_bubble_context_dir else PROJECT_ROOT_PATH / "data" / "context"
+        )
+        self.context_bubble_config_dir = (
+            Path(context_bubble_config_dir) if context_bubble_config_dir else PROJECT_ROOT_PATH / "config"
+        )
+        self.context_bubble_profiles_dir = (
+            Path(context_bubble_profiles_dir) if context_bubble_profiles_dir else PROJECT_ROOT_PATH / "data" / "profiles"
+        )
+        self.context_bubble_rebuild_interval = int(context_bubble_rebuild_interval)
         self._consecutive_failures = 0
         self._circuit_opened_until = 0.0
         if ignored_rest_only_options:
             LOGGER.debug("ignoring options owned by AI_Core or the REST transport: %s", sorted(ignored_rest_only_options))
+        if self.context_bubble_enabled:
+            from agent_core.provider.lib_bejson_modern_agent_context_bubble import setup_modern_agent_context_bubble
+            setup_modern_agent_context_bubble(
+                context_dir=self.context_bubble_context_dir,
+                config_dir=self.context_bubble_config_dir,
+                profiles_dir=self.context_bubble_profiles_dir,
+                rebuild_interval=self.context_bubble_rebuild_interval,
+            )
         self.dispatcher = ai_core_dispatcher if ai_core_dispatcher is not None else self._build_default_dispatcher(
             Path(ai_core_config_path) if ai_core_config_path else DEFAULT_AI_CORE_CONFIG_PATH)
         self.verify_ready()
@@ -120,10 +151,22 @@ class AICoreProviderTransport(ProviderTransportInterface):
     # ---- construction and startup self-check ---------------------------------------------------------------
     def _build_default_dispatcher(self, config_path: Path) -> Any:
         config_path.parent.mkdir(parents=True, exist_ok=True)
-        tooling_module, rest_module, dispatcher_module = (self._ai_core[k] for k in ("tooling", "rest", "dispatcher"))
+        tooling_module, rest_module, dispatcher_module, preprocessor_module = (
+            self._ai_core[key] for key in ("tooling", "rest", "dispatcher", "preprocessor")
+        )
         registry = tooling_module.ToolingRegistry(
             config_manager_instance=tooling_module.AIGlobalConfigManager(config_target_file_path=config_path))
-        dispatcher = dispatcher_module.AIDispatcher(tooling_registry=registry, auto_register_defaults=False)
+        preprocessor = preprocessor_module.AIPreprocessor(
+            bubble_enabled=self.context_bubble_enabled,
+            bubble_context_dir=self.context_bubble_context_dir if self.context_bubble_enabled else None,
+            bubble_config_dir=self.context_bubble_config_dir if self.context_bubble_enabled else None,
+            bubble_rebuild_interval=self.context_bubble_rebuild_interval if self.context_bubble_enabled else None,
+        )
+        dispatcher = dispatcher_module.AIDispatcher(
+            tooling_registry=registry,
+            preprocessor=preprocessor,
+            auto_register_defaults=False,
+        )
         dispatcher.register_provider(rest_module.GeminiRestClient())
         return dispatcher
 

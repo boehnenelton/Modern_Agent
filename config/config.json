@@ -17,455 +17,626 @@
     {
       "name": "description",
       "type": "string"
+    },
+    {
+      "name": "discriminator",
+      "type": "string"
     }
   ],
   "Values": [
     [
       "local_lib_directory",
       "lib/",
-      "Relative path to local dependency folder."
+      "Relative path to local dependency folder.",
+      "GENERAL"
     ],
     [
       "master_lib_source",
       "ENV:ADMIN_LIBRARIES_105",
-      "Pointer to master Core library; resolved from definitions at runtime."
+      "Pointer to master Core library; resolved from definitions at runtime.",
+      "GENERAL"
     ],
     [
       "log_level",
       "INFO",
-      "Default logging level."
+      "Default logging level.",
+      "GENERAL"
     ],
     [
       "component_import_allow_prefixes",
       [
         "agent_core.engines."
       ],
-      "Implementation class paths must start with one of these."
+      "Implementation class paths must start with one of these.",
+      "GENERAL"
     ],
     [
       "shard_row_cap",
       256,
-      "Maximum rows per shard before sealing."
+      "Maximum rows per shard before sealing.",
+      "STORAGE"
     ],
     [
       "payload_inline_cap",
       65536,
-      "Maximum inline turn payload bytes before blob spill."
+      "Maximum inline turn payload bytes before blob spill.",
+      "STORAGE"
     ],
     [
       "max_tool_iterations_per_turn",
       16,
-      "Tool loop bound per turn."
+      "Tool loop bound per turn.",
+      "EXECUTION"
     ],
     [
       "process_grace_period_seconds",
       1.5,
-      "SIGTERM grace before SIGKILL on the process group."
+      "SIGTERM grace before SIGKILL on the process group.",
+      "EXECUTION"
     ],
     [
       "process_group_empty_deadline_seconds",
       2.0,
-      "Bounded wait for the group to empty after termination."
+      "Bounded wait for the group to empty after termination.",
+      "EXECUTION"
     ],
     [
       "process_escapee_sweep_enabled",
       true,
-      "Sweep descendants that left the process group."
+      "Sweep descendants that left the process group.",
+      "SECURITY"
     ],
     [
       "process_subreaper_enabled",
       false,
-      "Request PR_SET_CHILD_SUBREAPER (feature-detected)."
+      "Request PR_SET_CHILD_SUBREAPER (feature-detected).",
+      "SECURITY"
     ],
     [
       "probe_byte_cap",
       1048576,
-      "Maximum probe channel bytes read per command."
+      "Maximum probe channel bytes read per command.",
+      "GENERAL"
     ],
     [
       "provider_credential_key_reference",
       "GEMINI_KEY_1",
-      "Symbolic key name in secureenv_file.json."
+      "Symbolic key name in secureenv_file.json.",
+      "PROVIDER"
     ],
     [
       "provider_auth_header_name",
       "x-goog-api-key",
-      "HTTP header used for provider authentication."
+      "HTTP header used for provider authentication.",
+      "PROVIDER"
     ],
     [
       "provider_base_url",
       "https://generativelanguage.googleapis.com/v1beta",
-      "Provider REST base URL."
+      "Provider REST base URL.",
+      "PROVIDER"
     ],
     [
       "provider_model_name",
       "Gemini_3_6_Flash",
-      "Canonical Name_Case model alias resolved via lib_bejson_AI_Core_models."
+      "Canonical Name_Case model alias resolved via lib_bejson_AI_Core_models.",
+      "PROVIDER"
     ],
     [
       "stream_pinned_cap_bytes",
       262144,
-      "Maximum bytes for pinned tool call metadata per response."
+      "Maximum bytes for pinned tool call metadata per response.",
+      "PROVIDER"
     ],
     [
       "stream_narrative_cap_bytes",
       2097152,
-      "Maximum bytes for narrative text per response."
+      "Maximum bytes for narrative text per response.",
+      "PROVIDER"
     ],
     [
       "stream_line_cap_bytes",
       1048576,
-      "Maximum bytes for a single stream line/frame."
+      "Maximum bytes for a single stream line/frame.",
+      "PROVIDER"
     ],
     [
       "stream_deadline_seconds",
       300.0,
-      "Maximum wall-clock seconds for a streaming response."
+      "Maximum wall-clock seconds for a streaming response.",
+      "PROVIDER"
     ],
     [
       "provider_request_timeout_seconds",
       30.0,
-      "Per-request socket timeout seconds."
+      "Per-request socket timeout seconds.",
+      "PROVIDER"
     ],
     [
       "provider_max_retries",
       3,
-      "Maximum retry attempts on transient HTTP/network failures."
+      "Maximum retry attempts on transient HTTP/network failures.",
+      "PROVIDER"
     ],
     [
       "provider_initial_backoff_seconds",
       0.1,
-      "Initial exponential backoff seconds."
+      "Initial exponential backoff seconds.",
+      "PROVIDER"
     ],
     [
       "provider_max_backoff_seconds",
       5.0,
-      "Maximum backoff seconds."
+      "Maximum backoff seconds.",
+      "PROVIDER"
     ],
     [
       "provider_circuit_failure_threshold",
       3,
-      "Consecutive failures before opening circuit breaker."
+      "Consecutive failures before opening circuit breaker.",
+      "PROVIDER"
     ],
     [
       "provider_circuit_cooldown_seconds",
       10.0,
-      "Cooldown seconds while circuit breaker is open."
+      "Cooldown seconds while circuit breaker is open.",
+      "PROVIDER"
     ],
     [
       "provider_ai_core_provider",
       "geminirest",
-      "AI_Core provider path used by AICoreProviderTransport (only geminirest carries tools)."
+      "AI_Core provider path used by AICoreProviderTransport (only geminirest carries tools).",
+      "PROVIDER"
     ],
     [
       "provider_ai_core_use_key_rotation",
       true,
-      "True: AI_Core resolves and rotates GEMINI_KEY_* from the vault; False: use the single credential resolver key."
+      "True: AI_Core resolves and rotates GEMINI_KEY_* from the vault; False: use the single credential resolver key.",
+      "PROVIDER"
     ],
     [
       "provider_ai_core_max_key_retries",
       2,
-      "Key rotations AI_Core may attempt on 429/401/403 before failing."
+      "Key rotations AI_Core may attempt on 429/401/403 before failing.",
+      "PROVIDER"
     ],
     [
       "provider_tool_channel",
       "native",
-      "Tool channel for AICoreProviderTransport: native (functionCall) or xml (strict action tags)."
+      "Tool channel for AICoreProviderTransport: native (functionCall) or xml (strict action tags).",
+      "PROVIDER"
     ],
     [
       "provider_action_tags_enabled",
       false,
-      "Master switch for the XML action-tag channel (default off)."
+      "Master switch for the XML action-tag channel (default off).",
+      "PROVIDER"
     ],
     [
       "provider_action_tags_max_per_response",
       16,
-      "Maximum action tags accepted in one response."
+      "Maximum action tags accepted in one response.",
+      "PROVIDER"
     ],
     [
       "provider_action_tags_max_payload_bytes",
       262144,
-      "Maximum payload bytes per action tag."
+      "Maximum payload bytes per action tag.",
+      "PROVIDER"
     ],
     [
       "gatekeeper_auto_approve_up_to",
       "HIGH",
-      "Highest risk level automatically approved by default policy."
+      "Highest risk level automatically approved by default policy.",
+      "GENERAL"
     ],
     [
       "gatekeeper_require_confirmation_from",
       "HIGH",
-      "Lowest risk level routed through ConfirmationDispatcher."
+      "Lowest risk level routed through ConfirmationDispatcher.",
+      "GENERAL"
     ],
     [
       "gatekeeper_confirmation_timeout_seconds",
       10.0,
-      "Confirmation callback timeout seconds."
+      "Confirmation callback timeout seconds.",
+      "GENERAL"
     ],
     [
       "containment_require_namespace_sandbox",
       false,
-      "Require external sandbox binary (e.g. bwrap) when true."
+      "Require external sandbox binary (e.g. bwrap) when true.",
+      "SECURITY"
     ],
     [
       "subsystem.storage.enabled",
       true,
-      "Master gate for storage."
+      "Master gate for storage.",
+      "SUBSYSTEM"
     ],
     [
       "component.storage.sanitizer.enabled",
       true,
-      "Gate for storage/sanitizer."
+      "Gate for storage/sanitizer.",
+      "COMPONENT"
     ],
     [
       "component.storage.sanitizer.implementation",
       "agent_core.engines.lib_bejson_modern_agent_storage_components.DefaultSanitizer",
-      "Implementation of sanitizer."
+      "Implementation of sanitizer.",
+      "COMPONENT"
     ],
     [
       "component.storage.row_digest.enabled",
       true,
-      "Gate for storage/row_digest."
+      "Gate for storage/row_digest.",
+      "COMPONENT"
     ],
     [
       "component.storage.row_digest.implementation",
       "agent_core.engines.lib_bejson_modern_agent_storage_components.DefaultRowDigest",
-      "Implementation of row_digest."
+      "Implementation of row_digest.",
+      "COMPONENT"
     ],
     [
       "component.storage.atomic_writer.enabled",
       true,
-      "Gate for storage/atomic_writer."
+      "Gate for storage/atomic_writer.",
+      "COMPONENT"
     ],
     [
       "component.storage.atomic_writer.implementation",
       "agent_core.engines.lib_bejson_modern_agent_storage_components.DefaultAtomicWriter",
-      "Implementation of atomic_writer."
+      "Implementation of atomic_writer.",
+      "COMPONENT"
     ],
     [
       "component.storage.path_lock.enabled",
       true,
-      "Gate for storage/path_lock."
+      "Gate for storage/path_lock.",
+      "COMPONENT"
     ],
     [
       "component.storage.path_lock.implementation",
       "agent_core.engines.lib_bejson_modern_agent_storage_components.DefaultPathLock",
-      "Implementation of path_lock."
+      "Implementation of path_lock.",
+      "COMPONENT"
     ],
     [
       "component.storage.schema_registry.enabled",
       true,
-      "Gate for storage/schema_registry."
+      "Gate for storage/schema_registry.",
+      "COMPONENT"
     ],
     [
       "component.storage.schema_registry.implementation",
       "agent_core.engines.lib_bejson_modern_agent_storage_components.DefaultSchemaRegistry",
-      "Implementation of schema_registry."
+      "Implementation of schema_registry.",
+      "COMPONENT"
     ],
     [
       "component.storage.entity_documents.enabled",
       true,
-      "Gate for storage/entity_documents."
+      "Gate for storage/entity_documents.",
+      "COMPONENT"
     ],
     [
       "component.storage.entity_documents.implementation",
       "agent_core.engines.lib_bejson_modern_agent_storage_components.DefaultEntityDocuments",
-      "Implementation of entity_documents."
+      "Implementation of entity_documents.",
+      "COMPONENT"
     ],
     [
       "component.storage.shard_store.enabled",
       true,
-      "Gate for storage/shard_store."
+      "Gate for storage/shard_store.",
+      "COMPONENT"
     ],
     [
       "component.storage.shard_store.implementation",
       "agent_core.engines.lib_bejson_modern_agent_storage_components.DefaultShardStore",
-      "Implementation of shard_store."
+      "Implementation of shard_store.",
+      "COMPONENT"
     ],
     [
       "subsystem.process.enabled",
       true,
-      "Master gate for process."
+      "Master gate for process.",
+      "SUBSYSTEM"
     ],
     [
       "component.process.process_inspector.enabled",
       true,
-      "Gate for process/process_inspector."
+      "Gate for process/process_inspector.",
+      "COMPONENT"
     ],
     [
       "component.process.process_inspector.implementation",
       "agent_core.engines.lib_bejson_modern_agent_process_components.DefaultProcessInspector",
-      "Implementation of process_inspector."
+      "Implementation of process_inspector.",
+      "COMPONENT"
     ],
     [
       "component.process.probe_channel.enabled",
       true,
-      "Gate for process/probe_channel."
+      "Gate for process/probe_channel.",
+      "COMPONENT"
     ],
     [
       "component.process.probe_channel.implementation",
       "agent_core.engines.lib_bejson_modern_agent_process_components.DefaultProbeChannel",
-      "Implementation of probe_channel."
+      "Implementation of probe_channel.",
+      "COMPONENT"
     ],
     [
       "component.process.process_recorder.enabled",
       true,
-      "Gate for process/process_recorder."
+      "Gate for process/process_recorder.",
+      "COMPONENT"
     ],
     [
       "component.process.process_recorder.implementation",
       "agent_core.engines.lib_bejson_modern_agent_process_components.DefaultShardProcessRecorder",
-      "Implementation of process_recorder."
+      "Implementation of process_recorder.",
+      "COMPONENT"
     ],
     [
       "component.process.process_supervisor.enabled",
       true,
-      "Gate for process/process_supervisor."
+      "Gate for process/process_supervisor.",
+      "COMPONENT"
     ],
     [
       "component.process.process_supervisor.implementation",
       "agent_core.engines.lib_bejson_modern_agent_process_components.DefaultProcessSupervisor",
-      "Implementation of process_supervisor."
+      "Implementation of process_supervisor.",
+      "COMPONENT"
     ],
     [
       "subsystem.session.enabled",
       true,
-      "Master gate for session."
+      "Master gate for session.",
+      "SUBSYSTEM"
     ],
     [
       "component.session.state_machine.enabled",
       true,
-      "Gate for session/state_machine."
+      "Gate for session/state_machine.",
+      "COMPONENT"
     ],
     [
       "component.session.state_machine.implementation",
       "agent_core.engines.lib_bejson_modern_agent_session_components.DefaultStateMachineValidator",
-      "Implementation of state_machine."
+      "Implementation of state_machine.",
+      "COMPONENT"
     ],
     [
       "component.session.audit_trail.enabled",
       true,
-      "Gate for session/audit_trail."
+      "Gate for session/audit_trail.",
+      "COMPONENT"
     ],
     [
       "component.session.audit_trail.implementation",
       "agent_core.engines.lib_bejson_modern_agent_session_components.DefaultAuditTrailManager",
-      "Implementation of audit_trail."
+      "Implementation of audit_trail.",
+      "COMPONENT"
     ],
     [
       "component.session.session_manager.enabled",
       true,
-      "Gate for session/session_manager."
+      "Gate for session/session_manager.",
+      "COMPONENT"
     ],
     [
       "component.session.session_manager.implementation",
       "agent_core.engines.lib_bejson_modern_agent_session_components.DefaultSessionManager",
-      "Implementation of session_manager."
+      "Implementation of session_manager.",
+      "COMPONENT"
     ],
     [
       "component.session.reconciler.enabled",
       true,
-      "Gate for session/reconciler."
+      "Gate for session/reconciler.",
+      "COMPONENT"
     ],
     [
       "component.session.reconciler.implementation",
       "agent_core.engines.lib_bejson_modern_agent_session_components.DefaultReconciler",
-      "Implementation of reconciler."
+      "Implementation of reconciler.",
+      "COMPONENT"
     ],
     [
       "subsystem.provider.enabled",
       true,
-      "Master gate for provider."
+      "Master gate for provider.",
+      "SUBSYSTEM"
     ],
     [
       "component.provider.credential_resolver.enabled",
       true,
-      "Gate for provider/credential_resolver."
+      "Gate for provider/credential_resolver.",
+      "COMPONENT"
     ],
     [
       "component.provider.credential_resolver.implementation",
       "agent_core.engines.lib_bejson_modern_agent_provider_components.DefaultCredentialResolver",
-      "Implementation of credential_resolver."
+      "Implementation of credential_resolver.",
+      "COMPONENT"
     ],
     [
       "component.provider.provider_transport.enabled",
       true,
-      "Gate for provider/provider_transport."
+      "Gate for provider/provider_transport.",
+      "COMPONENT"
     ],
     [
       "component.provider.provider_transport.implementation",
       "agent_core.engines.lib_bejson_modern_agent_provider_components.AICoreTransport",
-      "Implementation of provider_transport."
+      "Implementation of provider_transport.",
+      "COMPONENT"
     ],
     [
       "subsystem.action.enabled",
       true,
-      "Master gate for action."
+      "Master gate for action.",
+      "SUBSYSTEM"
     ],
     [
       "component.action.capability_tokens.enabled",
       true,
-      "Gate for action/capability_tokens."
+      "Gate for action/capability_tokens.",
+      "COMPONENT"
     ],
     [
       "component.action.capability_tokens.implementation",
       "agent_core.engines.lib_bejson_modern_agent_action_components.DefaultCapabilityTokens",
-      "Implementation of capability_tokens."
+      "Implementation of capability_tokens.",
+      "COMPONENT"
     ],
     [
       "component.action.confirmation_dispatcher.enabled",
       true,
-      "Gate for action/confirmation_dispatcher."
+      "Gate for action/confirmation_dispatcher.",
+      "COMPONENT"
     ],
     [
       "component.action.confirmation_dispatcher.implementation",
       "agent_core.engines.lib_bejson_modern_agent_action_components.DefaultConfirmationDispatcher",
-      "Implementation of confirmation_dispatcher."
+      "Implementation of confirmation_dispatcher.",
+      "COMPONENT"
     ],
     [
       "component.action.gatekeeper.enabled",
       true,
-      "Gate for action/gatekeeper."
+      "Gate for action/gatekeeper.",
+      "COMPONENT"
     ],
     [
       "component.action.gatekeeper.implementation",
       "agent_core.engines.lib_bejson_modern_agent_action_components.DefaultActionGatekeeper",
-      "Implementation of gatekeeper."
+      "Implementation of gatekeeper.",
+      "COMPONENT"
     ],
     [
       "component.action.containment.enabled",
       true,
-      "Gate for action/containment."
+      "Gate for action/containment.",
+      "COMPONENT"
     ],
     [
       "component.action.containment.implementation",
       "agent_core.engines.lib_bejson_modern_agent_action_components.DefaultProcessContainment",
-      "Implementation of containment."
+      "Implementation of containment.",
+      "COMPONENT"
     ],
     [
       "component.action.tool_executor.enabled",
       true,
-      "Gate for action/tool_executor."
+      "Gate for action/tool_executor.",
+      "COMPONENT"
     ],
     [
       "component.action.tool_executor.implementation",
       "agent_core.engines.lib_bejson_modern_agent_action_components.DefaultActionExecutor",
-      "Implementation of tool_executor."
+      "Implementation of tool_executor.",
+      "COMPONENT"
     ],
     [
       "subsystem.event_loop.enabled",
       true,
-      "Master gate for event_loop."
+      "Master gate for event_loop.",
+      "SUBSYSTEM"
     ],
     [
       "component.event_loop.orchestrator.enabled",
       true,
-      "Gate for event_loop/orchestrator."
+      "Gate for event_loop/orchestrator.",
+      "COMPONENT"
     ],
     [
       "component.event_loop.orchestrator.implementation",
       "agent_core.engines.lib_bejson_modern_agent_event_loop_components.DefaultOrchestrator",
-      "Implementation of orchestrator."
+      "Implementation of orchestrator.",
+      "COMPONENT"
+    ],
+    [
+      "gate.security.path_confinement_enabled",
+      true,
+      "Gate for strict workspace directory path confinement and symlink resolution.",
+      "SECURITY"
+    ],
+    [
+      "gate.security.denied_commands_guard_enabled",
+      true,
+      "Gate blocking denied shell executables and destructive command substrings.",
+      "SECURITY"
+    ],
+    [
+      "gate.security.env_scrubbing_enabled",
+      true,
+      "Gate scrubbing sensitive credentials from subprocess environment variables.",
+      "SECURITY"
+    ],
+    [
+      "gate.provider.circuit_breaker_enabled",
+      true,
+      "Gate tripping circuit breaker after repeated provider failures.",
+      "PROVIDER"
+    ],
+    [
+      "gate.provider.query_leak_guard_enabled",
+      true,
+      "Gate rejecting any request URL containing auth tokens in query parameters.",
+      "PROVIDER"
+    ],
+    [
+      "gate.provider.free_models_pull_enabled",
+      true,
+      "Gate allowing retrieval and caching of free OpenRouter model catalog.",
+      "PROVIDER"
+    ],
+    [
+      "gate.provider.context_bubble_enabled",
+      true,
+      "Gate enabling AI_Core BEJSON 105 Context Bubble with Core Necessity Instructions and built-in temper-disabled profile.",
+      "PROVIDER"
+    ],
+    [
+      "provider_context_bubble_rebuild_interval",
+      5,
+      "Turn interval between Context Bubble rebuilds.",
+      "PROVIDER"
+    ],
+    [
+      "gate.storage.payload_blob_spill_enabled",
+      true,
+      "Gate spilling oversized turn payloads to content-addressed blob storage.",
+      "STORAGE"
+    ],
+    [
+      "gate.storage.shard_sealing_enabled",
+      true,
+      "Gate sealing shards and calculating SHA-256 hash chains at row cap.",
+      "STORAGE"
+    ],
+    [
+      "gate.storage.two_tier_locking_enabled",
+      true,
+      "Gate enforcing async lock + ResilientPIDLock two-tier synchronization.",
+      "STORAGE"
+    ],
+    [
+      "gate.execution.signal_handlers_enabled",
+      false,
+      "Gate installing OS signal handlers for graceful event loop termination.",
+      "EXECUTION"
+    ],
+    [
+      "gate.execution.tool_loop_bound_enforced",
+      true,
+      "Gate enforcing maximum tool loop iteration depth per turn.",
+      "EXECUTION"
     ]
   ]
 }

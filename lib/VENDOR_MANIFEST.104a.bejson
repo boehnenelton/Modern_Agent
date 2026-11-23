@@ -90,8 +90,36 @@
       "3f5ae7dee53ce3ddd0b0cfbeaae31f38bd52e502b14a023f5bf92125e82a2e66"
     ],
     [
+      "AI_Core/ARCHITECTURE.md",
+      "1f7b7f546bf7d07face0d1163202512ed637988f66dc4e4fceb4e941ea45b028"
+    ],
+    [
+      "AI_Core/ARCHITECTURE_MAP.md",
+      "cfa0b49a2efef02b711fcbc40a1f2d08b278350ff5f8a18067dc6253b1128c2a"
+    ],
+    [
+      "AI_Core/NEXT_STEP_PLAN.md",
+      "cece21f0b62f09ca62bb57220a819cd0d1f4e286eff4cbef54b43ca742516049"
+    ],
+    [
+      "AI_Core/README.md",
+      "f6febc78db9e18dbea6cad8a0c3f64f62f94b3c8896c1f076682aabbc8e5937e"
+    ],
+    [
       "AI_Core/__init__.py",
-      "1a9e188f665517d19d0ed960976c9f20f1a425712f2add40a1419132cef13465"
+      "77f4effa67fb497ab4bbef33681a7354d97a99ddd91d3b9559d5db51774d6dd4"
+    ],
+    [
+      "AI_Core/config/ai_global_config.105a.bejson",
+      "6d09fe55814cd8c5ef68adb43e1003212d859084f0223c01656ab8dd6db482c3"
+    ],
+    [
+      "AI_Core/docs/MODULAR_PARSER_AND_RENDERER_GUIDE.md",
+      "5e50603d52b606a103a83afeee6ea3192b5ffd296a193d557c2e078dd1db43cb"
+    ],
+    [
+      "AI_Core/lib_bejson_AI_Core_bubble_allotments.py",
+      "85e4015e0245ca6c4c225a6c502507aadc9bddfed9605b7d74e4e5cbec3357fd"
     ],
     [
       "AI_Core/lib_bejson_AI_Core_client_base.py",
@@ -104,6 +132,14 @@
     [
       "AI_Core/lib_bejson_AI_Core_client_geminirest.py",
       "5f96a6ecb179a68a1135829036f27fdec7481eb3138b7b6c81dfec631c6a833c"
+    ],
+    [
+      "AI_Core/lib_bejson_AI_Core_context_bubble.py",
+      "4102b34d89ca3a256f051a64fcaaabaf6390e6735b2d08735fcb49dcf797a839"
+    ],
+    [
+      "AI_Core/lib_bejson_AI_Core_context_files.py",
+      "5a43d05ef595a32ce6d28f21b9f10007d125d1478a90b9756192184e27574d2d"
     ],
     [
       "AI_Core/lib_bejson_AI_Core_core_bridge.py",
@@ -200,6 +236,18 @@
     [
       "AI_Core/lib_bejson_AI_Core_validator.py",
       "f285e8f9b5ef3b898b10d7e47c348b5730dceb2789f71e422ee455efaa0dc3c4"
+    ],
+    [
+      "AI_Core/templates/definitions.template.json",
+      "416050e17e864ce1e7142215cfbd33dc1eddd67b7fc5b80d24b700ce42164454"
+    ],
+    [
+      "AI_Core/templates/definitions.template.py",
+      "115a9e0fad9f9a36db3fc821f5b5147097a1d1cecadd28b8ad92073ee7df5534"
+    ],
+    [
+      "AI_Core/templates/secureenv_file.template.json",
+      "49d78759bc44c761160e755fd7683d531c90a669f92355c8097353608592ef89"
     ],
     [
       "AI_Extensions/README.md",
