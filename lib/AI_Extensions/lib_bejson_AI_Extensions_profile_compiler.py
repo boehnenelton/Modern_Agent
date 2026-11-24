@@ -7,7 +7,7 @@ Module Purpose:  Dynamic System Instruction compiler and affective (temper) engi
                  abstraction invariant, safety block. Pure functions over a profile row dict; reads 105
                  profile documents only through AI_Core's profiles module (Core bridge). Stdlib only.
 Version:         1.0.1
-Release_Version: 300
+Release_Version: 301
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

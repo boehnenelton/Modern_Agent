@@ -7,10 +7,10 @@
   "Project_Modified_Date": "2026-11-23",
   "Project_Description": "Config-routed, fail-closed agent runtime with process supervision, hash-chained sessions and a Gatekeeper.",
   "Schema_Version": "1.7.0",
-  "Project_Version": "10106",
-  "Package_Version": "109",
+  "Project_Version": "10107",
+  "Package_Version": 110,
   "Project_GUID": "GUID_PLACEHOLDER",
-  "Versioned_UUID": "0e8c45f5-fcad-4cb1-ae9f-a51bd1877226",
+  "Versioned_UUID": "3bcaedfa-1d21-40b1-825d-e9086200cb22",
   "Is_Registered": false,
   "Project_Type": "Standalone_Tool",
   "Records_Type": [
@@ -161,5 +161,6 @@
       "Interactions provider unsupported (server-side state). OpenRouter/Groq deferred to AI_Core Phase 5.",
       "None recorded."
     ]
-  ]
+  ],
+  "Last_Modified": "2026-11-24T04:12:40Z"
 }

@@ -4,7 +4,7 @@ Family:          AI_Core
 Module Purpose:  BEJSON 105 Context Bubble Engine & Preprocessor (Ranked Allotments, Spill-Up Allocator, Two-Level Chunk Verification)
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 2: Inbound Context Bubble & Preprocessor Gate)
 Version:         3.0.0
-Release_Version: 300
+Release_Version: 301
 Date:            2026-11-20
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

@@ -63,8 +63,6 @@ from lib_bejson_AI_Core_models import (  # noqa: F401
     DEFAULT_TEXT_MODEL,
     Gemini_3_1_Flash_Lite,
     Gemini_3_5_Flash_Lite,
-    Gemini_3_6_Flash,
-    Gemini_3_7_Flash,
     Gemini_3_8_Flash,
     Gemini_4_Argon,
     Gemini_4_Hydrogen,
@@ -75,49 +73,6 @@ from lib_bejson_AI_Core_models import (  # noqa: F401
     List_Active_Gemini_Models,
     Query_Live_Gemini_Models,
     Resolve_Model_Identifier,
-)
-from lib_bejson_AI_Core_context_bubble import (  # noqa: F401
-    BubbleContext,
-    BubbleIntegrityError,
-    ContextBubblePreParser,
-    KEEP_END,
-    KEEP_START,
-    REFRESH_STABLE,
-    REFRESH_TURN,
-    ai_bubble_allocate,
-    ai_bubble_clear_allotments,
-    ai_bubble_config_init,
-    ai_bubble_config_load,
-    ai_bubble_config_update,
-    ai_bubble_destroy,
-    ai_bubble_get_state,
-    ai_bubble_init,
-    ai_bubble_prepare,
-    ai_bubble_preview,
-    ai_bubble_register_allotment,
-    ai_bubble_registered_names,
-    ai_bubble_unregister_allotment,
-)
-from lib_bejson_AI_Core_context_files import (  # noqa: F401
-    ai_attachment_files_delete,
-    ai_attachment_files_import,
-    ai_attachment_files_init,
-    ai_attachment_files_list,
-    ai_attachment_files_read,
-    ai_attachment_files_toggle,
-    ai_attachment_files_uncheck_all,
-    ai_attachment_files_update_content,
-    ai_context_files_build_section,
-    ai_context_files_delete,
-    ai_context_files_import,
-    ai_context_files_init,
-    ai_context_files_list,
-    ai_context_files_read,
-    ai_context_files_toggle,
-)
-from lib_bejson_AI_Core_bubble_allotments import (  # noqa: F401
-    DIRECTIVES,
-    register_builtin_allotments,
 )
 from lib_bejson_AI_Core_parser_base import (  # noqa: E402, F401
     Base_Modular_Parser,
@@ -163,4 +118,3 @@ from lib_bejson_AI_Core_translator import (  # noqa: F401
     AI_Translator,
     AITranslator,
 )
-

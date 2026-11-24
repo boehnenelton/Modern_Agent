@@ -9,7 +9,7 @@ Module Purpose:  AI Profile data layer on BEJSON 105. Replaces lib_bejson_AI_gem
                  embedded code is AI_Extensions' job (lib_bejson_AI_Extensions_profile_runtime).
                  104 -> 105 conversion: ai_profiles_convert_104_to_105 / ai_profiles_convert_file.
 Version:         2.0.2
-Release_Version: 300
+Release_Version: 301
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
