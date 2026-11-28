@@ -79,7 +79,7 @@ class GeminiRestClient(BaseAIClient):
         provider_payload: Dict[str, Any],
         api_key: Optional[str] = None,
         model: Optional[str] = None,
-        timeout: int = 60,
+        timeout: int = 40,
     ) -> Dict[str, Any]:
         if not api_key:
             raise AIException(

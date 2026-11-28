@@ -170,8 +170,12 @@ class AIDispatcher:
         explicit_api_keys_list: Optional[List[str]] = None,
         maximum_key_rotation_retries: int = 2,
     ) -> Dict[str, Any]:
-        """Execute client call with automated JIT key injection and 429/401/403 rotation."""
+        """Execute client call with automated JIT key injection, 429/401/403 rotation, and Interactions 400/503 recovery."""
         key_rotation_attempt_counter = 0
+        active_wire_payload = dict(provider_wire_payload_dictionary)
+        active_model_name = resolved_model_identifier_name
+        tools_stripped = False
+        failover_applied = False
         while True:
             key_rotation_attempt_counter += 1
             acquired_api_key_secret = self.key_handler.acquire_key(
@@ -181,13 +185,56 @@ class AIDispatcher:
             )
             try:
                 raw_provider_response_dict = client_driver_instance.execute_call(
-                    provider_payload=provider_wire_payload_dictionary,
+                    provider_payload=active_wire_payload,
                     api_key=acquired_api_key_secret,
-                    model=resolved_model_identifier_name,
+                    model=active_model_name,
                 )
+                raw_provider_response_dict["_effective_model"] = active_model_name
                 self.key_handler.record_success(acquired_api_key_secret)
                 return raw_provider_response_dict
             except AIException as client_call_exception:
+                err_msg_lower = str(client_call_exception).lower()
+                if (
+                    target_provider_identifier_name == "geminiinteractions"
+                    and not tools_stripped
+                    and active_wire_payload.get("tools")
+                    and ("http 400" in err_msg_lower or ("http 429" in err_msg_lower and "quota" in err_msg_lower))
+                ):
+                    _LOGGER_INSTANCE.warning(
+                        "Interactions API rejected tools; stripping tools and retrying."
+                    )
+                    active_wire_payload.pop("tools", None)
+                    tools_stripped = True
+                    continue
+                if (
+                    target_provider_identifier_name == "geminiinteractions"
+                    and active_wire_payload.get("previous_interaction_id")
+                    and ("404" in err_msg_lower or "not found" in err_msg_lower)
+                ):
+                    _LOGGER_INSTANCE.warning(
+                        "Interactions API reported previous_interaction_id not found (HTTP 404); clearing stale interaction_id and retrying as fresh turn."
+                    )
+                    active_wire_payload.pop("previous_interaction_id", None)
+                    continue
+                if (
+                    not failover_applied
+                    and active_model_name == "gemini-3.8-flash"
+                    and (
+                        "503" in err_msg_lower
+                        or "high demand" in err_msg_lower
+                        or "unavailable" in err_msg_lower
+                        or "timed out" in err_msg_lower
+                        or client_call_exception.code == ERR_AI_HTTP_TIMEOUT
+                    )
+                ):
+                    _LOGGER_INSTANCE.warning(
+                        "Model 'gemini-3.8-flash' hit upstream error/timeout; failing over to 'gemini-3.6-flash'."
+                    )
+                    active_model_name = "gemini-3.6-flash"
+                    if "model" in active_wire_payload:
+                        active_wire_payload["model"] = "gemini-3.6-flash"
+                    failover_applied = True
+                    continue
                 if client_call_exception.code == ERR_AI_HTTP_RATE_LIMITED and key_rotation_attempt_counter <= maximum_key_rotation_retries:
                     _LOGGER_INSTANCE.warning(
                         "Provider '%s' rate limited (attempt %d); rotating key.",
@@ -316,10 +363,14 @@ class AIDispatcher:
         )
 
         # Tier 1 Initial Inbound Translation
+        effective_model_identifier_name = (
+            str(raw_provider_response_dict.get("_effective_model") or "")
+            or resolved_model_identifier_name
+        )
         normalized_response_envelope = self.translator.from_provider_response(
             target_provider_identifier,
             raw_provider_response_dict,
-            target_model_name_identifier=resolved_model_identifier_name,
+            target_model_name_identifier=effective_model_identifier_name,
         )
 
         # Multi-Turn Tool Execution Loop (Interactions or active tooling system)

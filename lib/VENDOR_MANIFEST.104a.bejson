@@ -107,11 +107,11 @@
     ],
     [
       "AI_Core/__init__.py",
-      "1a9e188f665517d19d0ed960976c9f20f1a425712f2add40a1419132cef13465"
+      "e7beb7cd55c71874240f45b5b51da95ff7dfdd83ba2084b72ae62ca8b8f3cd7d"
     ],
     [
       "AI_Core/config/ai_global_config.105a.bejson",
-      "6d09fe55814cd8c5ef68adb43e1003212d859084f0223c01656ab8dd6db482c3"
+      "25904807764cef6939e9fde2dbbc624b1c9d8809a1ddd2d6a913ba81aad0692c"
     ],
     [
       "AI_Core/docs/MODULAR_PARSER_AND_RENDERER_GUIDE.md",
@@ -127,11 +127,11 @@
     ],
     [
       "AI_Core/lib_bejson_AI_Core_client_geminiinteractions.py",
-      "4d6474138e90209b631cde41ad7a1cfd6d806c699005d75dc429744d08b3c837"
+      "6f6cd5aa67329befda6acca162c4680d005b933f2615b9c4b55cde1f39e81e9b"
     ],
     [
       "AI_Core/lib_bejson_AI_Core_client_geminirest.py",
-      "91049f3ed981cdc247d6234b1e150122730ff76ac6ec849535a5a95d8f2d62a2"
+      "7564d37f605c60f354f478add4fea95d3c77a2b74a03444ec6a642fc4e9b23ed"
     ],
     [
       "AI_Core/lib_bejson_AI_Core_context_bubble.py",
@@ -147,7 +147,7 @@
     ],
     [
       "AI_Core/lib_bejson_AI_Core_dispatcher.py",
-      "87285a01354dc4b3debec6462cc80100a9169e3a6d83d541cd5bbc26d3ca3867"
+      "d7db50c98f71c2a29bd282d5107ea1bb19e15f674e91961942792fa6af045481"
     ],
     [
       "AI_Core/lib_bejson_AI_Core_env_vault.py",
@@ -164,6 +164,10 @@
     [
       "AI_Core/lib_bejson_AI_Core_features_common.py",
       "5a70fc2132aa0d84ffc16af968ec03903799e6b267f489e6ca5d515d7eb85528"
+    ],
+    [
+      "AI_Core/lib_bejson_AI_Core_interactions_session.py",
+      "049c83ec67aedbde9f43e145996fa435e8d49cbe4affb95193714821403e4377"
     ],
     [
       "AI_Core/lib_bejson_AI_Core_jit_key_handler.py",
@@ -231,7 +235,7 @@
     ],
     [
       "AI_Core/lib_bejson_AI_Core_translator.py",
-      "c826862349686ae6e03337117b2cf4ba9c1a88e597247e6554c8c0620609f5b8"
+      "acba591517071902072469c2fb99512ef14147340b046c95a44223fa4d6febf6"
     ],
     [
       "AI_Core/lib_bejson_AI_Core_validator.py",

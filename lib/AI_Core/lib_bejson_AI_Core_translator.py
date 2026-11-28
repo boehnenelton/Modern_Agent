@@ -238,11 +238,34 @@ class AITranslator:
         previous_interaction_id_token = standardized_request_payload_dict.get("previous_interaction_id")
         if previous_interaction_id_token:
             outbound_payload_dict["previous_interaction_id"] = str(previous_interaction_id_token).strip()
+        else:
+            # System instruction is sent on Turn 1 only; chained turns retain it server-side
+            system_instruction_text = str(standardized_request_payload_dict.get("system_instruction", "") or "").strip()
+            if system_instruction_text:
+                outbound_payload_dict["system_instruction"] = system_instruction_text
 
-        # Wire tool definitions
+        # Wire tool definitions (flat Interactions format; never include google_search by default)
         wire_tool_definitions_list = standardized_request_payload_dict.get("tools")
+        if not wire_tool_definitions_list:
+            neutral_tool_declarations = standardized_request_payload_dict.get("tool_declarations")
+            if isinstance(neutral_tool_declarations, (list, tuple)) and neutral_tool_declarations:
+                wire_tool_definitions_list = [
+                    {
+                        "type": "function",
+                        "name": str(declaration_record.get("name", "")),
+                        "description": str(declaration_record.get("description", "")),
+                        "parameters": dict(declaration_record.get("parameters") or {}),
+                    }
+                    for declaration_record in neutral_tool_declarations
+                    if isinstance(declaration_record, dict) and declaration_record.get("name")
+                ]
         if wire_tool_definitions_list and isinstance(wire_tool_definitions_list, list):
-            outbound_payload_dict["tools"] = wire_tool_definitions_list
+            filtered_tools = [
+                t for t in wire_tool_definitions_list
+                if isinstance(t, dict) and t.get("type") != "google_search"
+            ]
+            if filtered_tools:
+                outbound_payload_dict["tools"] = filtered_tools
 
         return outbound_payload_dict
 
@@ -340,13 +363,15 @@ class AITranslator:
                     elif isinstance(output_content_payload, str):
                         extracted_text_chunks_list.append(output_content_payload)
 
-                elif step_type_name_token == "thought":
+                elif step_type_name_token in ("thought", "thought_summary"):
+                    if step_record_dictionary.get("summary"):
+                        extracted_thought_chunks_list.append(str(step_record_dictionary["summary"]))
                     thought_content_payload = step_record_dictionary.get("content") or step_record_dictionary.get("text", "")
                     if isinstance(thought_content_payload, list):
                         for thought_part_record in thought_content_payload:
                             if isinstance(thought_part_record, dict) and "text" in thought_part_record:
                                 extracted_thought_chunks_list.append(str(thought_part_record["text"]))
-                    elif isinstance(thought_content_payload, str):
+                    elif isinstance(thought_content_payload, str) and thought_content_payload:
                         extracted_thought_chunks_list.append(thought_content_payload)
 
                 elif step_type_name_token == "function_call":

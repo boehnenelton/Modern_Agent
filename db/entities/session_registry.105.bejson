@@ -232,6 +232,54 @@
       "2026-11-23T08:23:13.681318+00:00",
       "2026-11-23T08:24:47.144830+00:00",
       "dabeb376c3d012650b9a788d246ba1415d267f3f0fcd1a052e5fbc8c4232ad9b"
+    ],
+    [
+      "e9f05d1e-1daf-4a74-8077-f12295d0c217",
+      "/storage/emulated/0/Admin/Dev/Repos/Modern_Agent/data/sessions/e9f05d1e-1daf-4a74-8077-f12295d0c217/workspace",
+      "TERMINATED",
+      "41c0a217-3ab9-43d5-a5c1-364ec643516c",
+      9443,
+      19126406,
+      17,
+      "2026-11-24T10:06:12.177503+00:00",
+      "2026-11-24T10:07:28.130666+00:00",
+      "fe1c937e2c58ba9166a4e93bb6741c079321d5386bdc052f048f5f9140e6e9d9"
+    ],
+    [
+      "4a47346d-aa92-47c8-b581-8d8f450ee8dd",
+      "/storage/emulated/0/Admin/Dev/Repos/Modern_Agent/data/sessions/4a47346d-aa92-47c8-b581-8d8f450ee8dd/workspace",
+      "TERMINATED",
+      "",
+      16146,
+      19202269,
+      3,
+      "2026-11-24T10:18:50.352154+00:00",
+      "2026-11-25T23:11:22.621619+00:00",
+      "9ca451c0b2e8901625175c021fcd2ead9b68bbd547d82aa7b00dfd3192474bfb"
+    ],
+    [
+      "7f21b06a-7416-4ab4-afd6-812f6e58999b",
+      "/storage/emulated/0/Admin/Dev/Repos/Modern_Agent/data/sessions/7f21b06a-7416-4ab4-afd6-812f6e58999b/workspace",
+      "TERMINATED",
+      "8efb248c-c13e-40a9-a4f6-3b2f6d402973",
+      11165,
+      8438821,
+      9,
+      "2026-11-25T23:08:16.309057+00:00",
+      "2026-11-25T23:11:22.797143+00:00",
+      "41b254dd81192ad0571045bcd5397f0d038f3123d372a89107fc8dd75370e3b7"
+    ],
+    [
+      "7e1dddd1-b6ca-4308-ab8a-3411c6039dc2",
+      "/storage/emulated/0/Admin/Dev/Repos/Modern_Agent/data/sessions/7e1dddd1-b6ca-4308-ab8a-3411c6039dc2/workspace",
+      "IDLE",
+      "2493558c-c533-4c4c-834c-ea415b081eaa",
+      8164,
+      1141677,
+      26,
+      "2026-11-28T10:56:59.414326+00:00",
+      "2026-11-28T10:57:13.549947+00:00",
+      "797ab9b990779fffcff553469db7d27ae161d4674a04f845957bc2d3bff6768b"
     ]
   ]
 }
