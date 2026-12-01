@@ -1,0 +1,61 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "104a",
+  "Format_Creator": "Elton Boehnen",
+  "MFDB_Version": "1.40",
+  "DB_Name": "Modern_Agent_DB",
+  "DB_Description": "Multi-File Database (MFDB v1.40) manifest for Modern Agent Format 105 session_registry and shard_index entities.",
+  "Schema_Version": "1.0.0",
+  "Author": "Elton Boehnen",
+  "Created_At": "2026-11-30T03:33:53Z",
+  "Modified_At": "2026-11-30T03:33:53Z",
+  "Network_Role": "Master",
+  "Ref_Integrity": "true",
+  "Records_Type": [
+    "mfdb"
+  ],
+  "Fields": [
+    {
+      "name": "entity_name",
+      "type": "string"
+    },
+    {
+      "name": "file_path",
+      "type": "string"
+    },
+    {
+      "name": "description",
+      "type": "string"
+    },
+    {
+      "name": "record_count",
+      "type": "integer"
+    },
+    {
+      "name": "schema_version",
+      "type": "string"
+    },
+    {
+      "name": "primary_key",
+      "type": "string"
+    }
+  ],
+  "Values": [
+    [
+      "session_registry",
+      "entities/session_registry.105.bejson",
+      "Modern Agent session lifecycle and state registry (Format 105)",
+      19,
+      "1.0.0",
+      "record_uuid"
+    ],
+    [
+      "shard_index",
+      "entities/shard_index.105.bejson",
+      "Modern Agent immutable turn/event shard index linked to session_registry (Format 105)",
+      31,
+      "1.0.0",
+      "record_uuid"
+    ]
+  ]
+}

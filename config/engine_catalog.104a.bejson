@@ -1,0 +1,314 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "104a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "Engine_Catalog_Entry"
+  ],
+  "Fields": [
+    {
+      "name": "engine_id",
+      "type": "string"
+    },
+    {
+      "name": "subsystem",
+      "type": "string"
+    },
+    {
+      "name": "component",
+      "type": "string"
+    },
+    {
+      "name": "class_path",
+      "type": "string"
+    },
+    {
+      "name": "role",
+      "type": "string"
+    },
+    {
+      "name": "supported_os",
+      "type": "string"
+    },
+    {
+      "name": "status",
+      "type": "string"
+    },
+    {
+      "name": "description",
+      "type": "string"
+    }
+  ],
+  "Values": [
+    [
+      "storage.sanitizer.boundary",
+      "storage",
+      "sanitizer",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_sanitizer_boundary.BejsonBoundarySanitizerEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "BEJSON boundary value and row sanitizer engine."
+    ],
+    [
+      "storage.digest.sha256",
+      "storage",
+      "row_digest",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_digest_sha256.Sha256RowDigestEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Deterministic SHA-256 row digest engine."
+    ],
+    [
+      "storage.writer.posix",
+      "storage",
+      "atomic_writer",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_writer_posix.PosixAtomicWriterEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Crash-safe temp-file + POSIX atomic replace writer engine."
+    ],
+    [
+      "storage.lock.twotier",
+      "storage",
+      "path_lock",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_lock_twotier.TwoTierPidPathLockEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Two-tier async + resilient PID file lock engine."
+    ],
+    [
+      "storage.registry.104a",
+      "storage",
+      "schema_registry",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_registry_104a.Bejson104aSchemaRegistryEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "BEJSON 104a schema registry engine."
+    ],
+    [
+      "storage.entity.105",
+      "storage",
+      "entity_documents",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_entity_105.Bejson105EntityDocumentEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "BEJSON 105 entity document builder and verifier engine."
+    ],
+    [
+      "storage.shard.hashchain",
+      "storage",
+      "shard_store",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_shard_hashchain.HashChainedShardStoreEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "SHA-256 forward hash-chained multi-shard store engine."
+    ],
+    [
+      "process.inspector.procfs",
+      "process",
+      "process_inspector",
+      "agent_core.engines.process.lib_bejson_modern_agent_engine_process_inspector_procfs.ProcfsProcessInspectorEngine",
+      "engine",
+      "linux,termux",
+      "active_baseline",
+      "Linux /proc process identity and descendant inspector engine."
+    ],
+    [
+      "process.probe.fd3",
+      "process",
+      "probe_channel",
+      "agent_core.engines.process.lib_bejson_modern_agent_engine_process_probe_fd3.Fd3NullByteProbeChannelEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "fd-3 null-delimited sentinel probe channel engine."
+    ],
+    [
+      "process.recorder.shard",
+      "process",
+      "process_recorder",
+      "agent_core.engines.process.lib_bejson_modern_agent_engine_process_recorder_shard.ShardProcessRecorderEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "BEJSON shard-backed active process metadata recorder engine."
+    ],
+    [
+      "process.supervisor.posix",
+      "process",
+      "process_supervisor",
+      "agent_core.engines.process.lib_bejson_modern_agent_engine_process_supervisor_posix.PosixGroupSupervisorEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "POSIX process-group (setsid/killpg) supervisor engine."
+    ],
+    [
+      "session.fsm.strict",
+      "session",
+      "state_machine",
+      "agent_core.engines.session.lib_bejson_modern_agent_engine_session_fsm_strict.StrictTurnStateMachineEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Strict turn transition and tool-loop bound FSM engine."
+    ],
+    [
+      "session.audit.wal",
+      "session",
+      "audit_trail",
+      "agent_core.engines.session.lib_bejson_modern_agent_engine_session_audit_wal.WriteAheadShardAuditEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Write-ahead INTENT/COMPLETED audit trail and revert-lock engine."
+    ],
+    [
+      "session.manager.sharded",
+      "session",
+      "session_manager",
+      "agent_core.engines.session.lib_bejson_modern_agent_engine_session_manager_sharded.ShardedMultiSessionEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "CAS-protected multi-session BEJSON shard manager engine."
+    ],
+    [
+      "session.reconciler.startup",
+      "session",
+      "reconciler",
+      "agent_core.engines.session.lib_bejson_modern_agent_engine_session_reconciler_startup.StartupIntegrityReconcilerEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Startup lock, INTENT, shard-chain, and orphan reconciler engine."
+    ],
+    [
+      "provider.cred.vault",
+      "provider",
+      "credential_resolver",
+      "agent_core.engines.provider.lib_bejson_modern_agent_engine_provider_cred_vault.SecureEnvVaultCredentialEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "secureenv_file.json vault credential resolver engine."
+    ],
+    [
+      "provider.aicore.geminirest",
+      "provider",
+      "provider_transport",
+      "agent_core.engines.provider.lib_bejson_modern_agent_engine_provider_aicore_rest.AiCoreGeminiRestTransportEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "AI_Core Gemini REST transport with key rotation and Context Bubble."
+    ],
+    [
+      "action.tokens.hmac",
+      "action",
+      "capability_tokens",
+      "agent_core.engines.action.lib_bejson_modern_agent_engine_action_tokens_hmac.HmacSha256CapabilityTokenEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "HMAC-SHA256 single-use capability token minting and verification engine."
+    ],
+    [
+      "action.confirm.threshold",
+      "action",
+      "confirmation_dispatcher",
+      "agent_core.engines.action.lib_bejson_modern_agent_engine_action_confirm_threshold.ThresholdCallbackDispatcherEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Risk-threshold and async callback confirmation dispatcher engine."
+    ],
+    [
+      "action.gatekeeper.shlex",
+      "action",
+      "gatekeeper",
+      "agent_core.engines.action.lib_bejson_modern_agent_engine_action_gatekeeper_shlex.ShlexConfinementGatekeeperEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "shlex risk classifier and symlink path confinement gatekeeper engine."
+    ],
+    [
+      "action.containment.envscrub",
+      "action",
+      "containment",
+      "agent_core.engines.action.lib_bejson_modern_agent_engine_action_containment_envscrub.EnvScrubContainmentEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Environment-scrubbing subprocess containment engine."
+    ],
+    [
+      "action.tools.core4",
+      "action",
+      "tool_executor",
+      "agent_core.engines.action.lib_bejson_modern_agent_engine_action_tools_core4.Core4ToolExecutorEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Core 4-tool workspace executor (bash, read_file, write_file, list_directory)."
+    ],
+    [
+      "event_loop.orchestrator.serial",
+      "event_loop",
+      "orchestrator",
+      "agent_core.engines.event_loop.lib_bejson_modern_agent_engine_loop_serial.SerialMultiSessionOrchestratorEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Serial multi-session turn lifecycle and tool-loop orchestrator engine."
+    ],
+    [
+      "provider.stdlib.geminirest",
+      "provider",
+      "provider_transport",
+      "agent_core.engines.provider.lib_bejson_modern_agent_engine_provider_stdlib_rest.StdlibGeminiRestTransportEngine",
+      "fallback",
+      "linux,termux,macos",
+      "standby_fallback",
+      "Zero-AI_Core stdlib urllib Gemini REST fallback transport engine."
+    ],
+    [
+      "process.recorder.null",
+      "process",
+      "process_recorder",
+      "agent_core.engines.process.lib_bejson_modern_agent_engine_process_recorder_null.NullProcessRecorderEngine",
+      "fallback",
+      "linux,termux,macos",
+      "standby_fallback",
+      "No-op process recorder engine for disabled or ephemeral runs."
+    ],
+    [
+      "action.tool_executor.cognitive_wrapper",
+      "action",
+      "tool_executor",
+      "agent_core.engines.action.lib_bejson_modern_agent_engine_action_tools_cognitive_wrapper.CognitiveToolExecutorWrapper",
+      "wrapper",
+      "linux,termux,macos",
+      "opt_in_available",
+      "Gatekeeper-wrapped Format 105 Agentic_Cognitive_Core tool executor decorator (real reads/writes, zero stubs)."
+    ],
+    [
+      "provider.provider_transport.aicore_interactions",
+      "provider",
+      "provider_transport",
+      "agent_core.engines.provider.lib_bejson_modern_agent_engine_provider_aicore_interactions.AiCoreInteractionsTransportEngine",
+      "alternate",
+      "linux,termux,macos",
+      "opt_in_available",
+      "AI_Core /v1beta/interactions transport with Modern_Agent session-store chain persistence (tool_loop_enabled=False)."
+    ]
+  ]
+}

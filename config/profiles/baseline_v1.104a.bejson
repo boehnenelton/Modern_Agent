@@ -1,0 +1,139 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "104a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "Runtime_Profile_Overlay"
+  ],
+  "Fields": [
+    {
+      "name": "setting_name",
+      "type": "string"
+    },
+    {
+      "name": "setting_value",
+      "type": "string"
+    },
+    {
+      "name": "description",
+      "type": "string"
+    }
+  ],
+  "Values": [
+    [
+      "component.storage.sanitizer.implementation",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_sanitizer_boundary.BejsonBoundarySanitizerEngine",
+      "Baseline v1 canonical engine for storage.sanitizer."
+    ],
+    [
+      "component.storage.row_digest.implementation",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_digest_sha256.Sha256RowDigestEngine",
+      "Baseline v1 canonical engine for storage.row_digest."
+    ],
+    [
+      "component.storage.atomic_writer.implementation",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_writer_posix.PosixAtomicWriterEngine",
+      "Baseline v1 canonical engine for storage.atomic_writer."
+    ],
+    [
+      "component.storage.path_lock.implementation",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_lock_twotier.TwoTierPidPathLockEngine",
+      "Baseline v1 canonical engine for storage.path_lock."
+    ],
+    [
+      "component.storage.schema_registry.implementation",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_registry_104a.Bejson104aSchemaRegistryEngine",
+      "Baseline v1 canonical engine for storage.schema_registry."
+    ],
+    [
+      "component.storage.entity_documents.implementation",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_entity_105.Bejson105EntityDocumentEngine",
+      "Baseline v1 canonical engine for storage.entity_documents."
+    ],
+    [
+      "component.storage.shard_store.implementation",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_shard_hashchain.HashChainedShardStoreEngine",
+      "Baseline v1 canonical engine for storage.shard_store."
+    ],
+    [
+      "component.process.process_inspector.implementation",
+      "agent_core.engines.process.lib_bejson_modern_agent_engine_process_inspector_procfs.ProcfsProcessInspectorEngine",
+      "Baseline v1 canonical engine for process.process_inspector."
+    ],
+    [
+      "component.process.probe_channel.implementation",
+      "agent_core.engines.process.lib_bejson_modern_agent_engine_process_probe_fd3.Fd3NullByteProbeChannelEngine",
+      "Baseline v1 canonical engine for process.probe_channel."
+    ],
+    [
+      "component.process.process_recorder.implementation",
+      "agent_core.engines.process.lib_bejson_modern_agent_engine_process_recorder_shard.ShardProcessRecorderEngine",
+      "Baseline v1 canonical engine for process.process_recorder."
+    ],
+    [
+      "component.process.process_supervisor.implementation",
+      "agent_core.engines.process.lib_bejson_modern_agent_engine_process_supervisor_posix.PosixGroupSupervisorEngine",
+      "Baseline v1 canonical engine for process.process_supervisor."
+    ],
+    [
+      "component.session.state_machine.implementation",
+      "agent_core.engines.session.lib_bejson_modern_agent_engine_session_fsm_strict.StrictTurnStateMachineEngine",
+      "Baseline v1 canonical engine for session.state_machine."
+    ],
+    [
+      "component.session.audit_trail.implementation",
+      "agent_core.engines.session.lib_bejson_modern_agent_engine_session_audit_wal.WriteAheadShardAuditEngine",
+      "Baseline v1 canonical engine for session.audit_trail."
+    ],
+    [
+      "component.session.session_manager.implementation",
+      "agent_core.engines.session.lib_bejson_modern_agent_engine_session_manager_sharded.ShardedMultiSessionEngine",
+      "Baseline v1 canonical engine for session.session_manager."
+    ],
+    [
+      "component.session.reconciler.implementation",
+      "agent_core.engines.session.lib_bejson_modern_agent_engine_session_reconciler_startup.StartupIntegrityReconcilerEngine",
+      "Baseline v1 canonical engine for session.reconciler."
+    ],
+    [
+      "component.provider.credential_resolver.implementation",
+      "agent_core.engines.provider.lib_bejson_modern_agent_engine_provider_cred_vault.SecureEnvVaultCredentialEngine",
+      "Baseline v1 canonical engine for provider.credential_resolver."
+    ],
+    [
+      "component.provider.provider_transport.implementation",
+      "agent_core.engines.provider.lib_bejson_modern_agent_engine_provider_aicore_rest.AiCoreGeminiRestTransportEngine",
+      "Baseline v1 canonical engine for provider.provider_transport."
+    ],
+    [
+      "component.action.capability_tokens.implementation",
+      "agent_core.engines.action.lib_bejson_modern_agent_engine_action_tokens_hmac.HmacSha256CapabilityTokenEngine",
+      "Baseline v1 canonical engine for action.capability_tokens."
+    ],
+    [
+      "component.action.confirmation_dispatcher.implementation",
+      "agent_core.engines.action.lib_bejson_modern_agent_engine_action_confirm_threshold.ThresholdCallbackDispatcherEngine",
+      "Baseline v1 canonical engine for action.confirmation_dispatcher."
+    ],
+    [
+      "component.action.gatekeeper.implementation",
+      "agent_core.engines.action.lib_bejson_modern_agent_engine_action_gatekeeper_shlex.ShlexConfinementGatekeeperEngine",
+      "Baseline v1 canonical engine for action.gatekeeper."
+    ],
+    [
+      "component.action.containment.implementation",
+      "agent_core.engines.action.lib_bejson_modern_agent_engine_action_containment_envscrub.EnvScrubContainmentEngine",
+      "Baseline v1 canonical engine for action.containment."
+    ],
+    [
+      "component.action.tool_executor.implementation",
+      "agent_core.engines.action.lib_bejson_modern_agent_engine_action_tools_core4.Core4ToolExecutorEngine",
+      "Baseline v1 canonical engine for action.tool_executor."
+    ],
+    [
+      "component.event_loop.orchestrator.implementation",
+      "agent_core.engines.event_loop.lib_bejson_modern_agent_engine_loop_serial.SerialMultiSessionOrchestratorEngine",
+      "Baseline v1 canonical engine for event_loop.orchestrator."
+    ]
+  ]
+}

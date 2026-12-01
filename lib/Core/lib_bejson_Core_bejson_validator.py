@@ -1,3 +1,4 @@
+# @bejson:mod id=bejson_validator deps=bejson_errors
 """
 Library:        lib_bejson_Core_bejson_validator.py
 Family:         Core
@@ -7,8 +8,8 @@ Date:           2026-10-26
 Author:         Elton Boehnen
 Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
-RELATIONAL_ID:  75385f04-f2b5-470d-b6be-6bebaa24d675
-Release_Version: 301
+RELATIONAL_ID:  003da817-2ef2-46ef-b863-eabd06b8269c
+Release_Version: 310
 
 Changelog:
   3.4.0 - 105-series now enforces everything its 104 base enforces: row length

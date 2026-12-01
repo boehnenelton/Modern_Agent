@@ -1,2 +1,2 @@
 # Variable Naming Issues
-- run_agent.py: `rule`, `converse` are short; rename to `build_rule_line`, `run_conversation` at the next release.
+None currently open. `run_agent.py` functions renamed to `build_rule_line` and `run_conversation` in V10108-PKG112 (with compatibility aliases).

@@ -1,3 +1,4 @@
+# @bejson:mod id=bejson_upgrade deps=bejson_core,bejson_errors,bejson_validator
 """
 Library:        lib_bejson_Core_bejson_upgrade.py
 Family:         Core
@@ -12,8 +13,8 @@ Date:           2026-08-15
 Author:         Elton Boehnen
 Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
-RELATIONAL_ID:  e32f5844-3372-4c5c-b12a-12068eee4c0e
-Release_Version: 301
+RELATIONAL_ID:  c607a570-264b-4264-9632-9ab215f8c592
+Release_Version: 310
 
 Changelog:
   1.1.0 - upgrade_to_105 / upgrade_dry_run validate the 104 SOURCE first (validate_bejson);

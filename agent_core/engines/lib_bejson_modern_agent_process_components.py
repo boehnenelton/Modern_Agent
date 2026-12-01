@@ -1,23 +1,17 @@
 """
-lib_bejson_modern_agent_process_components.py | Default implementations of the process-tier interfaces (selected via config only) | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+lib_bejson_modern_agent_process_components.py | Deprecated V10108 compatibility shim re-exporting canonical Tier 2 process engines | 10108 | 2026-11-29 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
-from agent_core.process.lib_bejson_modern_agent_probe_channel import NullByteProbeChannel
-from agent_core.process.lib_bejson_modern_agent_process_group import PosixProcessSupervisor
-from agent_core.process.lib_bejson_modern_agent_process_inspector import ProcInspector
-from agent_core.process.lib_bejson_modern_agent_process_recorder import (
-    NullProcessRecorder, ShardProcessRecorder,
-)
+from agent_core.engines.process.lib_bejson_modern_agent_engine_process_inspector_procfs import ProcfsProcessInspectorEngine
+from agent_core.engines.process.lib_bejson_modern_agent_engine_process_probe_fd3 import Fd3NullByteProbeChannelEngine
+from agent_core.engines.process.lib_bejson_modern_agent_engine_process_recorder_null import NullProcessRecorderEngine
+from agent_core.engines.process.lib_bejson_modern_agent_engine_process_recorder_shard import ShardProcessRecorderEngine
+from agent_core.engines.process.lib_bejson_modern_agent_engine_process_supervisor_posix import PosixGroupSupervisorEngine
 
-VERSION = 10102
+VERSION = 10108
+DEPRECATED_SHIM = True
 
-DefaultProcessInspector = ProcInspector
-DefaultProbeChannel = NullByteProbeChannel
-DefaultProcessSupervisor = PosixProcessSupervisor
-DefaultShardProcessRecorder = ShardProcessRecorder
-
-
-class DefaultNullProcessRecorder(NullProcessRecorder):
-    """Accepts and ignores the composer's recorder arguments so config can swap it in."""
-
-    def __init__(self, **_unused_arguments):
-        pass
+DefaultProcessInspector = ProcfsProcessInspectorEngine
+DefaultProbeChannel = Fd3NullByteProbeChannelEngine
+DefaultProcessSupervisor = PosixGroupSupervisorEngine
+DefaultShardProcessRecorder = ShardProcessRecorderEngine
+DefaultNullProcessRecorder = NullProcessRecorderEngine

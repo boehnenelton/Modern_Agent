@@ -1,3 +1,4 @@
+# @bejson:mod id=mfdb_core deps=bejson_core,bejson_env,bejson_errors,bejson_path_guard,mfdb_validator
 """
 Library:        lib_bejson_Core_mfdb_core.py
 Family:         Core
@@ -7,8 +8,8 @@ Date:           2026-10-12
 Author:         Elton Boehnen
 Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
-RELATIONAL_ID:  d528e5a4-de7d-4228-822e-99a93f48db5e
-Release_Version: 301
+RELATIONAL_ID:  75e0363d-003e-40bc-8933-6d907e893e6c
+Release_Version: 310
 
 CHANGE (2026-10-06): Consolidation re-merge -- the V6-PKG101 silent-exception
 logging fix (14 sites: _read_file_content, mount's sticky-manifest fast

@@ -4,11 +4,11 @@
   "Format_Creator": "Elton Boehnen",
   "Session_Id": "575374f3-b211-427d-8d9a-a6ebb6feba3f",
   "Project_Name": "Modern_Agent_Design",
-  "Project_Modified_Date": "2026-11-23",
+  "Project_Modified_Date": "2026-11-30",
   "Project_Description": "Config-routed, fail-closed agent runtime with process supervision, hash-chained sessions and a Gatekeeper.",
   "Schema_Version": "1.7.0",
-  "Project_Version": "10107",
-  "Package_Version": 110,
+  "Project_Version": "10109",
+  "Package_Version": 114,
   "Project_GUID": "GUID_PLACEHOLDER",
   "Versioned_UUID": "3bcaedfa-1d21-40b1-825d-e9086200cb22",
   "Is_Registered": false,
@@ -133,15 +133,15 @@
   "Values": [
     [
       "Modern_Agent_Design",
-      "10106",
-      "109",
+      "10109",
+      "113",
       "/storage/emulated/0/Admin/Dev/Repos/Modern_Agent",
       "GUID_PLACEHOLDER",
       "0e8c45f5-fcad-4cb1-ae9f-a51bd1877226",
       "575374f3-b211-427d-8d9a-a6ebb6feba3f",
       "Elton Boehnen",
       "Config-routed, fail-closed agent runtime with process supervision, hash-chained sessions and a Gatekeeper.",
-      "2026-11-23",
+      "2026-11-30",
       "2026-11-23T09:30:00Z",
       "",
       "main",
@@ -149,7 +149,7 @@
       "run_agent.py",
       "python3",
       "300",
-      "Modern_Agent_Design-V10106-PKG108.zip",
+      "Modern_Agent_Design-V10109-PKG113.zip",
       "",
       "MARKER_PATH_PLACEHOLDER",
       "/storage/emulated/0",
@@ -162,5 +162,8 @@
       "None recorded."
     ]
   ],
-  "Last_Modified": "2026-11-24T04:12:40Z"
+  "Last_Modified": "2026-12-01T01:24:29Z",
+  "Changelog": [
+    "[2026-12-01] PKG114: Synced refactored Modern_Agent from FinalVerified and updated package metadata."
+  ]
 }

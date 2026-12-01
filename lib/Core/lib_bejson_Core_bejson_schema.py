@@ -1,3 +1,4 @@
+# @bejson:mod id=bejson_schema
 """
 Library:        lib_bejson_Core_bejson_schema.py
 Family:         Core
@@ -7,8 +8,8 @@ Date:           2026-11-07
 Author:         Elton Boehnen
 Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
-RELATIONAL_ID:  7a8d88a4-3346-41aa-90f0-8c5eed413570
-Release_Version: 301
+RELATIONAL_ID:  c8538841-2b7e-41d3-9131-05591617f6d2
+Release_Version: 310
 
 Changelog:
   2.4.0 - 2026-11-07: Updated SCHEMA_MODEL_REGISTRY_GEMINI default model catalog

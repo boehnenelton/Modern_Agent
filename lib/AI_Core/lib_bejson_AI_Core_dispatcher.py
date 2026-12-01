@@ -30,6 +30,7 @@ from lib_bejson_AI_Core_errors import (  # noqa: E402
     AIException,
     ERR_AI_HTTP_AUTH_FAILED,
     ERR_AI_HTTP_RATE_LIMITED,
+    ERR_AI_HTTP_TIMEOUT,
     ERR_AI_PROVIDER_NOT_REGISTERED,
     ERR_AI_UNKNOWN_PROVIDER,
 )

@@ -10,9 +10,9 @@ from agent_core.lib_bejson_modern_agent_constants import (
 from agent_core.registry.lib_bejson_modern_agent_component_router import ComponentRouter
 from agent_core.registry.lib_bejson_modern_agent_process_composer import ProcessStack
 from agent_core.registry.lib_bejson_modern_agent_storage_composer import StorageStack
-from agent_core.session.lib_bejson_modern_agent_audit_trail import AuditTrailManager
-from agent_core.session.lib_bejson_modern_agent_state_machine import StateMachineValidator
-from agent_core.spi.lib_bejson_modern_agent_interfaces import ReconcilerInterface, SessionManagerInterface
+from agent_core.spi.lib_bejson_modern_agent_interfaces import (
+    AuditTrailInterface, ReconcilerInterface, SessionManagerInterface, StateMachineInterface,
+)
 
 VERSION = 10107
 SESSION_SUBSYSTEM = "session"
@@ -20,8 +20,8 @@ SESSION_SUBSYSTEM = "session"
 
 @dataclass
 class SessionStack:
-    state_machine: StateMachineValidator
-    audit_trail: AuditTrailManager
+    state_machine: StateMachineInterface
+    audit_trail: AuditTrailInterface
     session_manager: SessionManagerInterface
     reconciler: ReconcilerInterface
 
@@ -33,11 +33,11 @@ def compose_session_stack(router: ComponentRouter, storage_stack: StorageStack,
         SESSION_SUBSYSTEM, component, interface, **arguments)
 
     state_machine = resolve(
-        "state_machine", StateMachineValidator,
+        "state_machine", StateMachineInterface,
         max_tool_iterations=int(config.get("max_tool_iterations_per_turn", DEFAULT_MAX_TOOL_ITERATIONS_PER_TURN)),
     )
     audit_trail = resolve(
-        "audit_trail", AuditTrailManager,
+        "audit_trail", AuditTrailInterface,
         shard_store=storage_stack.shard_store,
         registry=storage_stack.schema_registry,
     )

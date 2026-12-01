@@ -11,7 +11,7 @@ from agent_core.lib_bejson_modern_agent_errors import (
 from agent_core.primitives.lib_bejson_modern_agent_core_bootstrap import core_get_field_map
 from agent_core.spi.lib_bejson_modern_agent_interfaces import (
     AUDIT_PHASE_COMPLETED, AUDIT_PHASE_INTENT, AUDIT_PHASE_UNKNOWN,
-    AuditCompletionRequest, AuditIntentRequest, SchemaRegistryInterface,
+    AuditCompletionRequest, AuditIntentRequest, AuditTrailInterface, SchemaRegistryInterface,
     ShardStoreInterface, SIDE_EFFECT_MUTATING, SIDE_EFFECT_UNKNOWN,
 )
 
@@ -20,8 +20,8 @@ AUDIT_SHARD_ENTITY = "audit_shard"
 AUDIT_SHARD_KIND = "AUDIT"
 
 
-class AuditTrailManager:
-    def __init__(self, shard_store: ShardStoreInterface, registry: SchemaRegistryInterface):
+class AuditTrailManager(AuditTrailInterface):
+    def __init__(self, shard_store: ShardStoreInterface, registry: SchemaRegistryInterface, **_ignored_options):
         self.shard_store = shard_store
         self.registry = registry
         self._column_names = [field["name"] for field in registry.fields(AUDIT_SHARD_ENTITY)][:-1]

@@ -18,15 +18,18 @@ sys.dont_write_bytecode = True
 from agent_core import lib_bejson_modern_agent_errors as errors  # noqa: E402
 from agent_core.primitives.lib_bejson_modern_agent_config import ModularConfig  # noqa: E402
 
-PROJECT_VERSION = "10106"
-PACKAGE_VERSION = "106"
+PROJECT_VERSION = "10109"
+PACKAGE_VERSION = "113"
 COLUMNS = 49
 LOGGER = logging.getLogger("modern_agent.run")
 SECRET_MARKERS = ("key", "token", "secret", "password")
 
 
-def rule(character: str = "-") -> str:
+def build_rule_line(character: str = "-") -> str:
     return character * COLUMNS
+
+
+rule = build_rule_line
 
 
 def exit_code_for(error: errors.AgentError) -> int:
@@ -39,9 +42,9 @@ def exit_code_for(error: errors.AgentError) -> int:
 
 
 def show_config(config: ModularConfig) -> int:
-    print(rule("="))
+    print(build_rule_line("="))
     print("Effective configuration (secrets hidden)")
-    print(rule("="))
+    print(build_rule_line("="))
     for name, value in sorted(config._settings.items()):  # read-only display
         if name.startswith(("provider_", "component.provider", "subsystem.provider", "max_tool")):
             shown = "<hidden>" if any(marker in name.lower() for marker in SECRET_MARKERS) and "reference" not in name else value
@@ -95,10 +98,10 @@ def pull_free_models_command() -> int:
     except errors.AgentError as pull_error:
         print(f"Free-model pull failed ({pull_error.code}): {pull_error}")
         return errors.EXIT_ENVIRONMENT_FAILURE if pull_error.code == errors.E_AGENT_FREE_MODELS_FETCH_FAILED else errors.EXIT_SCHEMA_VALIDATION_FAILURE
-    print(rule())
+    print(build_rule_line())
     print(f"{result['free_count']} free models of {result['total_models']}")
     print(result["path"])
-    print(rule())
+    print(build_rule_line())
     return errors.EXIT_SUCCESS
 
 
@@ -115,7 +118,7 @@ def reset_runtime(confirmed: bool) -> int:
     return errors.EXIT_SUCCESS
 
 
-async def converse(config: ModularConfig, first_prompt: str) -> int:
+async def run_conversation(config: ModularConfig, first_prompt: str) -> int:
     from agent_core.registry.lib_bejson_modern_agent_action_composer import compose_action_stack
     from agent_core.registry.lib_bejson_modern_agent_component_router import ComponentRouter
     from agent_core.registry.lib_bejson_modern_agent_event_loop_composer import compose_event_loop_stack
@@ -149,15 +152,30 @@ async def converse(config: ModularConfig, first_prompt: str) -> int:
                 if not prompt_text or not prompt_text.strip():
                     break
             outcome = await orchestrator.run_turn(session_uuid, prompt_text.strip())
-            print(rule())
+            print(build_rule_line())
             print(outcome.final_text or f"[{outcome.outcome_enum}] error {outcome.error_code}")
-            print(rule())
+            print(build_rule_line())
             if outcome.error_code:
                 return errors.EXIT_SCHEMA_VALIDATION_FAILURE if outcome.error_code == errors.E_AGENT_ACTION_PARSE_FAILED else 1
     finally:
         await orchestrator.shutdown()
     return errors.EXIT_SUCCESS
 
+
+
+def show_engines(config: ModularConfig) -> int:
+    print(build_rule_line("="))
+    print("Active canonical engines (23 SPI slots)")
+    print(build_rule_line("="))
+    for name, value in sorted(config._settings.items()):
+        if name.endswith(".implementation"):
+            slot = name.removeprefix("component.").removesuffix(".implementation")
+            cls_name = str(value).rpartition(".")[2]
+            print(f"{slot} -> {cls_name}")
+    return errors.EXIT_SUCCESS
+
+
+converse = run_conversation
 
 def main(argv=None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s", stream=sys.stderr)
@@ -166,6 +184,7 @@ def main(argv=None) -> int:
     parser.add_argument("--version", action="store_true", help="print project and package version")
     parser.add_argument("--register", action="store_true", help="register this project (needs PROJECT_INDEX_ROOT)")
     parser.add_argument("--config", action="store_true", help="show effective provider configuration")
+    parser.add_argument("--list-engines", action="store_true", help="list active canonical engine implementations")
     parser.add_argument("--reset", action="store_true", help="delete sessions and shards (needs --yes)")
     parser.add_argument("--yes", action="store_true", help="confirm --reset")
     parser.add_argument("--pull-free-models", action="store_true", help="download all free OpenRouter models to data/free_models/")
@@ -187,8 +206,10 @@ def main(argv=None) -> int:
         return errors.EXIT_SCHEMA_VALIDATION_FAILURE
     if arguments.config:
         return show_config(config)
+    if arguments.list_engines:
+        return show_engines(config)
     try:
-        return asyncio.run(converse(config, arguments.prompt))
+        return asyncio.run(run_conversation(config, arguments.prompt))
     except errors.AgentError as agent_error:
         print(f"Agent error {agent_error.code}: {agent_error}")
         return exit_code_for(agent_error)

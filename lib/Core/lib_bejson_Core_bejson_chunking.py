@@ -1,3 +1,4 @@
+# @bejson:mod id=bejson_chunking deps=bejson_errors,bejson_path_guard,mfdb_validator
 """
 Library:         lib_bejson_Core_bejson_chunking.py
 Family:          Core
@@ -21,8 +22,8 @@ Description:     Standardized BEJSON project chunking engine. Ported 1:1 from
 Version:         1.9.1
 Library_Version: 228
 Date:            2026-10-06
-RELATIONAL_ID:   04a52c6b-3c30-46b9-9452-59370472d0d0
-Release_Version: 301
+RELATIONAL_ID:   737857f8-b84a-4e67-85db-8ecf3e5f7643
+Release_Version: 310
 
 CHANGE (2026-10-06): Consolidation re-merge -- the V6-PKG101 silent-exception
 logging fix (3 sites: scan skip, sticky-manifest fast path, lock-release

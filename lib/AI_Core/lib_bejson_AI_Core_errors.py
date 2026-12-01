@@ -88,6 +88,10 @@ ERR_AI_INTERACTION_STATE_INVALID: Final[int] = 233
 ERR_AI_RENDERER_NOT_FOUND: Final[int] = 234
 ERR_AI_RENDERER_FAILED: Final[int] = 235
 
+# Multi-engine router codes (fills final free slots 245 & 249 in 200-249; 250 starts Standards)
+ERR_AI_ENGINE_SWITCH_FAILED: Final[int] = 245
+ERR_AI_NO_HEALTHY_ENGINE: Final[int] = 249
+
 ERROR_DESCRIPTIONS: Final[Dict[int, str]] = {
     ERR_AI_SUCCESS: "Operation completed successfully.",
     ERR_AI_BASE: "Unspecified AI family error.",
@@ -120,6 +124,8 @@ ERROR_DESCRIPTIONS: Final[Dict[int, str]] = {
     ERR_AI_PROVIDER_ERROR: "AI provider returned an application-level error.",
     ERR_AI_INTERACTION_STATE_INVALID: "Gemini interaction state or step sequence is invalid.",
     ERR_AI_RENDERER_NOT_FOUND: "Requested modular renderer is not registered in RendererRegistry.",
+    ERR_AI_ENGINE_SWITCH_FAILED: "AI_Core engine switch failed validation or health check.",
+    ERR_AI_NO_HEALTHY_ENGINE: "No healthy AI_Core engine available after fallback cascade.",
     ERR_AI_RENDERER_FAILED: "Modular post-processing renderer execution failed.",
     ERR_AI_CORE_DEP_UNAVAILABLE: "The main Core family (BEJSON read/write) could not be located.",
     ERR_AI_FAMILY_VALIDATION_FAILED: "AI_Core family validation reported violations.",

@@ -176,7 +176,7 @@ class AICoreProviderTransport(ProviderTransportInterface):
             raise AgentError(f"unknown tool channel {self.tool_channel!r}", E_AGENT_PROVIDER_CAPABILITY_MISSING)
         if self.tool_channel == CHANNEL_XML and not self.action_tags_enabled:
             raise AgentError("XML tool channel requires provider_action_tags_enabled=true (default off)", E_AGENT_PROVIDER_CAPABILITY_MISSING)
-        if self.provider_name not in SUPPORTED_AI_CORE_PROVIDERS:
+        if self.provider_name not in getattr(self, 'ALLOWED_PROVIDERS', SUPPORTED_AI_CORE_PROVIDERS):
             raise AgentError(f"AI_Core provider {self.provider_name!r} is not supported (server-side state or no native tools)",
                              E_AGENT_PROVIDER_CAPABILITY_MISSING)
         if self.provider_name not in self.dispatcher.list_providers():

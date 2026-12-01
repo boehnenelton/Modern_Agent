@@ -1,5 +1,5 @@
 # Modern Agent Design — Build Checklist (detailed)
-VERSION = 10101 | Package: Modern_Agent_Design-V10101-PKG101 | RELATIONAL_ID: e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+VERSION = 10101 | Package: Modern_Agent_Design-V10109-PKG113 | RELATIONAL_ID: e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 
 Legend: [x] done and tested | [~] partial | [ ] not started
@@ -53,7 +53,7 @@ Note: this widens spec decision 3 (gate depth ≤ Subsystem + Component, SPI onl
 - [x] Project folder (Python/Development/Modern_Agent_Design), standard subfolders, tier package folders
 - [x] lib/Core vendored (read-only, unmodified libraries_105 Core)
 - [x] `agent_core/errors.py` (codes 200–259)
-- [x] Save spec to docs/Modern_Agent_Design-V10101-PKG101.md
+- [x] Save spec to docs/Modern_Agent_Design-V10109-PKG113.md
 - [ ] bejson_project.json (Project_GUID = GUID_PLACEHOLDER) + timestamped changelog
 - [ ] README.md + LICENSE (PolyForm-Noncommercial-1.0.0)
 - [ ] config/config.json: replace 104 `master_lib_source` with ADMIN_LIBRARIES_105 reference, add caps (SHARD_ROW_CAP, PAYLOAD_INLINE_CAP, MAX_TOOL_ITERATIONS_PER_TURN, engine prefix allow-list)

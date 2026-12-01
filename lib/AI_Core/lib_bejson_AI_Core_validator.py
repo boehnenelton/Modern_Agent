@@ -83,10 +83,11 @@ class ValidationReport:
 
 
 def _family_files(directory: Path, family: str) -> List[Path]:
-    pattern = "**/*.py" if family != "AI_Core" else "*.py"
-    files = [p for p in sorted(directory.glob(pattern))
-             if "__pycache__" not in p.parts and "tests" not in p.relative_to(directory).parts]
-    return files  # every module is checked; a stray helper.py is a naming violation, not an exemption
+    files = [p for p in sorted(directory.glob("**/*.py"))
+             if "__pycache__" not in p.parts
+             and "tests" not in p.relative_to(directory).parts
+             and "templates" not in p.relative_to(directory).parts]
+    return files  # every module is checked recursively across subpackages
 
 
 def _header(docstring: Optional[str]) -> Dict[str, str]:
@@ -249,7 +250,7 @@ def validate_or_raise(directory: Path | str | None = None, family: str = "AI_Cor
 # -- freeze manifest ----------------------------------------------------------
 
 def _frozen_files(directory: Path) -> List[Path]:
-    return [p for p in sorted(directory.glob("*.py")) if p.name.startswith("lib_bejson_AI_Core_") or p.name == "__init__.py"]
+    return [p for p in _family_files(directory, "AI_Core") if p.name.startswith("lib_bejson_AI_Core_") or p.name == "__init__.py"]
 
 
 def freeze_manifest_build(directory: Path | str | None = None) -> Dict[str, object]:
@@ -260,7 +261,7 @@ def freeze_manifest_build(directory: Path | str | None = None) -> Dict[str, obje
                             Freeze_Id=str(uuid.uuid4()))
     for path in _frozen_files(base):
         data = path.read_bytes()
-        core_add_record(doc, {"file": path.name, "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)})
+        core_add_record(doc, {"file": path.relative_to(base).as_posix(), "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)})
     return doc
 
 
@@ -272,7 +273,7 @@ def freeze_manifest_verify(manifest_path: Path | str, directory: Path | str | No
     """Differences between the pinned manifest and the files on disk ([] = identical)."""
     base = Path(directory) if directory else Path(__file__).resolve().parent
     pinned = {row["file"]: row["sha256"] for row in core_rows_as_dicts(core_load(manifest_path))}
-    actual = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in _frozen_files(base)}
+    actual = {p.relative_to(base).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in _frozen_files(base)}
     problems = [f"changed: {n}" for n in sorted(pinned) if n in actual and actual[n] != pinned[n]]
     problems += [f"missing: {n}" for n in sorted(set(pinned) - set(actual))]
     problems += [f"unpinned: {n}" for n in sorted(set(actual) - set(pinned))]

@@ -8,22 +8,9 @@ from agent_core.lib_bejson_modern_agent_errors import E_AGENT_CONTAINMENT_UNAVAI
 from agent_core.spi.lib_bejson_modern_agent_interfaces import ContainmentInterface, ProcessRequest
 
 VERSION = 10102
-SENSITIVE_ENV_SUBSTRINGS = ("KEY", "SECRET", "TOKEN", "PASSWORD", "CREDENTIAL", "SECUREENV", "DEFINITIONS_FILE")
-SAFE_ENV_ALLOWLIST = frozenset({"PATH", "HOME", "LANG", "LC_ALL", "TERM", "TMPDIR", "USER", "LOGNAME", "SHELL"})
-
-
-def scrub_environment(raw_environment: Mapping[str, str]) -> Dict[str, str]:
-    """Strip any variable whose name matches sensitive patterns unless explicitly safe."""
-    scrubbed: Dict[str, str] = {}
-    for var_name, var_value in raw_environment.items():
-        upper_name = var_name.upper()
-        if var_name in SAFE_ENV_ALLOWLIST:
-            scrubbed[var_name] = str(var_value)
-            continue
-        if any(marker in upper_name for marker in SENSITIVE_ENV_SUBSTRINGS):
-            continue
-        scrubbed[var_name] = str(var_value)
-    return scrubbed
+from agent_core.action.lib_bejson_modern_agent_env_scrub import (  # noqa: E402
+    SAFE_ENV_ALLOWLIST, SENSITIVE_ENV_SUBSTRINGS, scrub_environment,
+)
 
 
 class DefaultContainment(ContainmentInterface):

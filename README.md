@@ -1,4 +1,4 @@
-# Modern Agent Design (V10106-PKG109)
+# Modern Agent Design (V10109-PKG113)
 
 Modern Agent is a modular, config-routed, security-hardened terminal execution runtime. It integrates HMAC-authenticated capability tokens, a fail-closed Gatekeeper, supervised subprocess containment, content-addressed multi-shard storage with cryptographic hash chaining, swappable provider transports, and a BEJSON 105 Context Bubble engine with built-in profiles.
 
@@ -387,3 +387,6 @@ Licensed under the **PolyForm Noncommercial License 1.0.0** (`PolyForm-Noncommer
 - Web: `https://boehnenelton2024.pages.dev`
 - GitHub: `https://github.com/boehnenelton`
 - Relational ID: `0c8f6c1e-2b7a-4d41-9a53-5e1d7f0b6a92`
+
+## Changelog
+- **2026-12-01 (PKG114)**: Synced refactored Modern_Agent from FinalVerified and updated package metadata.

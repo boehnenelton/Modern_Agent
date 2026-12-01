@@ -1,3 +1,4 @@
+# @bejson:mod id=bejson_errors
 """
 Library:        lib_bejson_Core_bejson_errors.py
 Family:         Core
@@ -7,8 +8,8 @@ Date:           2026-09-25
 Author:         Elton Boehnen
 Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
-RELATIONAL_ID:  2ca5f1db-d2e9-448c-a2f2-0659ba7ef0d9
-Release_Version: 301
+RELATIONAL_ID:  2a83b97f-2ade-4394-81c7-2eebea1f1fc5
+Release_Version: 310
 
 Changelog:
   2.9.0 - REMOVED 90-114 (105-series Schema Constraints: required/unique/

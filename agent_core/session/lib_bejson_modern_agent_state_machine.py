@@ -10,7 +10,7 @@ from agent_core.lib_bejson_modern_agent_errors import (
 from agent_core.spi.lib_bejson_modern_agent_interfaces import (
     AGENT_STATE_CANCELLING, AGENT_STATE_COMMITTING_TURN_TRANSACTION, AGENT_STATE_DISPATCHING_PROVIDER,
     AGENT_STATE_IDLE, AGENT_STATE_RECOVERING_ERROR, AGENT_STATE_TERMINATED, AGENT_STATE_TERMINATING,
-    AGENT_STATE_USER_PROMPT_INGESTED, STATE_TRANSITION_MAP,
+    AGENT_STATE_USER_PROMPT_INGESTED, STATE_TRANSITION_MAP, StateMachineInterface,
 )
 
 VERSION = 10102
@@ -21,8 +21,8 @@ TURN_BOUNDARY_STATES = frozenset({
 })
 
 
-class StateMachineValidator:
-    def __init__(self, max_tool_iterations: int = DEFAULT_MAX_TOOL_ITERATIONS):
+class StateMachineValidator(StateMachineInterface):
+    def __init__(self, max_tool_iterations: int = DEFAULT_MAX_TOOL_ITERATIONS, **_ignored_options):
         self.max_tool_iterations = max_tool_iterations
         self._iteration_count_by_session: Dict[str, int] = {}
 

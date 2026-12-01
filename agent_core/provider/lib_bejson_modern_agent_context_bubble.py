@@ -301,7 +301,7 @@ def setup_modern_agent_context_bubble(
 ) -> Dict[str, Path]:
     """
     Initializes Modern Agent's Context Bubble directories, built-in temper-disabled profile,
-    Core Necessity Instructions file, and registers all 7 allotments (<= BUBBLE_MAX_ALLOTMENTS=8).
+    Core Necessity Instructions file, and registers all 7 allotments (<= BUBBLE_MAX_ALLOTMENTS=12).
     """
     modules = _import_ai_core_bubble_modules()
     allotments_module = modules["allotments"]
@@ -329,7 +329,7 @@ def setup_modern_agent_context_bubble(
         CORE_NECESSITY_ALLOTMENT_NAME,
         build_core_necessity_instructions,
         label="Core Necessity Instructions",
-        rank=1,
+        rank=7,
         pct=15.0,
         directive=CORE_NECESSITY_DIRECTIVE,
     )

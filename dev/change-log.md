@@ -1,4 +1,18 @@
 # Change Log
+
+## V10109-PKG113 (2026-11-30) — Rev 4.1 Phases 0, 4, 5 & 6 Execution
+- Synced all 17+13 Release 310 `lib/Core` files and updated `lib/AI_Extensions` cognitive suite; regenerated `VENDOR_MANIFEST.104a.bejson`.
+- Staged 11/11 verified `Agentic_Cognitive_Core` tables at `data/cognitive/` (`strict_fk=True` PASS) and shipped `config/cognitive_core_gate.105a.bejson`.
+- Added `CognitiveToolExecutorWrapper` (real Gatekeeper-wrapped Format 105 writes/reads) and `AiCoreInteractionsTransportEngine` (session-store chain persistence, `tool_loop_enabled=False`) with Phase 14 & 15 tests (181/181 passing).
+- Added `dev/tools/sync_to_libraries_105.py` (`--dry-run`/`--apply`, Option B `+180` offset) and synced all 91 `agent_core` modules to `Libraries_105/Lib_PY/Modern_Agent`.
+
+## V10108-PKG112 (2026-11-29) — Pre-Multi-Engine Taxonomy Refactor
+- Added `StateMachineInterface`, `AuditTrailInterface`, `EngineHealthReport`, `EngineLifecycleMixin`, and additive SPI defaults (`stream_complete`, `hydrate_messages`, `compact_session`, `steer_turn`).
+- Created subsystem-partitioned `agent_core/engines/<subsystem>/` tree with 25 canonical strategy-named engines and converted legacy `*_components.py` modules into 1-release compatibility shims.
+- Extracted shared pure Tier 5 helpers (`confinement_helpers.py`, `env_scrub.py`) and removed concrete session imports from `session_composer.py`.
+- Upgraded `ComponentRouter` with health-checked `fallbacks` (`E574`) and decorator `wrappers`; added `EngineSwitchCoordinator` (`E573`/`E558`) and `ModularConfig.get_engine_setting()` legacy alias support.
+- Added `dev/tools/migrate_engine_taxonomy.py`, migrated all 23 active `config/config.json` slots, generated `config/engine_catalog.104a.bejson` and `config/profiles/baseline_v1.104a.bejson`, added `--list-engines` to `run_agent.py`, and added AST boundary + taxonomy parity tests (171 tests passing).
+
 10106 | 2026-11-21
 - New: free OpenRouter model puller (provider/lib_bejson_modern_agent_free_models), `run_agent.py --pull-free-models` writes data/free_models/openrouter_free_models.104a.bejson.
 - New: errors 578 (fetch failed), 579 (bad response). 11 new tests.

@@ -61,7 +61,7 @@ logger = logging.getLogger("lib_bejson_AI_Core_context_bubble")
 
 # ── Declared constants ────────────────────────────────────────────────────────
 
-BUBBLE_MAX_ALLOTMENTS = 8
+BUBBLE_MAX_ALLOTMENTS = 12
 
 DEFAULT_REBUILD_INTERVAL_TURNS = 7
 DEFAULT_MAX_CONTEXT_TOKENS = 16000

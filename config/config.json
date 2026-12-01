@@ -262,7 +262,7 @@
     ],
     [
       "component.storage.sanitizer.implementation",
-      "agent_core.engines.lib_bejson_modern_agent_storage_components.DefaultSanitizer",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_sanitizer_boundary.BejsonBoundarySanitizerEngine",
       "Implementation of sanitizer.",
       "COMPONENT"
     ],
@@ -274,7 +274,7 @@
     ],
     [
       "component.storage.row_digest.implementation",
-      "agent_core.engines.lib_bejson_modern_agent_storage_components.DefaultRowDigest",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_digest_sha256.Sha256RowDigestEngine",
       "Implementation of row_digest.",
       "COMPONENT"
     ],
@@ -286,7 +286,7 @@
     ],
     [
       "component.storage.atomic_writer.implementation",
-      "agent_core.engines.lib_bejson_modern_agent_storage_components.DefaultAtomicWriter",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_writer_posix.PosixAtomicWriterEngine",
       "Implementation of atomic_writer.",
       "COMPONENT"
     ],
@@ -298,7 +298,7 @@
     ],
     [
       "component.storage.path_lock.implementation",
-      "agent_core.engines.lib_bejson_modern_agent_storage_components.DefaultPathLock",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_lock_twotier.TwoTierPidPathLockEngine",
       "Implementation of path_lock.",
       "COMPONENT"
     ],
@@ -310,7 +310,7 @@
     ],
     [
       "component.storage.schema_registry.implementation",
-      "agent_core.engines.lib_bejson_modern_agent_storage_components.DefaultSchemaRegistry",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_registry_104a.Bejson104aSchemaRegistryEngine",
       "Implementation of schema_registry.",
       "COMPONENT"
     ],
@@ -322,7 +322,7 @@
     ],
     [
       "component.storage.entity_documents.implementation",
-      "agent_core.engines.lib_bejson_modern_agent_storage_components.DefaultEntityDocuments",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_entity_105.Bejson105EntityDocumentEngine",
       "Implementation of entity_documents.",
       "COMPONENT"
     ],
@@ -334,7 +334,7 @@
     ],
     [
       "component.storage.shard_store.implementation",
-      "agent_core.engines.lib_bejson_modern_agent_storage_components.DefaultShardStore",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_shard_hashchain.HashChainedShardStoreEngine",
       "Implementation of shard_store.",
       "COMPONENT"
     ],
@@ -352,7 +352,7 @@
     ],
     [
       "component.process.process_inspector.implementation",
-      "agent_core.engines.lib_bejson_modern_agent_process_components.DefaultProcessInspector",
+      "agent_core.engines.process.lib_bejson_modern_agent_engine_process_inspector_procfs.ProcfsProcessInspectorEngine",
       "Implementation of process_inspector.",
       "COMPONENT"
     ],
@@ -364,7 +364,7 @@
     ],
     [
       "component.process.probe_channel.implementation",
-      "agent_core.engines.lib_bejson_modern_agent_process_components.DefaultProbeChannel",
+      "agent_core.engines.process.lib_bejson_modern_agent_engine_process_probe_fd3.Fd3NullByteProbeChannelEngine",
       "Implementation of probe_channel.",
       "COMPONENT"
     ],
@@ -376,7 +376,7 @@
     ],
     [
       "component.process.process_recorder.implementation",
-      "agent_core.engines.lib_bejson_modern_agent_process_components.DefaultShardProcessRecorder",
+      "agent_core.engines.process.lib_bejson_modern_agent_engine_process_recorder_shard.ShardProcessRecorderEngine",
       "Implementation of process_recorder.",
       "COMPONENT"
     ],
@@ -388,7 +388,7 @@
     ],
     [
       "component.process.process_supervisor.implementation",
-      "agent_core.engines.lib_bejson_modern_agent_process_components.DefaultProcessSupervisor",
+      "agent_core.engines.process.lib_bejson_modern_agent_engine_process_supervisor_posix.PosixGroupSupervisorEngine",
       "Implementation of process_supervisor.",
       "COMPONENT"
     ],
@@ -406,7 +406,7 @@
     ],
     [
       "component.session.state_machine.implementation",
-      "agent_core.engines.lib_bejson_modern_agent_session_components.DefaultStateMachineValidator",
+      "agent_core.engines.session.lib_bejson_modern_agent_engine_session_fsm_strict.StrictTurnStateMachineEngine",
       "Implementation of state_machine.",
       "COMPONENT"
     ],
@@ -418,7 +418,7 @@
     ],
     [
       "component.session.audit_trail.implementation",
-      "agent_core.engines.lib_bejson_modern_agent_session_components.DefaultAuditTrailManager",
+      "agent_core.engines.session.lib_bejson_modern_agent_engine_session_audit_wal.WriteAheadShardAuditEngine",
       "Implementation of audit_trail.",
       "COMPONENT"
     ],
@@ -430,7 +430,7 @@
     ],
     [
       "component.session.session_manager.implementation",
-      "agent_core.engines.lib_bejson_modern_agent_session_components.DefaultSessionManager",
+      "agent_core.engines.session.lib_bejson_modern_agent_engine_session_manager_sharded.ShardedMultiSessionEngine",
       "Implementation of session_manager.",
       "COMPONENT"
     ],
@@ -442,7 +442,7 @@
     ],
     [
       "component.session.reconciler.implementation",
-      "agent_core.engines.lib_bejson_modern_agent_session_components.DefaultReconciler",
+      "agent_core.engines.session.lib_bejson_modern_agent_engine_session_reconciler_startup.StartupIntegrityReconcilerEngine",
       "Implementation of reconciler.",
       "COMPONENT"
     ],
@@ -460,7 +460,7 @@
     ],
     [
       "component.provider.credential_resolver.implementation",
-      "agent_core.engines.lib_bejson_modern_agent_provider_components.DefaultCredentialResolver",
+      "agent_core.engines.provider.lib_bejson_modern_agent_engine_provider_cred_vault.SecureEnvVaultCredentialEngine",
       "Implementation of credential_resolver.",
       "COMPONENT"
     ],
@@ -472,7 +472,7 @@
     ],
     [
       "component.provider.provider_transport.implementation",
-      "agent_core.engines.lib_bejson_modern_agent_provider_components.AICoreTransport",
+      "agent_core.engines.provider.lib_bejson_modern_agent_engine_provider_aicore_rest.AiCoreGeminiRestTransportEngine",
       "Implementation of provider_transport.",
       "COMPONENT"
     ],
@@ -490,7 +490,7 @@
     ],
     [
       "component.action.capability_tokens.implementation",
-      "agent_core.engines.lib_bejson_modern_agent_action_components.DefaultCapabilityTokens",
+      "agent_core.engines.action.lib_bejson_modern_agent_engine_action_tokens_hmac.HmacSha256CapabilityTokenEngine",
       "Implementation of capability_tokens.",
       "COMPONENT"
     ],
@@ -502,7 +502,7 @@
     ],
     [
       "component.action.confirmation_dispatcher.implementation",
-      "agent_core.engines.lib_bejson_modern_agent_action_components.DefaultConfirmationDispatcher",
+      "agent_core.engines.action.lib_bejson_modern_agent_engine_action_confirm_threshold.ThresholdCallbackDispatcherEngine",
       "Implementation of confirmation_dispatcher.",
       "COMPONENT"
     ],
@@ -514,7 +514,7 @@
     ],
     [
       "component.action.gatekeeper.implementation",
-      "agent_core.engines.lib_bejson_modern_agent_action_components.DefaultActionGatekeeper",
+      "agent_core.engines.action.lib_bejson_modern_agent_engine_action_gatekeeper_shlex.ShlexConfinementGatekeeperEngine",
       "Implementation of gatekeeper.",
       "COMPONENT"
     ],
@@ -526,7 +526,7 @@
     ],
     [
       "component.action.containment.implementation",
-      "agent_core.engines.lib_bejson_modern_agent_action_components.DefaultProcessContainment",
+      "agent_core.engines.action.lib_bejson_modern_agent_engine_action_containment_envscrub.EnvScrubContainmentEngine",
       "Implementation of containment.",
       "COMPONENT"
     ],
@@ -538,7 +538,7 @@
     ],
     [
       "component.action.tool_executor.implementation",
-      "agent_core.engines.lib_bejson_modern_agent_action_components.DefaultActionExecutor",
+      "agent_core.engines.action.lib_bejson_modern_agent_engine_action_tools_core4.Core4ToolExecutorEngine",
       "Implementation of tool_executor.",
       "COMPONENT"
     ],
@@ -556,7 +556,7 @@
     ],
     [
       "component.event_loop.orchestrator.implementation",
-      "agent_core.engines.lib_bejson_modern_agent_event_loop_components.DefaultOrchestrator",
+      "agent_core.engines.event_loop.lib_bejson_modern_agent_engine_loop_serial.SerialMultiSessionOrchestratorEngine",
       "Implementation of orchestrator.",
       "COMPONENT"
     ],

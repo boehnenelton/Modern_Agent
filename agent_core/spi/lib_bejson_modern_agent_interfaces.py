@@ -2,10 +2,33 @@
 lib_bejson_modern_agent_interfaces.py | Abstract interfaces for every Phase 1 storage component; callers depend on these, never on concrete classes | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
 from abc import ABC, abstractmethod
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, AsyncContextManager, List, Sequence
+from typing import Any, AsyncContextManager, List, Sequence, Awaitable, Callable, Set, Tuple, Optional
 
 VERSION = 10102
+
+
+
+@dataclass(frozen=True)
+class EngineHealthReport:
+    healthy: bool
+    engine_name: str
+    reason_text: str = ""
+    capabilities: Tuple[str, ...] = ()
+
+
+class EngineLifecycleMixin:
+    """Optional lifecycle mixin for drop-in engines supporting preflight health checks and swap teardown."""
+
+    def health_check(self) -> EngineHealthReport:
+        return EngineHealthReport(healthy=True, engine_name=type(self).__name__)
+
+    def capabilities(self) -> Tuple[str, ...]:
+        return ()
+
+    async def close(self) -> None:
+        return None
 
 
 class SanitizerInterface(ABC):
@@ -301,6 +324,40 @@ class AuditCompletionRequest:
     phase_enum: str = AUDIT_PHASE_COMPLETED
 
 
+
+class StateMachineInterface(ABC):
+    @abstractmethod
+    def validate_transition(self, session_uuid: str, current_state: str, target_state: str) -> None:
+        ...
+
+    @abstractmethod
+    def reset_session(self, session_uuid: str) -> None:
+        ...
+
+
+class AuditTrailInterface(ABC):
+    @abstractmethod
+    async def record_intent(self, session_uuid: str, intent_request: AuditIntentRequest) -> str:
+        ...
+
+    @abstractmethod
+    async def record_completion(self, session_uuid: str, completion_request: AuditCompletionRequest,
+                                turn_uuid: str = "", tool_name: str = "", surface_enum: str = "",
+                                sanitized_arguments_json: str = "{}", risk_level_enum: str = "LOW",
+                                confirmation_status_enum: str = "NOT_REQUIRED",
+                                side_effect_class_enum: str = "NONE") -> str:
+        ...
+
+    @abstractmethod
+    def get_revert_locked_turn_uuids(self, session_uuid: str) -> Set[str]:
+        ...
+
+    @abstractmethod
+    def is_revert_locked(self, session_uuid: str, from_turn_uuid: str,
+                         turn_ancestry_uuids: List[str]) -> bool:
+        ...
+
+
 class SessionManagerInterface(ABC):
     @abstractmethod
     async def create_session(self, working_directory_path: Path, environment: Mapping[str, str],
@@ -329,6 +386,13 @@ class SessionManagerInterface(ABC):
 
     @abstractmethod
     def list_active_sessions(self) -> List[SessionStateContext]: ...
+
+
+    def hydrate_messages(self, session_uuid: str, max_turns: int = 200) -> List["ProviderMessage"]:
+        raise NotImplementedError("hydrate_messages is not implemented by this session_manager engine")
+
+    async def compact_session(self, session_uuid: str, summary_text: str, kept_tail_turns: int = 4) -> str:
+        raise NotImplementedError("compact_session is not implemented by this session_manager engine")
 
 
 class ReconcilerInterface(ABC):
@@ -534,3 +598,6 @@ class OrchestratorInterface(ABC):
 
     @abstractmethod
     async def shutdown(self) -> None: ...
+
+    async def steer_turn(self, session_uuid: str, prompt_text: str) -> bool:
+        return False

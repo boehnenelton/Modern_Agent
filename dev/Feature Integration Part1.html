@@ -1,0 +1,671 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modern Agent Feature Coverage &amp; Integration Roadmap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Tier 3 Utilitarian · Engineering & Developer Tools · answer-first compact hero with inline metric strip · baseline -> quick-wins shortlist -> portfolio visuals -> integration waves -> complete 74-feature matrix -> sources · Space Grotesk + IBM Plex Sans + IBM Plex Mono · crisp white #FFFFFF with cobalt #1D4ED8/#1E3A8A and emerald #047857/#065F46 · 0px image radius · compact hero metric (37 Quick Wins) · 6-tier architectural schematic + 2 SVG data charts (quadrant matrix + domain stacked bars) */
+
+:root {
+  --paper: #FFFFFF;
+  --ink: #0F172A;
+  --ink2: #334155;
+  --mute: #475569;
+  --hair: #E2E8F0;
+  --accent: #1D4ED8;
+  --accent-text: #1E3A8A;
+  --accent-2: #047857;
+  --accent-2-text: #065F46;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  padding: 56px clamp(24px, 8vw, 108px) 88px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+}
+
+.span-12 { grid-column: 1 / -1; }
+.span-8 { grid-column: 1 / span 8; }
+.span-7 { grid-column: 1 / span 7; }
+.span-5 { grid-column: 8 / span 5; }
+.span-4-left { grid-column: 1 / span 4; }
+.span-8-right { grid-column: 5 / span 8; }
+
+.measure { max-width: 68ch; }
+
+h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: clamp(36px, 4.2vw, 52px);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  margin: 0 0 18px;
+  text-wrap: balance;
+  color: var(--ink);
+}
+
+.deck {
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--ink2);
+  max-width: 64ch;
+  margin: 0 0 32px;
+}
+
+.hero-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--hair);
+  padding: 20px 0;
+  margin-bottom: 56px;
+}
+
+.metric-val {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(32px, 3.6vw, 48px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.metric-val.green { color: var(--accent-2-text); }
+.metric-val.blue { color: var(--accent-text); }
+
+.metric-lbl {
+  font-size: 13px;
+  color: var(--mute);
+  margin-top: 6px;
+  line-height: 1.35;
+}
+
+.sec {
+  margin-top: 68px;
+}
+
+h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: clamp(24px, 2.5vw, 32px);
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  margin: 0 0 16px;
+  text-wrap: balance;
+  color: var(--ink);
+}
+
+h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  font-size: 19px;
+  line-height: 1.3;
+  margin: 0 0 8px;
+  color: var(--ink);
+}
+
+p {
+  margin: 0 0 16px;
+  color: var(--ink2);
+}
+
+a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  color: var(--ink);
+}
+
+.mono {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12.5px;
+}
+
+.nowrap { white-space: nowrap; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.emph-green { color: var(--accent-2-text); font-weight: 600; }
+
+/* Open 3-column strip with hairline tops (0 cards) */
+.strip-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  margin: 28px 0 12px;
+}
+
+.strip-col {
+  border-top: 1px solid var(--ink);
+  padding-top: 14px;
+}
+
+.strip-col ul {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  color: var(--ink2);
+  font-size: 14.5px;
+}
+
+.strip-col li {
+  margin-bottom: 6px;
+}
+
+/* Open Tables (max 3 total, no zebra stripes, crisp hairlines) */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 20px 0 8px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+thead th {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  color: var(--ink);
+  border-top: 2px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+  padding: 10px 10px 10px 0;
+  white-space: nowrap;
+}
+
+thead th.num { text-align: right; padding-right: 4px; }
+
+tbody td {
+  padding: 11px 12px 11px 0;
+  border-bottom: 1px solid var(--hair);
+  vertical-align: top;
+  color: var(--ink2);
+}
+
+tbody td:last-child, thead th:last-child {
+  padding-right: 0;
+}
+
+tbody tr.group-row td {
+  padding-top: 24px;
+  padding-bottom: 8px;
+  border-bottom: 1.5px solid var(--ink);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.group-meta {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--mute);
+  margin-left: 8px;
+}
+
+.sub {
+  font-size: 12.5px;
+  color: var(--mute);
+  margin-top: 2px;
+}
+
+.note-cell {
+  min-width: 240px;
+  font-size: 13.5px;
+}
+
+.score {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.d-low { color: var(--accent-2-text); }
+.d-mod { color: #92400E; }
+.d-high { color: #991B1B; }
+
+.i-high { color: var(--accent-text); }
+.i-mod { color: var(--ink2); }
+.i-low { color: var(--mute); }
+
+.qw-dot {
+  color: var(--accent-2-text);
+  font-weight: 700;
+}
+
+/* Figures & Visuals */
+figure {
+  margin: 32px 0;
+  padding: 0;
+}
+
+.fig-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.28;
+  color: var(--ink);
+  margin: 0 0 12px;
+}
+
+figcaption {
+  font-size: 13px;
+  color: var(--mute);
+  margin-top: 10px;
+  line-height: 1.45;
+  border-top: 1px solid var(--hair);
+  padding-top: 8px;
+}
+
+.img-wrap {
+  width: 100%;
+  border-radius: 0;
+  overflow: hidden;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+}
+
+.img-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0;
+}
+
+/* Pull Quote */
+.pullquote {
+  border-left: 3px solid var(--accent);
+  padding: 4px 0 4px 24px;
+  margin: 36px 0;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(20px, 2.2vw, 26px);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+  max-width: 52ch;
+}
+
+/* Sources list */
+.sources-list {
+  margin: 16px 0 0;
+  padding-left: 22px;
+  font-size: 14px;
+  color: var(--ink2);
+  columns: 2;
+  column-gap: 36px;
+}
+
+.sources-list li {
+  margin-bottom: 8px;
+  break-inside: avoid;
+}
+
+.legend-note {
+  font-size: 13px;
+  color: var(--mute);
+  margin-bottom: 12px;
+}
+
+@media (max-width: 900px) {
+  .hero-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .strip-3 { grid-template-columns: 1fr; }
+  .span-8, .span-7, .span-5, .span-4-left, .span-8-right { grid-column: 1 / -1; }
+  .sources-list { columns: 1; }
+}
+</style>
+</head>
+<body>
+
+<div class="grid">
+  <header class="span-12">
+    <h1>Modern Agent needs ergonomics, not a rewrite: 37 low-effort upgrades unlock frontier parity</h1>
+    <p class="deck">
+      A feature-by-feature audit of <strong>74 capabilities</strong> across Anthropic's Claude Code, OpenAI Codex, and Google Antigravity CLI, scored for integration into <strong>Modern_Agent</strong> (<span class="mono">V10107-PKG110</span>, 161 passing tests, pure Python 3.10+ stdlib &amp; BEJSON 105 on Linux/Termux) as of November 2026.
+    </p>
+
+    <div class="hero-metrics">
+      <div>
+        <div class="metric-val">74</div>
+        <div class="metric-lbl">Total features audited across both reference reports</div>
+      </div>
+      <div>
+        <div class="metric-val green">37</div>
+        <div class="metric-lbl">Quick wins (Impact 4&ndash;5, Difficulty 1&ndash;2) ready for immediate build</div>
+      </div>
+      <div>
+        <div class="metric-val blue">12</div>
+        <div class="metric-lbl">Strategic investments (Impact 4&ndash;5, Difficulty 3&ndash;5)</div>
+      </div>
+      <div>
+        <div class="metric-val">4 &rarr; 12+</div>
+        <div class="metric-lbl">Built-in tool expansion needed to match daily coding workflows</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Section 1: Modern Agent Codebase Baseline -->
+  <section class="sec span-12">
+    <div class="grid">
+      <div class="span-4-left">
+        <h2>Modern Agent already nails security primitives, but lacks daily coding ergonomics</h2>
+      </div>
+      <div class="span-8-right">
+        <p class="measure">
+          Inspecting <span class="mono">Modern_Agent.zip</span> reveals an unusually disciplined 6-tier SPI architecture (<span class="mono">agent_core/</span>) routed by <span class="mono">ComponentRouter</span> and backed by BEJSON 105 sharded ledgers with SHA-256 forward hash chains, single-use HMAC-SHA256 capability tokens, write-ahead <span class="mono">INTENT/COMPLETED</span> audit trails, and a 7-allotment Context Bubble. In several governance areas—cryptographic token attenuation, tamper-evident turn ledgers, and process-group escapee sweeps—Modern Agent already rivals or exceeds commercial agents.
+        </p>
+        <p class="measure">
+          Where Modern Agent falls behind Claude Code, Codex, and Antigravity CLI is the daily developer surface. Its <span class="mono">DefaultToolExecutor</span> exposes only four tools (<span class="mono">bash</span>, unbounded <span class="mono">read_file</span>, full-overwrite <span class="mono">write_file</span>, and flat <span class="mono">list_directory</span>); <span class="mono">DefaultContainment</span> checks for <span class="mono">bwrap</span> without actually wrapping commands; <span class="mono">run_agent.py</span> lacks <span class="mono">--resume</span>, structured JSON output, and slash commands; and <span class="mono">lib/AI_Extensions</span> plus <span class="mono">lib/Job</span> sit vendored on disk but unwired.
+        </p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Subsystem</th>
+            <th>Modern Agent Today (Verified Codebase)</th>
+            <th>Claude Code / Codex / Antigravity Benchmark</th>
+            <th>Core Gap</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Tool Surface</strong></td>
+            <td>4 tools in <span class="mono">tool_executor.py</span> (<span class="mono">bash</span>, whole <span class="mono">read_file</span>, overwrite <span class="mono">write_file</span>, flat <span class="mono">list_directory</span>); sequential loop.</td>
+            <td>Targeted <span class="mono">Edit</span> / V4A <span class="mono">apply_patch</span>, line-numbered <span class="mono">Read</span>, <span class="mono">Grep</span>/<span class="mono">Glob</span>, <span class="mono">WebFetch</span>, parallel tool execution, <span class="mono">LSP</span>.</td>
+            <td>No surgical file editing, no search tools, unbounded reads.</td>
+          </tr>
+          <tr>
+            <td><strong>Policy &amp; Gatekeeper</strong></td>
+            <td><span class="mono">shlex</span> risk classifier, hardcoded deny sets, symlink path confinement, HMAC tokens, <span class="mono">auto_approve_up_to=HIGH</span>.</td>
+            <td>Execution modes (<span class="mono">plan</span>/<span class="mono">accept-edits</span>/<span class="mono">auto</span>), <span class="mono">Deny &gt; Ask &gt; Allow</span> rules, TTY diff approval, Guardian classifier.</td>
+            <td>No declarative rules, no modes, no TTY diff prompt wired.</td>
+          </tr>
+          <tr>
+            <td><strong>OS Containment</strong></td>
+            <td>Env scrubbing, <span class="mono">setsid</span> process groups, <span class="mono">/proc</span> inspector, fd-3 probe channel, <span class="mono">bwrap</span> presence check only.</td>
+            <td>Active <span class="mono">bwrap</span> + <span class="mono">seccomp-bpf</span> (Linux), Seatbelt (macOS), MXC/AppContainer (Win), host HTTP/SOCKS5 proxy.</td>
+            <td>No real <span class="mono">bwrap</span> argv wrapping or network allowlist proxy.</td>
+          </tr>
+          <tr>
+            <td><strong>Context &amp; Memory</strong></td>
+            <td>BEJSON 105 Context Bubble (7 allotments), <span class="mono">Persistent_Policy.md</span>, temper-disabled <span class="mono">AI_Profile_v2</span>.</td>
+            <td>Root-down <span class="mono">AGENTS.md</span>/<span class="mono">CLAUDE.md</span>, glob-scoped rules, <span class="mono">MEMORY.md</span> auto-memory, <span class="mono">/compact</span> auto-compaction.</td>
+            <td>No repo instruction walk, no compaction, no cross-session memory.</td>
+          </tr>
+          <tr>
+            <td><strong>Extensibility</strong></td>
+            <td>Vendored <span class="mono">AI_Core</span> plugin registry (SHA-256 manifests) &amp; <span class="mono">AI_Extensions</span> (3 modules, unwired).</td>
+            <td><span class="mono">hooks.json</span> lifecycle gates, <span class="mono">SKILL.md</span> progressive disclosure, lazy MCP client, unified <span class="mono">plugin.json</span>.</td>
+            <td>No hooks, no <span class="mono">SKILL.md</span> loader, no MCP client.</td>
+          </tr>
+          <tr>
+            <td><strong>Sessions &amp; CLI</strong></td>
+            <td>Multi-session BEJSON 105 shards, revert locks, startup reconciliation; bare <span class="mono">You&gt;</span> loop in <span class="mono">run_agent.py</span>.</td>
+            <td><span class="mono">--resume</span>/<span class="mono">--continue</span>, <span class="mono">/fork</span>, <span class="mono">stream-json</span> + <span class="mono">--json-schema</span>, slash commands, ACP/App Server IPC.</td>
+            <td>CLI hides session persistence already built in Tier 3.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 2: Highest Impact, Lowest Effort Shortlist -->
+  <section class="sec span-12">
+    <h2>The 37 highest-impact, lowest-effort features to build first</h2>
+    <p class="measure">
+      Filtering all 74 features for <strong>Beneficial Impact 4&ndash;5</strong> and <strong>Implementation Difficulty 1&ndash;2</strong> yields 37 pure-Python, zero-external-dependency upgrades. Every item plugs cleanly into Modern Agent's existing SPI interfaces without compromising its Termux/Linux portability or zero-SQL BEJSON 105 invariants.
+    </p>
+    <p class="legend-note">
+      Rating scales: <strong>Difficulty 1&ndash;5</strong> (1 = Trivial hours, 2 = Low 1&ndash;2 days, 3 = Moderate 3&ndash;7 days, 4 = High 1&ndash;3 weeks, 5 = Very High multi-week/infra) &middot; <strong>Impact 1&ndash;5</strong> (5 = Transformative, 4 = High, 3 = Moderate, 2 = Low, 1 = Minimal) &middot; <strong>ROI Ratio</strong> = Impact &divide; Difficulty.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="num">#</th>
+            <th>Feature &amp; Modern Agent Integration Anchor</th>
+            <th>Sources</th>
+            <th>Impact</th>
+            <th>Difficulty</th>
+            <th class="num">ROI</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="mono num">1</td><td><strong>Bounded Line-Numbered read_file (Offset/Limit + Size Caps)</strong><div class="sub">Built-In Tool Suite &middot; <span class="mono">tool_executor.py</span></div></td><td class="mono">CC, AG</td><td class="nowrap"><span class="score i-high">5 · Max</span></td><td class="nowrap"><span class="score d-low">1 · Trivial</span></td><td class="mono num emph-green">5.0x</td></tr><tr><td class="mono num">2</td><td><strong>Dedicated Search Tools (grep_search &amp; glob / find_by_name)</strong><div class="sub">Built-In Tool Suite &middot; <span class="mono">tool_executor.py / gatekeeper.py</span></div></td><td class="mono">CC, CX, AG</td><td class="nowrap"><span class="score i-high">5 · Max</span></td><td class="nowrap"><span class="score d-low">1 · Trivial</span></td><td class="mono num emph-green">5.0x</td></tr><tr><td class="mono num">3</td><td><strong>Hierarchical Project Instruction Discovery (AGENTS.md / CLAUDE.md)</strong><div class="sub">Context, Rules &amp; Memory &middot; <span class="mono">context_bubble.py</span></div></td><td class="mono">CC, CX, AG</td><td class="nowrap"><span class="score i-high">5 · Max</span></td><td class="nowrap"><span class="score d-low">1 · Trivial</span></td><td class="mono num emph-green">5.0x</td></tr><tr><td class="mono num">4</td><td><strong>Session Resume, Continue, Fork &amp; Rewind (--resume, --continue, /fork, /rewind)</strong><div class="sub">Headless, Sessions &amp; IPC &middot; <span class="mono">run_agent.py / session_manager.py</span></div></td><td class="mono">CC, CX, AG</td><td class="nowrap"><span class="score i-high">5 · Max</span></td><td class="nowrap"><span class="score d-low">1 · Trivial</span></td><td class="mono num emph-green">5.0x</td></tr><tr><td class="mono num">5</td><td><strong>Structured Headless Output &amp; JSON Schema Enforcement (--output-format json|stream-json, --json-schema)</strong><div class="sub">Headless, Sessions &amp; IPC &middot; <span class="mono">run_agent.py / event_loop.py</span></div></td><td class="mono">CC, CX, AG</td><td class="nowrap"><span class="score i-high">5 · Max</span></td><td class="nowrap"><span class="score d-low">1 · Trivial</span></td><td class="mono num emph-green">5.0x</td></tr><tr><td class="mono num">6</td><td><strong>Targeted File Editing (Edit / replace_file_content)</strong><div class="sub">Built-In Tool Suite &middot; <span class="mono">tool_executor.py / gatekeeper.py</span></div></td><td class="mono">CC, AG</td><td class="nowrap"><span class="score i-high">5 · Max</span></td><td class="nowrap"><span class="score d-low">1 · Trivial</span></td><td class="mono num emph-green">5.0x</td></tr><tr><td class="mono num">7</td><td><strong>Agent Skills (SKILL.md Progressive Disclosure &amp; /skill Mounting)</strong><div class="sub">Extensibility (MCP, Skills, Plugins) &middot; <span class="mono">context_bubble.py / new skills_loader.py</span></div></td><td class="mono">CC, CX, AG</td><td class="nowrap"><span class="score i-high">5 · Max</span></td><td class="nowrap"><span class="score d-low">2 · Low</span></td><td class="mono num emph-green">2.5x</td></tr><tr><td class="mono num">8</td><td><strong>Context Compaction (/compact &amp; Auto-Compact)</strong><div class="sub">Core Loop &amp; Transport &middot; <span class="mono">session_manager.py / event_loop.py</span></div></td><td class="mono">CC, CX, AG</td><td class="nowrap"><span class="score i-high">5 · Max</span></td><td class="nowrap"><span class="score d-low">2 · Low</span></td><td class="mono num emph-green">2.5x</td></tr><tr><td class="mono num">9</td><td><strong>Cross-Session Auto-Memory (MEMORY.md + /learn Proposal Flow)</strong><div class="sub">Context, Rules &amp; Memory &middot; <span class="mono">context_bubble.py / run_agent.py</span></div></td><td class="mono">CC, AG</td><td class="nowrap"><span class="score i-high">5 · Max</span></td><td class="nowrap"><span class="score d-low">2 · Low</span></td><td class="mono num emph-green">2.5x</td></tr><tr><td class="mono num">10</td><td><strong>Custom Subagent Definitions (.agents/*.md + Built-in Explore/Plan/Worker)</strong><div class="sub">Subagents &amp; Orchestration &middot; <span class="mono">event_loop.py / context_bubble.py</span></div></td><td class="mono">CC, CX, AG</td><td class="nowrap"><span class="score i-high">5 · Max</span></td><td class="nowrap"><span class="score d-low">2 · Low</span></td><td class="mono num emph-green">2.5x</td></tr><tr><td class="mono num">11</td><td><strong>Declarative Deny &gt; Ask &gt; Allow Rule Engine (action(target))</strong><div class="sub">Config &amp; Policy Engines &middot; <span class="mono">gatekeeper.py / config.json</span></div></td><td class="mono">CC, AG</td><td class="nowrap"><span class="score i-high">5 · Max</span></td><td class="nowrap"><span class="score d-low">2 · Low</span></td><td class="mono num emph-green">2.5x</td></tr><tr><td class="mono num">12</td><td><strong>Deterministic hooks.json Engine (PreToolUse, PostToolUse, SessionStart, Stop)</strong><div class="sub">Lifecycle Hooks &middot; <span class="mono">event_loop.py / new hooks_engine.py</span></div></td><td class="mono">CC, CX, AG</td><td class="nowrap"><span class="score i-high">5 · Max</span></td><td class="nowrap"><span class="score d-low">2 · Low</span></td><td class="mono num emph-green">2.5x</td></tr><tr><td class="mono num">13</td><td><strong>Execution Modes (default, accept-edits, plan, auto, dontAsk)</strong><div class="sub">Config &amp; Policy Engines &middot; <span class="mono">gatekeeper.py / run_agent.py / config.json</span></div></td><td class="mono">CC, AG</td><td class="nowrap"><span class="score i-high">5 · Max</span></td><td class="nowrap"><span class="score d-low">2 · Low</span></td><td class="mono num emph-green">2.5x</td></tr><tr><td class="mono num">14</td><td><strong>Hardened Shell Construct Parser (Substitution &amp; Exec-Wrapper Guard)</strong><div class="sub">Config &amp; Policy Engines &middot; <span class="mono">gatekeeper.py</span></div></td><td class="mono">CC, CX, AG</td><td class="nowrap"><span class="score i-high">5 · Max</span></td><td class="nowrap"><span class="score d-low">2 · Low</span></td><td class="mono num emph-green">2.5x</td></tr><tr><td class="mono num">15</td><td><strong>Interactive TTY Approval Prompts &amp; Inline Diff Preview</strong><div class="sub">Config &amp; Policy Engines &middot; <span class="mono">gatekeeper.py / run_agent.py</span></div></td><td class="mono">CC, CX, AG</td><td class="nowrap"><span class="score i-high">5 · Max</span></td><td class="nowrap"><span class="score d-low">2 · Low</span></td><td class="mono num emph-green">2.5x</td></tr><tr><td class="mono num">16</td><td><strong>Modular Frontmatter Rules (always_on, model_decision, glob) &amp; @import</strong><div class="sub">Context, Rules &amp; Memory &middot; <span class="mono">context_bubble.py / tool_executor.py</span></div></td><td class="mono">CC, AG</td><td class="nowrap"><span class="score i-high">5 · Max</span></td><td class="nowrap"><span class="score d-low">2 · Low</span></td><td class="mono num emph-green">2.5x</td></tr><tr><td class="mono num">17</td><td><strong>Slash Command Typeahead Surface (/help, /model, /config, /context, /diff, /clear, /copy)</strong><div class="sub">Interactive TUI &amp; Observability &middot; <span class="mono">run_agent.py / new cli_commands.py</span></div></td><td class="mono">CC, CX, AG</td><td class="nowrap"><span class="score i-high">5 · Max</span></td><td class="nowrap"><span class="score d-low">2 · Low</span></td><td class="mono num emph-green">2.5x</td></tr><tr><td class="mono num">18</td><td><strong>Streaming Token &amp; Thought Deltas</strong><div class="sub">Core Loop &amp; Transport &middot; <span class="mono">ai_core_transport.py / run_agent.py</span></div></td><td class="mono">CC, CX, AG</td><td class="nowrap"><span class="score i-high">5 · Max</span></td><td class="nowrap"><span class="score d-low">2 · Low</span></td><td class="mono num emph-green">2.5x</td></tr><tr><td class="mono num">19</td><td><strong>Context Budget Ceilings &amp; Auto-Demotion (24 KB / 20K Tokens)</strong><div class="sub">Context, Rules &amp; Memory &middot; <span class="mono">context_bubble.py</span></div></td><td class="mono">AG, CX</td><td class="nowrap"><span class="score i-high">4 · High</span></td><td class="nowrap"><span class="score d-low">1 · Trivial</span></td><td class="mono num emph-green">4.0x</td></tr><tr><td class="mono num">20</td><td><strong>Parallel Independent Tool Execution (asyncio.gather)</strong><div class="sub">Built-In Tool Suite &middot; <span class="mono">event_loop.py</span></div></td><td class="mono">CC, CX, AG</td><td class="nowrap"><span class="score i-high">4 · High</span></td><td class="nowrap"><span class="score d-low">1 · Trivial</span></td><td class="mono num emph-green">4.0x</td></tr><tr><td class="mono num">21</td><td><strong>Pre-Main Process Hardening (RLIMIT_CORE=0, PR_SET_DUMPABLE=0, UNC Block)</strong><div class="sub">OS Sandboxing &amp; Hardening &middot; <span class="mono">run_agent.py / containment.py</span></div></td><td class="mono">CX, AG</td><td class="nowrap"><span class="score i-high">4 · High</span></td><td class="nowrap"><span class="score d-low">1 · Trivial</span></td><td class="mono num emph-green">4.0x</td></tr><tr><td class="mono num">22</td><td><strong>Subagent Strict Parent Inheritance &amp; Capability Attenuation</strong><div class="sub">Subagents &amp; Orchestration &middot; <span class="mono">capability_tokens.py / gatekeeper.py</span></div></td><td class="mono">CX, AG</td><td class="nowrap"><span class="score i-high">4 · High</span></td><td class="nowrap"><span class="score d-low">1 · Trivial</span></td><td class="mono num emph-green">4.0x</td></tr><tr><td class="mono num">23</td><td><strong>Bidirectional NDJSON Warm Process Protocol (--input-format stream-json)</strong><div class="sub">Headless, Sessions &amp; IPC &middot; <span class="mono">run_agent.py</span></div></td><td class="mono">AG, CC</td><td class="nowrap"><span class="score i-high">4 · High</span></td><td class="nowrap"><span class="score d-low">2 · Low</span></td><td class="mono num emph-green">2.0x</td></tr><tr><td class="mono num">24</td><td><strong>Built-In Web Fetch &amp; Search (WebFetch SSRF-Guarded + WebSearch)</strong><div class="sub">Built-In Tool Suite &middot; <span class="mono">tool_executor.py / gatekeeper.py</span></div></td><td class="mono">CC, CX, AG</td><td class="nowrap"><span class="score i-high">4 · High</span></td><td class="nowrap"><span class="score d-low">2 · Low</span></td><td class="mono num emph-green">2.0x</td></tr><tr><td class="mono num">25</td><td><strong>Composable Permission Profiles (extends = :workspace + Protected Dotfiles)</strong><div class="sub">Config &amp; Policy Engines &middot; <span class="mono">gatekeeper.py / config.json</span></div></td><td class="mono">CX</td><td class="nowrap"><span class="score i-high">4 · High</span></td><td class="nowrap"><span class="score d-low">2 · Low</span></td><td class="mono num emph-green">2.0x</td></tr><tr><td class="mono num">26</td><td><strong>Continuation Resilience &amp; Partial Tool-Call Discard</strong><div class="sub">Core Loop &amp; Transport &middot; <span class="mono">ai_core_transport.py</span></div></td><td class="mono">AG, CC</td><td class="nowrap"><span class="score i-high">4 · High</span></td><td class="nowrap"><span class="score d-low">2 · Low</span></td><td class="mono num emph-green">2.0x</td></tr><tr><td class="mono num">27</td><td><strong>Dynamic Skill Context Injection (!`command` Pre-Execution Substitution)</strong><div class="sub">Extensibility (MCP, Skills, Plugins) &middot; <span class="mono">skills_loader.py / gatekeeper.py</span></div></td><td class="mono">CC</td><td class="nowrap"><span class="score i-high">4 · High</span></td><td class="nowrap"><span class="score d-low">2 · Low</span></td><td class="mono num emph-green">2.0x</td></tr><tr><td class="mono num">28</td><td><strong>Git Worktree Isolation (--worktree / branch + Anti-Escape Guards)</strong><div class="sub">Subagents &amp; Orchestration &middot; <span class="mono">session_manager.py / gatekeeper.py</span></div></td><td class="mono">CC, CX, AG</td><td class="nowrap"><span class="score i-high">4 · High</span></td><td class="nowrap"><span class="score d-low">2 · Low</span></td><td class="mono num emph-green">2.0x</td></tr><tr><td class="mono num">29</td><td><strong>Hash-Based Hook Trust Review &amp; Managed-Hooks-Only Lockout</strong><div class="sub">Lifecycle Hooks &middot; <span class="mono">hooks_engine.py / config.json</span></div></td><td class="mono">CX, CC</td><td class="nowrap"><span class="score i-high">4 · High</span></td><td class="nowrap"><span class="score d-low">2 · Low</span></td><td class="mono num emph-green">2.0x</td></tr><tr><td class="mono num">30</td><td><strong>Layered Multi-Tier Config Precedence &amp; Protected Project Keys</strong><div class="sub">Config &amp; Policy Engines &middot; <span class="mono">config.py</span></div></td><td class="mono">CC, CX, AG</td><td class="nowrap"><span class="score i-high">4 · High</span></td><td class="nowrap"><span class="score d-low">2 · Low</span></td><td class="mono num emph-green">2.0x</td></tr><tr><td class="mono num">31</td><td><strong>Lazy MCP Tool Loading &amp; Disk Schema Cache (call_mcp_tool / ToolSearch)</strong><div class="sub">Extensibility (MCP, Skills, Plugins) &middot; <span class="mono">mcp_client.py / tool_executor.py</span></div></td><td class="mono">CC, AG</td><td class="nowrap"><span class="score i-high">4 · High</span></td><td class="nowrap"><span class="score d-low">2 · Low</span></td><td class="mono num emph-green">2.0x</td></tr><tr><td class="mono num">32</td><td><strong>Model Aliases, Effort Levels &amp; Planner/Executor Split</strong><div class="sub">Core Loop &amp; Transport &middot; <span class="mono">config.json / ai_core_transport.py</span></div></td><td class="mono">CC, CX, AG</td><td class="nowrap"><span class="score i-high">4 · High</span></td><td class="nowrap"><span class="score d-low">2 · Low</span></td><td class="mono num emph-green">2.0x</td></tr><tr><td class="mono num">33</td><td><strong>Multi-File V4A Diff Patching (apply_patch)</strong><div class="sub">Built-In Tool Suite &middot; <span class="mono">tool_executor.py</span></div></td><td class="mono">CX</td><td class="nowrap"><span class="score i-high">4 · High</span></td><td class="nowrap"><span class="score d-low">2 · Low</span></td><td class="mono num emph-green">2.0x</td></tr><tr><td class="mono num">34</td><td><strong>PreToolUse Argument Rewriting (updatedInput / overwrite) &amp; Permission Overrides</strong><div class="sub">Lifecycle Hooks &middot; <span class="mono">hooks_engine.py / gatekeeper.py</span></div></td><td class="mono">CC, CX, AG</td><td class="nowrap"><span class="score i-high">4 · High</span></td><td class="nowrap"><span class="score d-low">2 · Low</span></td><td class="mono num emph-green">2.0x</td></tr><tr><td class="mono num">35</td><td><strong>Programmatic Python SDK Surface &amp; Untrusted ExternalMessage Isolation</strong><div class="sub">Headless, Sessions &amp; IPC &middot; <span class="mono">agent_core/ / new sdk.py</span></div></td><td class="mono">CC, CX, AG</td><td class="nowrap"><span class="score i-high">4 · High</span></td><td class="nowrap"><span class="score d-low">2 · Low</span></td><td class="mono num emph-green">2.0x</td></tr><tr><td class="mono num">36</td><td><strong>Prompt-Cache Prefix Pinning &amp; Append-Only Context</strong><div class="sub">Core Loop &amp; Transport &middot; <span class="mono">context_bubble.py / ai_core_transport.py</span></div></td><td class="mono">CC, CX</td><td class="nowrap"><span class="score i-high">4 · High</span></td><td class="nowrap"><span class="score d-low">2 · Low</span></td><td class="mono num emph-green">2.0x</td></tr><tr><td class="mono num">37</td><td><strong>Structured Step Checklist &amp; User Question Tool (update_steps / AskUserQuestion)</strong><div class="sub">Built-In Tool Suite &middot; <span class="mono">tool_executor.py / run_agent.py</span></div></td><td class="mono">CC, CX, AG</td><td class="nowrap"><span class="score i-high">4 · High</span></td><td class="nowrap"><span class="score d-low">2 · Low</span></td><td class="mono num emph-green">2.0x</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 3: Visual Portfolio Breakdown -->
+  <section class="sec span-12">
+    <h2>Tooling, CLI plumbing, and context rules concentrate the highest near-term ROI</h2>
+    <p class="measure">
+      Plotting all 74 features by impact and difficulty exposes a stark Pareto split. Nearly half of the entire feature catalog (37 of 74 items) sits in the upper-left quick-win zone—mostly because Modern Agent already built the hard underlying plumbing (session registries, capability tokens, atomic writers, and the Context Bubble) and only needs thin ergonomic adapters on top. Conversely, OS-specific macOS/Windows sandboxes, cloud runners, and voice/browser subsystems sit in the high-effort, low-alignment corner for a Linux/Termux Python runtime.
+    </p>
+
+    <figure>
+      <div class="fig-title">37 of 74 audited features land in the high-impact, low-effort quick-win quadrant</div>
+      <svg viewBox="0 0 700 420" width="100%" role="img" aria-label="Impact versus implementation difficulty matrix of 74 features">
+<rect x="92.0" y="48.0" width="228.8" height="124.0" fill="#ECFDF5" />
+<rect x="92.0" y="48.0" width="228.8" height="124.0" fill="none" stroke="#047857" stroke-width="1.5" stroke-dasharray="4 3" />
+<rect x="320.8" y="48.0" width="343.2" height="124.0" fill="#EFF6FF" />
+<line x1="92.0" y1="48.0" x2="92.0" y2="358.0" stroke="#E2E8F0" stroke-width="1" />
+<line x1="206.4" y1="48.0" x2="206.4" y2="358.0" stroke="#E2E8F0" stroke-width="1" />
+<line x1="320.8" y1="48.0" x2="320.8" y2="358.0" stroke="#E2E8F0" stroke-width="1" />
+<line x1="435.2" y1="48.0" x2="435.2" y2="358.0" stroke="#E2E8F0" stroke-width="1" />
+<line x1="549.6" y1="48.0" x2="549.6" y2="358.0" stroke="#E2E8F0" stroke-width="1" />
+<line x1="664.0" y1="48.0" x2="664.0" y2="358.0" stroke="#E2E8F0" stroke-width="1" />
+<line x1="92.0" y1="48.0" x2="664.0" y2="48.0" stroke="#E2E8F0" stroke-width="1" />
+<line x1="92.0" y1="110.0" x2="664.0" y2="110.0" stroke="#E2E8F0" stroke-width="1" />
+<line x1="92.0" y1="172.0" x2="664.0" y2="172.0" stroke="#E2E8F0" stroke-width="1" />
+<line x1="92.0" y1="234.0" x2="664.0" y2="234.0" stroke="#E2E8F0" stroke-width="1" />
+<line x1="92.0" y1="296.0" x2="664.0" y2="296.0" stroke="#E2E8F0" stroke-width="1" />
+<line x1="92.0" y1="358.0" x2="664.0" y2="358.0" stroke="#E2E8F0" stroke-width="1" />
+<text x="206.4" y="34.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#065F46">Quick Wins (37)</text>
+<text x="492.4" y="34.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#1E3A8A">Strategic Investments (12)</text>
+<circle cx="149.2" cy="203.0" r="13.4" fill="#64748B" stroke="#475569" stroke-width="1.2" />
+<text x="149.2" y="208.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#FFFFFF">1</text>
+<circle cx="149.2" cy="141.0" r="17.8" fill="#047857" stroke="#065F46" stroke-width="1.2" />
+<text x="149.2" y="146.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#FFFFFF">4</text>
+<circle cx="149.2" cy="79.0" r="20.7" fill="#047857" stroke="#065F46" stroke-width="1.2" />
+<text x="149.2" y="84.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#FFFFFF">6</text>
+<circle cx="263.6" cy="203.0" r="19.2" fill="#64748B" stroke="#475569" stroke-width="1.2" />
+<text x="263.6" y="208.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#FFFFFF">5</text>
+<circle cx="263.6" cy="141.0" r="26.0" fill="#047857" stroke="#065F46" stroke-width="1.2" />
+<text x="263.6" y="146.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#FFFFFF">15</text>
+<circle cx="263.6" cy="79.0" r="26.0" fill="#047857" stroke="#065F46" stroke-width="1.2" />
+<text x="263.6" y="84.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#FFFFFF">12</text>
+<circle cx="378.0" cy="265.0" r="14.9" fill="#CBD5E1" stroke="#64748B" stroke-width="1.2" />
+<text x="378.0" y="270.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#0F172A">2</text>
+<circle cx="378.0" cy="203.0" r="20.7" fill="#64748B" stroke="#475569" stroke-width="1.2" />
+<text x="378.0" y="208.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#FFFFFF">6</text>
+<circle cx="378.0" cy="141.0" r="20.7" fill="#1D4ED8" stroke="#1E3A8A" stroke-width="1.2" />
+<text x="378.0" y="146.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#FFFFFF">6</text>
+<circle cx="378.0" cy="79.0" r="14.9" fill="#1D4ED8" stroke="#1E3A8A" stroke-width="1.2" />
+<text x="378.0" y="84.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#FFFFFF">2</text>
+<circle cx="492.4" cy="265.0" r="14.9" fill="#CBD5E1" stroke="#64748B" stroke-width="1.2" />
+<text x="492.4" y="270.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#0F172A">2</text>
+<circle cx="492.4" cy="203.0" r="19.2" fill="#64748B" stroke="#475569" stroke-width="1.2" />
+<text x="492.4" y="208.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#FFFFFF">5</text>
+<circle cx="492.4" cy="141.0" r="17.8" fill="#1D4ED8" stroke="#1E3A8A" stroke-width="1.2" />
+<text x="492.4" y="146.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#FFFFFF">4</text>
+<circle cx="606.8" cy="265.0" r="16.4" fill="#CBD5E1" stroke="#64748B" stroke-width="1.2" />
+<text x="606.8" y="270.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#0F172A">3</text>
+<circle cx="606.8" cy="203.0" r="13.4" fill="#64748B" stroke="#475569" stroke-width="1.2" />
+<text x="606.8" y="208.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#FFFFFF">1</text>
+<text x="149.2" y="380.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">1 Trivial</text>
+<text x="263.6" y="380.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">2 Low</text>
+<text x="378.0" y="380.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">3 Moderate</text>
+<text x="492.4" y="380.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">4 High</text>
+<text x="606.8" y="380.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">5 Very High</text>
+<text x="378.0" y="408.0" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#0F172A">Implementation difficulty in Modern Agent (1 = easiest, 5 = hardest)</text>
+<text x="80.0" y="84.0" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">5 Max</text>
+<text x="80.0" y="146.0" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">4 High</text>
+<text x="80.0" y="208.0" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">3 Mod</text>
+<text x="80.0" y="270.0" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">2 Low</text>
+<text x="80.0" y="332.0" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">1 Min</text>
+<text x="18" y="203.0" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#0F172A" transform="rotate(-90 18 203.0)">Beneficial impact</text>
+</svg>
+      <figcaption>Distribution of all 74 features from Claude Code, OpenAI Codex, and Antigravity CLI across Implementation Difficulty (1&ndash;5) and Beneficial Impact (1&ndash;5) for Modern_Agent. Bubble numbers show exact feature counts per cell.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="fig-title">Built-in tools, policy controls, and context discovery deliver the densest quick-win clusters</div>
+      <svg viewBox="0 0 700 480" width="100%" role="img" aria-label="Feature priority breakdown across 10 architectural domains">
+<rect x="232" y="10" width="12" height="12" fill="#047857" />
+<text x="249" y="21" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#0F172A">Quick Win</text>
+<rect x="330" y="10" width="12" height="12" fill="#1D4ED8" />
+<text x="347" y="21" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#0F172A">Strategic</text>
+<rect x="424" y="10" width="12" height="12" fill="#94A3B8" />
+<text x="441" y="21" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#0F172A">Incremental</text>
+<rect x="536" y="10" width="12" height="12" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1" />
+<text x="553" y="21" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#0F172A">Low Priority</text>
+<line x1="232.0" y1="42.0" x2="232.0" y2="438.0" stroke="#E2E8F0" stroke-width="1" />
+<text x="232.0" y="458.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">0</text>
+<line x1="304.0" y1="42.0" x2="304.0" y2="438.0" stroke="#E2E8F0" stroke-width="1" />
+<text x="304.0" y="458.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">2</text>
+<line x1="376.0" y1="42.0" x2="376.0" y2="438.0" stroke="#E2E8F0" stroke-width="1" />
+<text x="376.0" y="458.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">4</text>
+<line x1="448.0" y1="42.0" x2="448.0" y2="438.0" stroke="#E2E8F0" stroke-width="1" />
+<text x="448.0" y="458.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">6</text>
+<line x1="520.0" y1="42.0" x2="520.0" y2="438.0" stroke="#E2E8F0" stroke-width="1" />
+<text x="520.0" y="458.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">8</text>
+<line x1="592.0" y1="42.0" x2="592.0" y2="438.0" stroke="#E2E8F0" stroke-width="1" />
+<text x="592.0" y="458.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">10</text>
+<text x="430.0" y="474.0" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#0F172A">Number of features evaluated per domain</text>
+<text x="220.0" y="66.8" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="500" fill="#0F172A">Built-In Tool Suite</text>
+<rect x="232.0" y="50.8" width="252.0" height="22" fill="#047857" />
+<text x="358.0" y="66.8" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">7</text>
+<rect x="484.0" y="50.8" width="36.0" height="22" fill="#1D4ED8" />
+<text x="502.0" y="66.8" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">1</text>
+<rect x="520.0" y="50.8" width="108.0" height="22" fill="#94A3B8" />
+<text x="574.0" y="66.8" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#0F172A">3</text>
+<text x="636.0" y="66.8" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#0F172A">11</text>
+<text x="220.0" y="106.4" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="500" fill="#0F172A">Config &amp; Policy Engines</text>
+<rect x="232.0" y="90.4" width="216.0" height="22" fill="#047857" />
+<text x="340.0" y="106.4" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">6</text>
+<rect x="448.0" y="90.4" width="36.0" height="22" fill="#1D4ED8" />
+<text x="466.0" y="106.4" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">1</text>
+<rect x="484.0" y="90.4" width="72.0" height="22" fill="#94A3B8" />
+<text x="520.0" y="106.4" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#0F172A">2</text>
+<text x="564.0" y="106.4" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#0F172A">9</text>
+<text x="220.0" y="146.0" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="500" fill="#0F172A">Core Loop &amp; Transport</text>
+<rect x="232.0" y="130.0" width="180.0" height="22" fill="#047857" />
+<text x="322.0" y="146.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">5</text>
+<rect x="412.0" y="130.0" width="72.0" height="22" fill="#1D4ED8" />
+<text x="448.0" y="146.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">2</text>
+<rect x="484.0" y="130.0" width="36.0" height="22" fill="#94A3B8" />
+<text x="502.0" y="146.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#0F172A">1</text>
+<rect x="520.0" y="130.0" width="36.0" height="22" fill="#E2E8F0" stroke="#94A3B8" stroke-width="0.8" />
+<text x="538.0" y="146.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#0F172A">1</text>
+<text x="564.0" y="146.0" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#0F172A">9</text>
+<text x="220.0" y="185.6" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="500" fill="#0F172A">Headless, Sessions &amp; IPC</text>
+<rect x="232.0" y="169.6" width="144.0" height="22" fill="#047857" />
+<text x="304.0" y="185.6" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">4</text>
+<rect x="376.0" y="169.6" width="36.0" height="22" fill="#1D4ED8" />
+<text x="394.0" y="185.6" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">1</text>
+<rect x="412.0" y="169.6" width="36.0" height="22" fill="#94A3B8" />
+<text x="430.0" y="185.6" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#0F172A">1</text>
+<rect x="448.0" y="169.6" width="36.0" height="22" fill="#E2E8F0" stroke="#94A3B8" stroke-width="0.8" />
+<text x="466.0" y="185.6" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#0F172A">1</text>
+<text x="492.0" y="185.6" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#0F172A">7</text>
+<text x="220.0" y="225.2" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="500" fill="#0F172A">Context, Rules &amp; Memory</text>
+<rect x="232.0" y="209.2" width="144.0" height="22" fill="#047857" />
+<text x="304.0" y="225.2" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">4</text>
+<rect x="376.0" y="209.2" width="72.0" height="22" fill="#94A3B8" />
+<text x="412.0" y="225.2" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#0F172A">2</text>
+<text x="456.0" y="225.2" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#0F172A">6</text>
+<text x="220.0" y="264.8" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="500" fill="#0F172A">Extensibility (MCP, Skills, Plugins)</text>
+<rect x="232.0" y="248.8" width="108.0" height="22" fill="#047857" />
+<text x="286.0" y="264.8" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">3</text>
+<rect x="340.0" y="248.8" width="72.0" height="22" fill="#1D4ED8" />
+<text x="376.0" y="264.8" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">2</text>
+<rect x="412.0" y="248.8" width="36.0" height="22" fill="#94A3B8" />
+<text x="430.0" y="264.8" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#0F172A">1</text>
+<rect x="448.0" y="248.8" width="36.0" height="22" fill="#E2E8F0" stroke="#94A3B8" stroke-width="0.8" />
+<text x="466.0" y="264.8" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#0F172A">1</text>
+<text x="492.0" y="264.8" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#0F172A">7</text>
+<text x="220.0" y="304.4" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="500" fill="#0F172A">Subagents &amp; Orchestration</text>
+<rect x="232.0" y="288.4" width="108.0" height="22" fill="#047857" />
+<text x="286.0" y="304.4" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">3</text>
+<rect x="340.0" y="288.4" width="36.0" height="22" fill="#1D4ED8" />
+<text x="358.0" y="304.4" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">1</text>
+<rect x="376.0" y="288.4" width="72.0" height="22" fill="#94A3B8" />
+<text x="412.0" y="304.4" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#0F172A">2</text>
+<text x="456.0" y="304.4" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#0F172A">6</text>
+<text x="220.0" y="344.0" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="500" fill="#0F172A">Lifecycle Hooks</text>
+<rect x="232.0" y="328.0" width="108.0" height="22" fill="#047857" />
+<text x="286.0" y="344.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">3</text>
+<rect x="340.0" y="328.0" width="72.0" height="22" fill="#94A3B8" />
+<text x="376.0" y="344.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#0F172A">2</text>
+<text x="420.0" y="344.0" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#0F172A">5</text>
+<text x="220.0" y="383.6" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="500" fill="#0F172A">OS Sandboxing &amp; Hardening</text>
+<rect x="232.0" y="367.6" width="36.0" height="22" fill="#047857" />
+<text x="250.0" y="383.6" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">1</text>
+<rect x="268.0" y="367.6" width="108.0" height="22" fill="#1D4ED8" />
+<text x="322.0" y="383.6" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">3</text>
+<rect x="376.0" y="367.6" width="36.0" height="22" fill="#94A3B8" />
+<text x="394.0" y="383.6" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#0F172A">1</text>
+<rect x="412.0" y="367.6" width="72.0" height="22" fill="#E2E8F0" stroke="#94A3B8" stroke-width="0.8" />
+<text x="448.0" y="383.6" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#0F172A">2</text>
+<text x="492.0" y="383.6" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#0F172A">7</text>
+<text x="220.0" y="423.2" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="500" fill="#0F172A">Interactive TUI &amp; Observability</text>
+<rect x="232.0" y="407.2" width="36.0" height="22" fill="#047857" />
+<text x="250.0" y="423.2" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">1</text>
+<rect x="268.0" y="407.2" width="36.0" height="22" fill="#1D4ED8" />
+<text x="286.0" y="423.2" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">1</text>
+<rect x="304.0" y="407.2" width="108.0" height="22" fill="#94A3B8" />
+<text x="358.0" y="423.2" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#0F172A">3</text>
+<rect x="412.0" y="407.2" width="72.0" height="22" fill="#E2E8F0" stroke="#94A3B8" stroke-width="0.8" />
+<text x="448.0" y="423.2" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#0F172A">2</text>
+<text x="492.0" y="423.2" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#0F172A">7</text>
+</svg>
+      <figcaption>Feature count by priority tier across all 10 architectural domains (sorted by Quick-Win count). Quick Win = Impact 4&ndash;5 &amp; Difficulty 1&ndash;2; Strategic = Impact 4&ndash;5 &amp; Difficulty 3&ndash;5; Incremental = Impact 3; Low Priority = Impact 1&ndash;2.</figcaption>
+    </figure>
+  </section>
+
+  <!-- Section 4: Architectural Integration Waves + Schematic -->
+  <section class="sec span-12">
+    <h2>Sequencing the quick wins across Modern Agent's six existing tiers</h2>
+    <p class="measure">
+      Rather than scattering changes across the codebase, the top quick wins group naturally into three cohesive implementation waves that respect Modern Agent's strict <span class="mono">ComponentRouter</span> boundaries and 161-test baseline.
+    </p>
+
+    <figure>
+      <div class="fig-title">Each integration wave attaches to an existing Modern Agent SPI tier without breaking zero-SQL invariants</div>
+      <div class="img-wrap">
+        <img src="data:image/jpeg;base64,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AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABkcGFkMkIAAPZYQFyEGaFdOYJMhdioCV8kyAeMw81q3Jhepp0z64sV1g3iBSypm2lIxkgeFT3hmj+O1MOB0zCp0P0LjnRlybBQl3EAAAG5anVtYgAAACdqdW1kYzJjbAARABCAAACqADibcQNjMnBhLmNsYWltLnYyAAAAAYpjYm9ypWppbnN0YW5jZUlEeCRkZjhlOTY3ZC1jMjc5LWFjZjUtODAxYi00NjQ0MWYzNzY0NjV0Y2xhaW1fZ2VuZXJhdG9yX2luZm+iZG5hbWV4Ikdvb2dsZSBDMlBBIENvcmUgR2VuZXJhdG9yIExpYnJhcnlndmVyc2lvbnUxMDMwMzc1Nzk1OjEwMzAzNzU3OTVyY3JlYXRlZF9hc3NlcnRpb25zgqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggnAdqpwfcpG+s37bh8FOeRzSkspNwkbKVwatqA/NlUFGiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg57lzfkAfb6UL7BXGQ8r74pe/b1hVpaA+74/wfF95nxBpc2lnbmF0dXJleBlzZWxmI2p1bWJmPWMycGEuc2lnbmF0dXJlY2FsZ2ZzaGEyNTYAAAHdanVtYgAAAClqdW1kYzJhcwARABCAAACqADibcQNjMnBhLmFzc2VydGlvbnMAAAAAtGp1bWIAAABAanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5oYXNoLmRhdGEAAAAAGGMyc2gVlpDUL3wcZOJZam3uK6Y9AAAAbGNib3KkamV4Y2x1c2lvbnOBomVzdGFydBRmbGVuZ3RoGRcZY2FsZ2ZzaGEyNTZkaGFzaFggUr4zZZxwN8sk64MdIqaBXHnOzzXGPNE1UVIvxii9qOJjcGFkTgAAAAAAAAAAAAAAAAAAAAAA+Gp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoJ7xVRqN/mjUGBzAvZ8cetwAAAK9jYm9yoWdhY3Rpb25zgaNmYWN0aW9ubGMycGEuY3JlYXRlZGtkZXNjcmlwdGlvbnggQ3JlYXRlZCBieSBHb29nbGUgR2VuZXJhdGl2ZSBBSS5xZGlnaXRhbFNvdXJjZVR5cGV4Rmh0dHA6Ly9jdi5pcHRjLm9yZy9uZXdzY29kZXMvZGlnaXRhbHNvdXJjZXR5cGUvdHJhaW5lZEFsZ29yaXRobWljTWVkaWEAACMyanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpjNTI5ODk2NS1mMzUzLTk2ODgtZDY0My00YzZmZTY2NzkwNWIAAAAZOGp1bWIAAAAoanVtZGMyY3MAEQAQgAAAqgA4m3EDYzJwYS5zaWduYXR1cmUAAAAZCGNib3LShFkGKqIBJhghglkDPjCCAzowggK/oAMCAQICEziPHFyn1/UDuqeJfEn0ZV5qxo4wCgYIKoZIzj0EAwMwUTELMAkGA1UEBhMCVVMxEzARBgNVBAoMCkdvb2dsZSBMTEMxLTArBgNVBAMMJEdvb2dsZSBDMlBBIE1lZGlhIFNlcnZpY2VzIDFQIElDQSBHMzAeFw0yNjA5MDExNTI2NTBaFw0yNzA4MjcxNTI2NDlaMGsxCzAJBgNVBAYTAlVTMRMwEQYDVQQKEwpHb29nbGUgTExDMRwwGgYDVQQLExNHb29nbGUgU3lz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AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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eCJHb29nbGUgQzJQQSBDb3JlIEdlbmVyYXRvciBMaWJyYXJ5Z3ZlcnNpb251MTAzMDM3NTc5NToxMDMwMzc1Nzk1cmNyZWF0ZWRfYXNzZXJ0aW9uc4OiY3VybHgtc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5pbmdyZWRpZW50LnYzZGhhc2hYIFQdphs3XNqmgVJ81VnuU+BRRv8i5R2XTc6qphWex/iiomN1cmx4KnNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuYWN0aW9ucy52MmRoYXNoWCDmNhh2VBsMDGB5onKuGTyMuYh/kV9gvI40es6Hpf4dtKJjdXJseClzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmhhc2guZGF0YWRoYXNoWCD3mtZbYiPIvPpJCsrtKGZXpmkrHJd2+LDuNaqdqQ0XOGlzaWduYXR1cmV4GXNlbGYjanVtYmY9YzJwYS5zaWduYXR1cmVjYWxnZnNoYTI1NgAAB5dqdW1iAAAAKWp1bWRjMmFzABEAEIAAAKoAOJtxA2MycGEuYXNzZXJ0aW9ucwAAAAC0anVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaF6MSyW+sEbfYFgYE9DikvAAAABsY2JvcqRqZXhjbHVzaW9uc4GiZXN0YXJ0FGZsZW5ndGgZOktjYWxnZnNoYTI1NmRoYXNoWCDayNmErQE93DuJ5vSlg6sncxUBHYeJOSBLaMAXkqPS1WNwYWROAAAAAAAAAAAAAAAAAAAAAAGFanVtYgAAAEFqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmFjdGlvbnMudjIAAAAAGGMyc2g8Z+4WwFvVkt+uY/N1lKFXAAABPGNib3KhZ2FjdGlvbnOComZhY3Rpb25rYzJwYS5vcGVuZWRqcGFyYW1ldGVyc6FraW5ncmVkaWVudHOBomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBUHaYbN1zapoFSfNVZ7lPgUUb/IuUdl03OqqYVnsf4oqNmYWN0aW9ua2MycGEuZWRpdGVka2Rlc2NyaXB0aW9ueCZBZGRlZCBpbXBlcmNlcHRpYmxlIFN5bnRoSWQgd2F0ZXJtYXJrLnFkaWdpdGFsU291cmNlVHlwZXhGaHR0cDovL2N2LmlwdGMub3JnL25ld3Njb2Rlcy9kaWdpdGFsc291cmNldHlwZS90cmFpbmVkQWxnb3JpdGhtaWNNZWRpYQAABS1qdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaLIkUxOuzQBHKJ1zlnNGQ5MAAAThY2JvcqVpZGM6Zm9ybWF0amltYWdlL2pwZWdscmVsYXRpb25zaGlwaHBhcmVudE9mcXZhbGlkYXRpb25SZXN1bHRzoW5hY3RpdmVNYW5pZmVzdKNnZmFpbHVyZYBnc3VjY2Vzc4aiZGNvZGV4GXNpZ25pbmdDcmVkZW50aWFsLnRydXN0ZWRjdXJseE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmM2ODFiNzQ2LWUwZjItZDFjYy00YzQ3LTQ4NzRlYTE3MzQ3NS9jMnBhLnNpZ25hdHVyZaJkY29kZXgdY2xhaW1TaWduYXR1cmUuaW5zaWRlVmFsaWRpdHljdXJseE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmM2ODFiNzQ2LWUwZjItZDFjYy00YzQ3LTQ4NzRlYTE3MzQ3NS9jMnBhLnNpZ25hdHVyZaJkY29kZXgYY2xhaW1TaWduYXR1cmUudmFsaWRhdGVkY3VybHhNc2VsZiNqdW1iZj0vYzJwYS91cm46YzJwYTpjNjgxYjc0Ni1lMGYyLWQxY2MtNGM0Ny00ODc0ZWExNzM0NzUvYzJwYS5zaWduYXR1cmWiZGNvZGV4GWFzc2VydGlvbi5oYXNoZWRVUkkubWF0Y2hjdXJseF5zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmM2ODFiNzQ2LWUwZjItZDFjYy00YzQ3LTQ4NzRlYTE3MzQ3NS9jMnBhLmFzc2VydGlvbnMvYzJwYS5hY3Rpb25zLnYyomRjb2RleBlhc3NlcnRpb24uaGFzaGVkVVJJLm1hdGNoY3VybHhdc2VsZiNqdW1iZj0vYzJwYS91cm46YzJwYTpjNjgxYjc0Ni1lMGYyLWQxY2MtNGM0Ny00ODc0ZWExNzM0NzUvYzJwYS5hc3NlcnRpb25zL2MycGEuaGFzaC5kYXRhomRjb2RleBhhc3NlcnRpb24uZGF0YUhhc2gubWF0Y2hjdXJseF1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmM2ODFiNzQ2LWUwZjItZDFjYy00YzQ3LTQ4NzRlYTE3MzQ3NS9jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFtaW5mb3JtYXRpb25hbIGiZGNvZGV4HnNpZ25pbmdDcmVkZW50aWFsLm9jc3Auc2tpcHBlZGN1cmx4TXNlbGYjanVtYmY9L2MycGEvdXJuOmMycGE6YzY4MWI3NDYtZTBmMi1kMWNjLTRjNDctNDg3NGVhMTczNDc1L2MycGEuc2lnbmF0dXJlbmFjdGl2ZU1hbmlmZXN0omN1cmx4PnNlbGYjanVtYmY9L2MycGEvdXJuOmMycGE6YzY4MWI3NDYtZTBmMi1kMWNjLTRjNDctNDg3NGVhMTczNDc1ZGhhc2hYILnYefFvpTLXMNfDJ0/n0jAFjBzlGoME0TYWutk7KcxcbmNsYWltU2lnbmF0dXJlomN1cmx4TXNlbGYjanVtYmY9L2MycGEvdXJuOmMycGE6YzY4MWI3NDYtZTBmMi1kMWNjLTRjNDctNDg3NGVhMTczNDc1L2MycGEuc2lnbmF0dXJlZGhhc2hYIC1QoXOkkz0WQHat25zgOb+6yrGyTbX4OWrwBGZKlVK1/9sAQwABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB/9sAQwEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB/8AAEQgDAAVgAwEiAAIRAQMRAf/EAB8AAAEFAQEBAQEBAAAAAAAAAAABAgMEBQYHCAkKC//EALUQAAIBAwMCBAMFBQQEAAABfQECAwAEEQUSITFBBhNRYQcicRQygZGhCCNCscEVUtHwJDNicoIJChYXGBkaJSYnKCkqNDU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6g4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2drh4uPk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

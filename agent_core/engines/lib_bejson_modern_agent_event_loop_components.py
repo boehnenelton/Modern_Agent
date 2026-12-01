@@ -1,8 +1,9 @@
 """
-lib_bejson_modern_agent_event_loop_components.py | Default implementations of Tier 6 orchestrator interfaces (selected via config only) | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+lib_bejson_modern_agent_event_loop_components.py | Deprecated V10108 compatibility shim re-exporting canonical Tier 6 event loop engines | 10108 | 2026-11-29 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
-from agent_core.event_loop.lib_bejson_modern_agent_event_loop import MultiSessionOrchestrator
+from agent_core.engines.event_loop.lib_bejson_modern_agent_engine_loop_serial import SerialMultiSessionOrchestratorEngine
 
-VERSION = 10102
+VERSION = 10108
+DEPRECATED_SHIM = True
 
-DefaultOrchestrator = MultiSessionOrchestrator
+DefaultOrchestrator = SerialMultiSessionOrchestratorEngine

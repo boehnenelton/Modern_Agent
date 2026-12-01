@@ -1,3 +1,4 @@
+# @bejson:mod id=bejson_env
 """
 Library:        lib_bejson_Core_bejson_env.py
 Family:         Core
@@ -7,8 +8,8 @@ Date:           2026-10-09
 Author:         Elton Boehnen
 Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
-RELATIONAL_ID:  2ca57c10-8b9e-4147-95fd-07e8158a95d6
-Release_Version: 301
+RELATIONAL_ID:  5eac17a2-eaef-4bf5-8106-7b2115b20401
+Release_Version: 310
 
 Changelog:
   2.1.4 - Adversarial-review remediation: source_env no longer exec()s the
