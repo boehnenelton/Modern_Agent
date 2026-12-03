@@ -1,5 +1,8 @@
 # Change Log
 
+## V10109-PKG114 (2026-12-02)
+- Refreshed vendored libs from libraries_105 PKG139 (re-pinned plugins, regenerated freeze manifest); regenerated VENDOR_MANIFEST (90 files); 182/182 tests pass.
+
 ## V10109-PKG113 (2026-11-30) — Rev 4.1 Phases 0, 4, 5 & 6 Execution
 - Synced all 17+13 Release 310 `lib/Core` files and updated `lib/AI_Extensions` cognitive suite; regenerated `VENDOR_MANIFEST.104a.bejson`.
 - Staged 11/11 verified `Agentic_Cognitive_Core` tables at `data/cognitive/` (`strict_fk=True` PASS) and shipped `config/cognitive_core_gate.105a.bejson`.

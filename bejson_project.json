@@ -4,13 +4,13 @@
   "Format_Creator": "Elton Boehnen",
   "Session_Id": "575374f3-b211-427d-8d9a-a6ebb6feba3f",
   "Project_Name": "Modern_Agent_Design",
-  "Project_Modified_Date": "2026-11-30",
+  "Project_Modified_Date": "2026-12-02",
   "Project_Description": "Config-routed, fail-closed agent runtime with process supervision, hash-chained sessions and a Gatekeeper.",
   "Schema_Version": "1.7.0",
   "Project_Version": "10109",
-  "Package_Version": 114,
+  "Package_Version": "114",
   "Project_GUID": "GUID_PLACEHOLDER",
-  "Versioned_UUID": "3bcaedfa-1d21-40b1-825d-e9086200cb22",
+  "Versioned_UUID": "829fa77a-6669-4e2b-a27a-74599a5ce1eb",
   "Is_Registered": false,
   "Project_Type": "Standalone_Tool",
   "Records_Type": [
@@ -134,22 +134,22 @@
     [
       "Modern_Agent_Design",
       "10109",
-      "113",
+      "114",
       "/storage/emulated/0/Admin/Dev/Repos/Modern_Agent",
       "GUID_PLACEHOLDER",
-      "0e8c45f5-fcad-4cb1-ae9f-a51bd1877226",
+      "829fa77a-6669-4e2b-a27a-74599a5ce1eb",
       "575374f3-b211-427d-8d9a-a6ebb6feba3f",
       "Elton Boehnen",
       "Config-routed, fail-closed agent runtime with process supervision, hash-chained sessions and a Gatekeeper.",
-      "2026-11-30",
-      "2026-11-23T09:30:00Z",
+      "2026-12-02",
+      "2026-12-02",
       "",
       "main",
       "",
       "run_agent.py",
       "python3",
       "300",
-      "Modern_Agent_Design-V10109-PKG113.zip",
+      "Modern_Agent_Design-V10109-PKG114.zip",
       "",
       "MARKER_PATH_PLACEHOLDER",
       "/storage/emulated/0",
@@ -157,13 +157,10 @@
       "2026-11-23",
       "Template_Initialization",
       "{}",
-      "10106 | 2026-11-21 | Free OpenRouter model puller (--pull-free-models, public models API, BEJSON 104a), errors 578/579.\n10102 | 2026-11-17 | AICoreProviderTransport (AI_Core Release 301, native geminirest tools), strict XML action tags (opt-in), fail-closed mapping, process-reaping fix, run_agent.py. || 10105 | 2026-11-22 | Verified live Gemini multi-turn tool-call execution on Termux Python 3.14.8, set AICoreTransport and Gemini_3_6_Flash as defaults, finalized PolyForm Noncommercial 1.0.0 LICENSE notice, and registered project. || 10106 | 2026-11-23 | Verified 149/149 test suite pass, live single-turn and multi-turn tool calling (write_file, read_file, bash) via AICoreTransport (Gemini_3_6_Flash), and transient 503 retry recovery. || 10107 | 2026-11-23 | Created centralized lib_bejson_modern_agent_constants.py, eliminated magic numbers across composers, added discriminator column to config.json, categorized 100 settings into 6 discriminator categories (SUBSYSTEM, COMPONENT, SECURITY, PROVIDER, STORAGE, EXECUTION), and added test_phase12_constants_and_gates (156/156 tests passing).",
+      "10109 | 2026-12-02 | PKG114: refreshed vendored Core/AI_Core/AI_Extensions/Job from libraries_105 PKG139 (re-pinned plugins, regenerated freeze manifest), regenerated VENDOR_MANIFEST (90 files); 182/182 tests. || 10106 | 2026-11-21 | Free OpenRouter model puller (--pull-free-models, public models API, BEJSON 104a), errors 578/579.\n10102 | 2026-11-17 | AICoreProviderTransport (AI_Core Release 301, native geminirest tools), strict XML action tags (opt-in), fail-closed mapping, process-reaping fix, run_agent.py. || 10105 | 2026-11-22 | Verified live Gemini multi-turn tool-call execution on Termux Python 3.14.8, set AICoreTransport and Gemini_3_6_Flash as defaults, finalized PolyForm Noncommercial 1.0.0 LICENSE notice, and registered project. || 10106 | 2026-11-23 | Verified 149/149 test suite pass, live single-turn and multi-turn tool calling (write_file, read_file, bash) via AICoreTransport (Gemini_3_6_Flash), and transient 503 retry recovery. || 10107 | 2026-11-23 | Created centralized lib_bejson_modern_agent_constants.py, eliminated magic numbers across composers, added discriminator column to config.json, categorized 100 settings into 6 discriminator categories (SUBSYSTEM, COMPONENT, SECURITY, PROVIDER, STORAGE, EXECUTION), and added test_phase12_constants_and_gates (156/156 tests passing).",
       "Interactions provider unsupported (server-side state). OpenRouter/Groq deferred to AI_Core Phase 5.",
       "None recorded."
     ]
   ],
-  "Last_Modified": "2026-12-01T01:24:29Z",
-  "Changelog": [
-    "[2026-12-01] PKG114: Synced refactored Modern_Agent from FinalVerified and updated package metadata."
-  ]
+  "Last_Modified": "2026-11-24T04:12:40Z"
 }

@@ -4,7 +4,7 @@ Family:          AI_Extensions
 Module Purpose:  Pre-stage plugin (priority 20): flips active agent status to Active, prunes expired WorkingMemory,
                  and logs an out-of-band AuditLog READ entry when cognitive_core_gate is enabled.
 Version:         1.0.0
-Release_Version: 301
+Release_Version: 311
 Date:            2026-11-30
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

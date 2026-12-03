@@ -4,7 +4,7 @@ Family:          Job
 Module Purpose:  Job CORE: build, load, read, mutate, save, template and normalise BEJSON 104a Job Schema documents (JobMaker JobTask, 11 fields). Checks live in _validator, execution in _runner.
 Architecture:    BEJSON 105 library tier wrapping the frozen 105 Core. The job file stays BEJSON 104a (arrays inside task_context / task_reference are the one scoped exception, BKS-1 rule J2), so Core's stage-0 validator is not used on it. All column access goes through the Core field map; reads and writes use Core's lock and atomic writer.
 Version:         1.0.0
-Release_Version: 301
+Release_Version: 311
 Date:            2026-11-14
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

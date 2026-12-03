@@ -4,7 +4,7 @@ Family:          AI_Core
 Module Purpose:  Tier 1 Payload Normalizer (BEJSON 105 <-> Provider-Specific Schemas)
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 1: Abstraction Layers)
 Version:         2.1.0
-Release_Version: 301
+Release_Version: 311
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

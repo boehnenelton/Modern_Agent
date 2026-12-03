@@ -4,7 +4,7 @@ Family:          Job
 Module Purpose:  Job VALIDATOR: collects every problem in a BEJSON 104a Job Schema document (plan check "P", BKS-1 J6) without stopping at the first, optionally against a Book Document. Never mutates, never raises on document content.
 Architecture:    Scoped replacement for Core's stage-0 validator on job files only: Core rejects `array` cells inside 104a, and the Job Schema needs them in task_context / task_reference (BKS-1 J2). Everything else Core would check (mandatory keys, Format_Creator, positional integrity) is checked here too. Columns are found through the Core field map.
 Version:         1.0.0
-Release_Version: 301
+Release_Version: 311
 Date:            2026-11-14
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

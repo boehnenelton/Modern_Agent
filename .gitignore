@@ -20,5 +20,3 @@ data/context/bubble_state.json
 *.lock
 *.tmp
 .DS_Store
-logs/
-*.log
