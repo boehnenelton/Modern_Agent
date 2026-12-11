@@ -63,6 +63,17 @@ ENTITY_DEFINITIONS = [
         ("root_pid", "integer", "", ""), ("root_start_ticks", "integer", "", ""),
         ("command_line_truncated", "string", "", ""), ("lifecycle_state_enum", "string", "", ""),
         ("created_at", "string", "", "")]),
+    ("hud_replay", "shard", "event", "HUDREPLAY", "HudReplayLedger", [
+        ("ts_utc", "string", "", ""),
+        ("seq", "integer", "", ""),
+        ("session_uuid", "string", "", ""),
+        ("tier_origin", "string", "", ""),
+        ("type", "string", "", ""),
+        ("agent_state", "string", "", ""),
+        ("status_enum", "string", "", ""),
+        ("confidence_enum", "string", "", ""),
+        ("payload_json", "string", "", ""),
+    ]),
 ]
 
 REGISTRY_COLUMNS = [

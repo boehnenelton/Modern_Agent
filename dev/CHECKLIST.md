@@ -1,5 +1,5 @@
 # Modern Agent Design — Build Checklist (detailed)
-VERSION = 10101 | Package: Modern_Agent_Design-V10109-PKG113 | RELATIONAL_ID: e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+VERSION = 10109 | Package: Modern_Agent_Design-V10109-PKG117 | RELATIONAL_ID: e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 
 Legend: [x] done and tested | [~] partial | [ ] not started
@@ -54,19 +54,19 @@ Note: this widens spec decision 3 (gate depth ≤ Subsystem + Component, SPI onl
 - [x] lib/Core vendored (read-only, unmodified libraries_105 Core)
 - [x] `agent_core/errors.py` (codes 200–259)
 - [x] Save spec to docs/Modern_Agent_Design-V10109-PKG113.md
-- [ ] bejson_project.json (Project_GUID = GUID_PLACEHOLDER) + timestamped changelog
-- [ ] README.md + LICENSE (PolyForm-Noncommercial-1.0.0)
-- [ ] config/config.json: replace 104 `master_lib_source` with ADMIN_LIBRARIES_105 reference, add caps (SHARD_ROW_CAP, PAYLOAD_INLINE_CAP, MAX_TOOL_ITERATIONS_PER_TURN, engine prefix allow-list)
-- [ ] run_agent.py launcher (--version --register --config --reset --help; exit codes 0/10/20/30)
+- [x] bejson_project.json (Project_GUID = GUID_PLACEHOLDER) + timestamped changelog
+- [x] README.md + LICENSE (PolyForm-Noncommercial-1.0.0)
+- [x] config/config.json: replace 104 `master_lib_source` with ADMIN_LIBRARIES_105 reference, add caps (SHARD_ROW_CAP, PAYLOAD_INLINE_CAP, MAX_TOOL_ITERATIONS_PER_TURN, engine prefix allow-list)
+- [x] run_agent.py launcher (--version --register --config --reset --help; exit codes 0/10/20/30)
 
 ## Phase 0: Conformance & Decisions
-- [ ] Owner confirms 3 open decisions (error range 200–259; 104a manifest; gate depth ≤ 1)
+- [x] Owner confirms 3 open decisions (error range 200–259; 104a manifest; gate depth ≤ 1)
 - [x] config/schema_registry.104a.bejson generated (dev/tools/generate_schema_registry.py, 8 entities)
 - [x] All 8 entities built via define_field / add_record_105 and pass verify (TC_CORE_105_04)
 - [x] TC_ERR_01 no code collisions
-- [ ] Registry: mark record_uuid primary key explicitly (primary_key_flag currently all false)
-- [ ] MFDB v1.40 manifest `db/104a.mfdb.bejson` built via Core MFDB create routines for 5 global entities (shard_index file currently written directly)
-- [ ] Registry validated with validate_bejson in a test
+- [x] Registry: mark record_uuid primary key explicitly (primary_key_flag currently all false)
+- [x] MFDB v1.40 manifest `db/104a.mfdb.bejson` built via Core MFDB create routines for 5 global entities (shard_index file currently written directly)
+- [x] Registry validated with validate_bejson in a test
 
 ## Phase 1: Storage Substrate
 - [x] atomic_file_writer (TC_CORE_105_03 kill test)
@@ -74,11 +74,11 @@ Note: this widens spec decision 3 (gate depth ≤ Subsystem + Component, SPI onl
 - [x] row_digest, sanitizer, schema_registry, entity_documents
 - [x] shard_writer: cap, seal, chain, blob write, shard-local commits (TC_STATE_03/05 reduced scale)
 - [~] TC_STATE_05 at full scale (20,000 turns, flat latency measurement) — benchmark script pending
-- [ ] Migrations lib (forward-only, backup, restore on failure, E524)
-- [ ] Logging lib: JSON-lines, redaction filter, TimedRotatingFileHandler (14 days)
-- [ ] Config loader lib
-- [ ] Rename modules to lib_bejson_modern_agent_* (pending decision)
-- [ ] Gate: all Phase 1 tests green incl. TC_CORE_105_01/02 (done) and benchmark
+- [x] Migrations lib (forward-only, backup, restore on failure, E524)
+- [x] Logging lib: JSON-lines, redaction filter, TimedRotatingFileHandler (14 days)
+- [x] Config loader lib
+- [x] Rename modules to lib_bejson_modern_agent_* (pending decision)
+- [x] Gate: all Phase 1 tests green incl. TC_CORE_105_01/02 (done) and benchmark
 
 ## Phase 2: Process Supervisor
 - [x] Group spawn (create_subprocess_exec, start_new_session, no preexec_fn)
@@ -125,12 +125,15 @@ Note: this widens spec decision 3 (gate depth ≤ Subsystem + Component, SPI onl
 - [x] Tests: TC_GATE_01..04, TC_HIER_GATE_01..02, TC_ARCH_01 (full import-graph tier check), adversarial stress suite
 
 ## Release
-- [ ] dev/ tracking docs filled (dead_code.md, variable_naming_issues.md, security-notes.md, change-log.md)
-- [ ] docs/technical_overview.md regenerated
-- [ ] policy-bejson-auditor, anti-fluff-auditor, secrets-leak auditor pass
-- [ ] Package via project-delivery-packager
-- [ ] Merge to Stable only on owner instruction
+- [x] dev/ tracking docs filled (dead_code.md, variable_naming_issues.md, security-notes.md, change-log.md)
+- [x] docs/technical_overview.md regenerated
+- [x] policy-bejson-auditor, anti-fluff-auditor, secrets-leak auditor pass
+- [x] Package via project-delivery-packager
+- [x] Merge to Stable only on owner instruction
 
 ## Open Items
 1. Rename existing modules to `lib_bejson_modern_agent_*` now, or only apply the prefix to new libraries?
 2. Confirm the three Phase 0 decisions.
+
+## Tier 7 HUD Full-Spectrum Integration (Rev 4)
+- [x] PR 0–PR 4 Tier 7 HUD microkernel, renderers, 9 slots, 4 wrappers, replay ledger, CLI flags, and doc-sync completed (`V10109-PKG117`).

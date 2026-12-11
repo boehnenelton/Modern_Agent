@@ -5,231 +5,249 @@
   "Records_Type": [
     "AICoreFreezeManifest"
   ],
-  "Freeze_Id": "11cab7cf-70cd-444b-9687-74930e17b11e",
+  "Freeze_Id": "98d0fd75-1f65-423d-bbf2-91755b2ff8ff",
   "Fields": [
     {
       "name": "file",
       "type": "string",
-      "field_uuid": "69eac01c-9ef6-4fcc-85b8-6ddae8836b90"
+      "field_uuid": "a2058145-95a9-4f07-98cb-fce105462fa3"
     },
     {
       "name": "sha256",
       "type": "string",
-      "field_uuid": "12e3857d-ab20-4f0f-93e6-d0ebc1f27466"
+      "field_uuid": "b325b606-fb76-4341-a88f-6817770df11f"
     },
     {
       "name": "bytes",
       "type": "integer",
-      "field_uuid": "f1ea7381-9e41-4c7d-9bb8-6d10e85e9718"
+      "field_uuid": "336bb2d4-6517-4f0a-8eaf-dc6eee8fd3ef"
     }
   ],
   "Values": [
     [
-      "45451de9-5eb8-4fe8-9f7a-5caaa9483a70",
+      "6df2eb99-c7b5-4a08-922f-6f0956a8a4d6",
       "__init__.py",
-      "7eacf2c830acbf8539898cc195f7e3b1ecc94e4cb2ecc7b9dd29688cc41cefb1",
-      5441
+      "d29a71d5486c3c4a548ed343cc1d7ca77f12abd4453a9ffdda6e83ea3649b243",
+      7769
     ],
     [
-      "0529953a-a1d6-4177-a4ed-a264bec7daa9",
+      "4c632e04-7bbf-453a-9648-05f6b81d3ebd",
       "lib_bejson_AI_Core_bubble_allotments.py",
       "6c3cebd8a9929cd11e54a92491fa23ec258808667c05b757cda1c49a532cee59",
       10835
     ],
     [
-      "cd8a1aa0-f0cf-4a41-a2cf-02d53f8ea1b3",
+      "ed5b22b4-e7d7-43a0-bf79-7242c9f99be5",
       "lib_bejson_AI_Core_client_base.py",
       "38737e868dfbbedacc9dacd3bc1f7630d13c339da88f67d912607240321f80be",
       2231
     ],
     [
-      "98381c4c-4e4c-4886-aebb-3180355b45b0",
+      "5a72865f-3a4b-460d-88b0-08ae16c685f1",
       "lib_bejson_AI_Core_client_geminiinteractions.py",
       "561a0dc6b53679ec87972d07976337a9fe665039d79dbace7eacf1540c734c74",
       6913
     ],
     [
-      "76ca7509-83f7-4662-bbe9-f1a164606036",
+      "8c90ad38-511d-440a-a415-9d19a8bcf115",
       "lib_bejson_AI_Core_client_geminirest.py",
       "f8a7a31d7da2d43346dadb0482c7617c5489bcda6f30661741e2227cd50d82f8",
       5586
     ],
     [
-      "443c3b6a-a978-4ed1-bc0a-ba8f613a5993",
+      "7cc52110-e3d8-4128-b9fb-7a544f5e3b72",
       "lib_bejson_AI_Core_config_manager.py",
       "a33068b7f10f8444de849bfd7e46fa86e7e9963d16d9186797d9dd4f0440914c",
       888
     ],
     [
-      "4060fa86-5475-4ace-a434-f002cb497d8e",
+      "7ba203d9-6432-4271-97fa-1204581e5890",
       "lib_bejson_AI_Core_context_bubble.py",
       "bc749630273014b50754161e55b6d01abb2cdc20c1a11cd0d71c24afc2a5ceb4",
       52388
     ],
     [
-      "e24e5be0-43c3-4730-9747-ecc65486587e",
+      "e927b051-8847-4cee-8072-526935e16f86",
       "lib_bejson_AI_Core_context_files.py",
       "4e87452e638cedb4ed0bc7246d59e66ecfe2c8295e891bbb96646fb4f44f9bc9",
       14797
     ],
     [
-      "ef0b583b-f4f5-4acf-89c1-099bff66cf42",
+      "f964cc98-91f4-480f-ab34-a27d3e583005",
       "lib_bejson_AI_Core_core_bridge.py",
       "e1474db8659e5b785a907e5e4515b002bd099ad8883bc76beff5320b471608a4",
       9186
     ],
     [
-      "68e9272d-c656-4cd4-a710-0d7349915800",
+      "5099d960-79db-4d2f-8047-9e1f9b63b68a",
       "lib_bejson_AI_Core_dispatcher.py",
-      "36016677253227d0261490eb014e0a82b99ab9560db8cd9cd57b1bc9dae0092a",
-      30969
+      "d0fe143acd25c8ef2fe49f028ff67333984d295bdb7b90465037ca0501c5718e",
+      33325
     ],
     [
-      "4b28ace0-3020-4a04-a4e3-d2179aa30368",
+      "6e140133-56f2-47db-89e6-1c9936b1e7ae",
       "lib_bejson_AI_Core_env_vault.py",
-      "a9788b7e29bd08e3b02c09652ba590c76de0e9838f0fad08043b29f3cb41a889",
-      15502
+      "288f707e5206b1738bb298114bcaa502b3d3817dc63b9c1e8915180dcaf85ddd",
+      19681
     ],
     [
-      "9affbcba-f6bc-4946-919d-195492730cba",
+      "638380a4-4d6f-4a58-908c-e8334501ddbc",
       "lib_bejson_AI_Core_errors.py",
       "42a175bbbc967f78be9b4ad592991aac2994ec28a1ce3a1e17aa831490c93470",
       8769
     ],
     [
-      "07fb7c25-115b-4b0b-ac15-1fa98da39fcb",
+      "ae694542-5519-4fac-b5f2-8e6f78a64e16",
       "lib_bejson_AI_Core_extension_parser.py",
       "042f2ea3da8dbdd592199a45628c780f19b9dc8e1bea4515bdebea9626098134",
       7589
     ],
     [
-      "cc710569-aa4a-42ed-afb2-e4ca2fe4442b",
+      "c4a3e59c-d854-43a6-b670-bdd0dbf27131",
       "lib_bejson_AI_Core_features_common.py",
       "499f72a9df60f74a3523f4a8186f43baec86a15a5009abc74a8d4bdaad131f13",
       7864
     ],
     [
-      "dd32f208-333d-404b-8655-b5438d9854a0",
+      "c5cf771d-0557-4299-909d-2361415fb79f",
       "lib_bejson_AI_Core_interactions_session.py",
-      "cf3c49e3d1f3c277d8a273ddc21b883be2d3e59bc99ae688dbd8783f653331b2",
-      14993
+      "bbc9ace5dbeb5b2af89b4cb75131803a7c941d425aa01f95f168fca7181fa7f4",
+      18926
     ],
     [
-      "98ead6b2-5ce3-418f-8434-b3759e7ca5de",
+      "e5f9acd0-2a4f-4400-9c5a-73aa1a280251",
       "lib_bejson_AI_Core_interfaces.py",
       "60e6751210232d97d62a85b5d9810d15fa4b89091508f52671fd1401a45ac0b7",
       2168
     ],
     [
-      "51f741eb-c3d6-4f2d-b5ce-55b116c7b53f",
+      "83d963db-2a14-4905-b07f-e149fab5f327",
       "lib_bejson_AI_Core_jit_key_handler.py",
-      "7463ed1cf5cbcbfeea70bfb0db34be3f1de491f868597c4d7a4bfb76465409aa",
-      6526
+      "5480f7b4ee91cf96b44599af97cded913a2b32f0843f99ed959d86f18855320a",
+      8552
     ],
     [
-      "c2ac95b1-0fd4-40b8-96e9-9668e795847d",
+      "60b32a2f-dfc7-454a-a792-3be641e10ad2",
       "lib_bejson_AI_Core_key_rotator.py",
-      "87222870c3c812cedaa139b386e5bd5012bbba4f0e8397f133bda100dcf5c033",
-      9830
+      "a0ab078c4edea1b4cd69cc0713e2687ef2801ee06b9d652ac4f6424b22f9a847",
+      12045
     ],
     [
-      "7de73f4f-a3a0-4ed6-84c6-e2d207fff78b",
+      "62495c51-ee7c-4877-9cae-9bacb6af9630",
+      "lib_bejson_AI_Core_local_guard.py",
+      "bc6e0be011afa82d9ca004c3abd14b885db649d2ea2dfd54c0bab6ee71525dbe",
+      18990
+    ],
+    [
+      "925add0c-0047-4313-b4c3-76516380fff6",
       "lib_bejson_AI_Core_models.py",
       "c0a1c551b8c694617e8deed33861b306f8e0af8a99c5a9971ea7cf7a9d79547e",
       5535
     ],
     [
-      "fb07cd61-d53b-4851-8f5e-5395f11836dc",
+      "65014045-c267-4052-a37f-05b6c602186d",
       "lib_bejson_AI_Core_parser_base.py",
       "7919d310c922e762817e16d6b3ab55fb5d199c5ba27c6ada447aeb3cff8e952d",
       2553
     ],
     [
-      "03a4a303-df44-4b16-be13-7fe79f523855",
+      "8eb12c3f-a779-4eb9-b667-20f27bdddebe",
       "lib_bejson_AI_Core_parser_registry.py",
       "d37f4d4feb361f9d473c8c50a6b28ffa860364dadeb88372991e14c979fde3a9",
       6151
     ],
     [
-      "2d5b2a11-c041-4369-9791-f69d39bbde6e",
+      "e06fcf88-49a4-4db0-88c6-5e8ed49e281c",
       "lib_bejson_AI_Core_plugin_base.py",
       "04a4d297c7282d891cd40d74647227275dae4c91a582c00824aea446a4bc7fc8",
       1447
     ],
     [
-      "b50b7d0e-3044-4b2f-a508-050bfec1f46e",
+      "b1e9330a-821a-4b7a-aeb9-54f0e4d920e6",
       "lib_bejson_AI_Core_plugin_registry.py",
       "89585a6ba2ffe08c76142e9e1d4b4f72344a69c61c85f56ffdee501cdd1d73c5",
       8572
     ],
     [
-      "95d14ef9-e98d-40a1-85a1-557b2c34cc13",
+      "beff7a60-f961-46f5-942e-52d724e06892",
       "lib_bejson_AI_Core_plugin_schema.py",
       "294676c6550f097bba979d557eb6ec35add734d68b7fa5be8e8aa54058485f42",
       5797
     ],
     [
-      "5c7e83a8-d1f0-4dee-a412-5d97be2bc238",
+      "ec1304a3-bbd2-41bf-9d02-b940162c327f",
       "lib_bejson_AI_Core_postprocessor.py",
       "d62d069ec19de598a5fee3198d0a84eb4a8612c1f69486761ccf13ce79b9a2ac",
       3531
     ],
     [
-      "df0ecf66-4951-42b2-98c0-37f788d27e70",
+      "b6418d1a-b6fa-4b18-85a4-70da1b2c5e32",
       "lib_bejson_AI_Core_preprocessor.py",
       "2111109b38359cdda822cbc8f98bc02f4176673358da1650e3b93257a678f798",
       4858
     ],
     [
-      "49807796-e13c-470a-b21c-b52eafd83d70",
-      "lib_bejson_AI_Core_profiles.py",
-      "f1c04e84f32bf8e903b7a7b0fcc61e33b23af4f26673b01451dd8d21b53a5a04",
-      21594
+      "6b665c50-b718-40e6-8698-800800c08447",
+      "lib_bejson_AI_Core_profile_extensions.py",
+      "adf3fd784b4a5df688dd2fb040f69e247417eafd04925ef18a2067e788d2d457",
+      20115
     ],
     [
-      "73c90280-6f47-4cc0-8f9f-b94a7c5fb007",
+      "6c47b49f-00ca-4d40-ab6b-2dbd45d5a4dd",
+      "lib_bejson_AI_Core_profiles.py",
+      "7da3fbe96e860715844259c06eb5b2ae383164a794b7ac275d28e99b8c613351",
+      31199
+    ],
+    [
+      "203e30a5-9b81-4e3d-be71-c47d96c54d60",
+      "lib_bejson_AI_Core_profiles_agents.py",
+      "c557352c8e5c3d508559aa16f48ac05c9e54ba58b0333afc5f10adb368d6f379",
+      11035
+    ],
+    [
+      "d3169344-1c9a-4301-8c8b-9e4260e50c08",
       "lib_bejson_AI_Core_renderer_base.py",
       "450cc2ef1dcd77dc3abc7236a50a1860e5de91b4379e2e312d4e9383ed496940",
       2117
     ],
     [
-      "81184c73-c0d6-4b2d-9f69-142beb07d177",
+      "a33daa8a-9bee-48af-9bc6-0f708630081e",
       "lib_bejson_AI_Core_renderer_registry.py",
       "27a4b78654c45fd3694eec64e5b48778dcc6c749ce8a3580a0c287be79b7b8b2",
       7656
     ],
     [
-      "c6869736-ad9d-4b76-94ed-799c72c98d4e",
+      "f13887cc-4623-421a-972a-ca64740e0708",
       "lib_bejson_AI_Core_router.py",
       "789b46e65d2a99e95feed723d4ac83235dd77a9210c7ddeac179c829af4d90ad",
       7676
     ],
     [
-      "4f633b1d-a41e-4e35-a81e-9d66b8a1ad88",
+      "a1809297-5680-4a31-aa32-022e320fb578",
       "lib_bejson_AI_Core_tooling_base.py",
       "0bfcbd53493147f6271cfe57fbd0ef19fb2f3fbe0b7efff5a96dd7c803b4b802",
       3493
     ],
     [
-      "8d0bdbcd-ece9-4421-9e74-89be3d204dc6",
+      "be01fe8c-8ed3-480a-b9e6-7596e43b1a4b",
       "lib_bejson_AI_Core_tooling_interactions.py",
       "f89f1f0370fddd63838e715691941c1a4b08557a820ed9cd6b89ec8a2dad9c67",
       8301
     ],
     [
-      "a8841a26-d960-453d-879b-532627643964",
+      "5773fbb7-58f5-440d-892d-1065a15b6c35",
       "lib_bejson_AI_Core_tooling_registry.py",
       "68783f3e950dda5c9d5da47bded3115fdd6709a8bc2a06f1fecdabef81af1bec",
       14279
     ],
     [
-      "709f2b67-2227-4e08-b089-a45a681fa2d2",
+      "4ac03083-6e80-43f8-ae02-33d4c1cd026b",
       "lib_bejson_AI_Core_translator.py",
-      "b32385c8b6cddb76ddca25633a8b1a5fda532ae31c86614b60dd10f686e2b5a3",
-      22337
+      "cefd7105cb0e0cbeec4be2e698120d67d6bc4996fefe64b395cfeac49ad67459",
+      29751
     ],
     [
-      "1ba30197-4b8b-4568-b49c-680978e92cf0",
+      "29794ddb-2bf0-4263-a8f4-70362a0bc73f",
       "lib_bejson_AI_Core_validator.py",
       "2cb0ad323b7d02a1d1eda5d1acfdd0bb34a6a1790a731c6d1c3455fdad6457ba",
       15084

@@ -30,25 +30,21 @@ class Phase13ContextBubbleAndProfileTests(unittest.TestCase):
         profile_doc = build_builtin_modern_agent_profile_document()
         self.assertEqual(profile_doc["Format"], "BEJSON")
         self.assertEqual(profile_doc["Format_Version"], "105")
-        self.assertEqual(profile_doc["Records_Type"], ["AI_Profile_v2"])
+        self.assertEqual(profile_doc["Records_Type"], ["AI_Profile_v3"])
 
         import lib_bejson_AI_Core_profiles as profiles_module
 
         self.assertTrue(profiles_module.ai_profiles_validate(profile_doc))
-        row = profiles_module.ai_profiles_row(profile_doc)
-        self.assertEqual(row["Name"], MODERN_AGENT_PROFILE_NAME)
-        self.assertEqual(row["Job"], "Systems_Engineer")
-        self.assertIsNone(row["Starting_Temper"])
-        self.assertIsNone(row["Stability"])
-        self.assertIsNone(row["Irritations"])
-        self.assertIsNone(row["Pleasures"])
-        self.assertFalse(row["Emotional_Expression_Enabled"])
-        self.assertEqual(row["Emotional_Expression_Intensity"], 0.0)
+        profile_row_record = profiles_module.ai_profiles_row(profile_doc)
+        self.assertEqual(profile_row_record["Name"], MODERN_AGENT_PROFILE_NAME)
+        self.assertEqual(profile_row_record["Temperature"], 0.2)
+        self.assertTrue(profile_row_record["Thinking_Supported"])
+        self.assertNotIn("Persona_Depth_Enabled", profile_row_record)
 
     def test_compiled_profile_omits_temper_and_affective_blocks(self) -> None:
         compiled = compile_modern_agent_profile(build_builtin_modern_agent_profile_document())
-        self.assertIn("Assigned Job: Systems_Engineer", compiled)
-        self.assertIn("Name: Modern_Agent (Autonomous_System_Executor)", compiled)
+        self.assertIn("Systems_Engineer", compiled)
+        self.assertIn("Modern_Agent", compiled)
         self.assertNotIn("AFFECTIVE", compiled.upper())
         self.assertNotIn("TEMPER:", compiled.upper())
         self.assertNotIn("IRRITATIONS", compiled.upper())

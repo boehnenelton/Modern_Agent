@@ -41,7 +41,7 @@ VERSION = 10103
 LOGGER = logging.getLogger("modern_agent.provider")
 FORBIDDEN_QUERY_PARAM_NAMES = frozenset({"key", "api_key", "apikey", "token", "access_token", "auth", "secret", "password"})
 RETRYABLE_HTTP_STATUS_CODES = frozenset({408, 429, 500, 502, 503, 504})
-DEFAULT_MODEL_NAME = "Gemini_3_8_Flash"
+DEFAULT_MODEL_NAME = "Gemini_3_6_Flash"
 DEFAULT_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
 
 

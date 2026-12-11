@@ -4,7 +4,7 @@ core_bootstrap.py | Locates the vendored libraries_105 Core relative to this fil
 import sys
 from pathlib import Path
 
-VERSION = 10102
+VERSION = 10103
 
 PROJECT_ROOT_PATH = Path(__file__).resolve().parents[2]
 VENDORED_CORE_DIRECTORY_PATH = PROJECT_ROOT_PATH / "lib" / "Core"
@@ -26,4 +26,4 @@ core_add_record_105 = core_module.bejson_core_add_record_105
 core_verify_105_integrity = core_module.bejson_core_verify_105_integrity
 core_serialize = core_module.bejson_core_serialize
 core_load_file = core_module.bejson_core_load_file
-core_create_104a = core_module.bejson_core_create_104a
+core_create_105a = core_module.bejson_core_create_105a

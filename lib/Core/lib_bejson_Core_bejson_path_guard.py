@@ -5,11 +5,11 @@ Family:          Core
 Module Purpose:  Path-traversal guard and storage-path resolution; includes the check that an MFDB entity's Parent_Hierarchy cannot escape the MFDB root, plus safe_extract_zip() for zip-slip-safe archive extraction.
 Architecture:    Path security helper. Only _bejson_mfdb_escapes_root relates to MFDB (it validates the relative Parent_Hierarchy path of an entity file); nothing here is 104db-specific.
 Format_Scope:    None, except _bejson_mfdb_escapes_root (MFDB Parent_Hierarchy containment)
-Glossary:        BEJSON 104, 104a and 104db are the three file formats (Format_Version). 104db = ONE file holding 2+ entity types
+Glossary:        BEJSON 105, 105a, and 105SF are the Integrity Era formats (Format_Version). 105SF = ONE file holding 2+ entity types
                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
-                 (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
+                 (105a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. mfdb140 = an MFDB packed into one Chunked-105a document.
 Version:         1.3.1
-Release_Version: 310
+Release_Version: 320
 Date:            2026-10-30
 Changelog:
   1.3.1 - 2026-10-30: _bejson_mfdb_escapes_root treats absolute paths (POSIX root, drive letter) as escaping the MFDB root. Previously an absolute file_path to an existing file outside the root validated as VALID.
@@ -77,7 +77,7 @@ def _bejson_mfdb_escapes_root(relative_path: str) -> bool:
     (Remediation NEW-08).
 
     Args:
-        relative_path: A relative path string, e.g. '../104a.mfdb.bejson'.
+        relative_path: A relative path string, e.g. '../105a.mfdb.bejson'.
 
     Returns:
         True  — path escapes root (unsafe, reject).

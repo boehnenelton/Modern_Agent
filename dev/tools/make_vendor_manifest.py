@@ -1,16 +1,26 @@
 """
-make_vendor_manifest.py | Writes lib/VENDOR_MANIFEST.104a.bejson (SHA-256 of every vendored library file) so drift from libraries_105 is detectable | 10103 | 2026-11-19 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 3e6ea783-bc66-400c-853b-d2570297055e
+make_vendor_manifest.py | Writes lib/VENDOR_MANIFEST.105a.bejson (SHA-256 of every vendored library file) so drift from libraries_105 is detectable | 10104 | 2026-11-19 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 3e6ea783-bc66-400c-853b-d2570297055e
 """
 import hashlib
-import json
 import logging
 import sys
 from pathlib import Path
 
 PROJECT_ROOT_PATH = Path(__file__).resolve().parents[2]
 LIB_PATH = PROJECT_ROOT_PATH / "lib"
-MANIFEST_PATH = LIB_PATH / "VENDOR_MANIFEST.104a.bejson"
-VERSION = 10103
+CORE_LIB_PATH = LIB_PATH / "Core"
+if str(CORE_LIB_PATH) not in sys.path:
+    sys.path.insert(0, str(CORE_LIB_PATH))
+
+from lib_bejson_Core_bejson_core import (  # noqa: E402
+    bejson_core_add_record_105,
+    bejson_core_atomic_write,
+    bejson_core_define_field,
+)
+from lib_bejson_Core_bejson_validator import validate_bejson  # noqa: E402
+
+MANIFEST_PATH = LIB_PATH / "VENDOR_MANIFEST.105a.bejson"
+VERSION = 10104
 LOGGER = logging.getLogger("modern_agent.vendor_manifest")
 VENDORED_FAMILIES = ("Core", "AI_Core", "AI_Extensions", "Job")
 SKIP_PARTS = {"__pycache__", "tests", "cli"}
@@ -29,13 +39,24 @@ def collect_vendored_hashes() -> list:
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     document = {
-        "Format": "BEJSON", "Format_Version": "104a", "Format_Creator": "Elton Boehnen",
+        "Format": "BEJSON",
+        "Format_Version": "105a",
+        "Format_Creator": "Elton Boehnen",
         "Records_Type": ["VendoredFile"],
         "Source": "libraries_105 (BEJSON/ ledger version recorded in bejson_project.json BEJSON_Lib_Version)",
-        "Fields": [{"name": "relative_path", "type": "string"}, {"name": "sha256", "type": "string"}],
-        "Values": collect_vendored_hashes(),
+        "Fields": [],
+        "Values": [],
     }
-    MANIFEST_PATH.write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
+    bejson_core_define_field(document, "relative_path", "string")
+    bejson_core_define_field(document, "sha256", "string")
+    for relative_path_val, digest_val in collect_vendored_hashes():
+        bejson_core_add_record_105(document, [relative_path_val, digest_val])
+
+    validation_result = validate_bejson(document)
+    if not validation_result.valid:
+        raise ValueError(f"VENDOR_MANIFEST.105a.bejson failed validation: {validation_result.errors}")
+
+    bejson_core_atomic_write(str(MANIFEST_PATH), document)
     LOGGER.info("wrote %s (%d files)", MANIFEST_PATH, len(document["Values"]))
     return 0
 

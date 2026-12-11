@@ -2,13 +2,16 @@
 lib_bejson_modern_agent_config.py | Modular config loader: flat setting rows, subsystem/component enable booleans, implementation paths | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 Setting names: subsystem.<subsystem>.enabled | component.<subsystem>.<component>.enabled | component.<subsystem>.<component>.implementation
 """
+import json
 from pathlib import Path
 from typing import Any, Dict, Mapping, Optional
 
 from agent_core.lib_bejson_modern_agent_constants import (
     GATE_DISCRIMINATOR_FIELD, KNOWN_DISCRIMINATORS, get_gate_descriptor,
 )
-from agent_core.lib_bejson_modern_agent_errors import EXIT_SCHEMA_VALIDATION_FAILURE, AgentError
+from agent_core.lib_bejson_modern_agent_errors import (
+    E_AGENT_HUD_CAPABILITY_UNSUPPORTED, EXIT_SCHEMA_VALIDATION_FAILURE, AgentError,
+)
 from agent_core.primitives.lib_bejson_modern_agent_core_bootstrap import PROJECT_ROOT_PATH, core_get_field_map, core_load_file
 
 VERSION = 10107
@@ -137,3 +140,60 @@ class ModularConfig:
         for safe_name, value in override_settings_by_safe_name.items():
             merged[safe_name.replace("__", ".")] = value
         return ModularConfig(merged, discriminators=self._discriminators)
+
+    def with_overlay_file(self, overlay_path: Path) -> "ModularConfig":
+        document = core_load_file(str(overlay_path))
+        if document is None:
+            raise AgentError(f"overlay unreadable: {overlay_path}", EXIT_SCHEMA_VALIDATION_FAILURE)
+        field_map = core_get_field_map(document)
+        name_col = field_map["setting_name"]
+        val_col = field_map["setting_value"]
+        merged = dict(self._settings)
+        for row in document["Values"]:
+            key = str(row[name_col])
+            merged[key] = self._coerce_overlay_value(key, merged.get(key), row[val_col])
+        return ModularConfig(merged, discriminators=self._discriminators)
+
+    @staticmethod
+    def _coerce_overlay_value(key: str, existing: Any, value: Any) -> Any:
+        if isinstance(existing, bool):
+            if isinstance(value, bool):
+                return value
+            if isinstance(value, str) and value.strip().lower() in ("true", "false"):
+                return value.strip().lower() == "true"
+            raise AgentError(
+                f"overlay value for {key!r} cannot coerce to bool",
+                E_AGENT_HUD_CAPABILITY_UNSUPPORTED,
+            )
+        if isinstance(existing, int) and not isinstance(existing, bool):
+            if isinstance(value, int) and not isinstance(value, bool):
+                return value
+            try:
+                return int(str(value))
+            except ValueError as exc:
+                raise AgentError(
+                    f"overlay value for {key!r} cannot coerce to int",
+                    E_AGENT_HUD_CAPABILITY_UNSUPPORTED,
+                ) from exc
+        if isinstance(existing, float):
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                return float(value)
+            try:
+                return float(str(value))
+            except ValueError as exc:
+                raise AgentError(
+                    f"overlay value for {key!r} cannot coerce to float",
+                    E_AGENT_HUD_CAPABILITY_UNSUPPORTED,
+                ) from exc
+        if isinstance(existing, list) and isinstance(value, str):
+            try:
+                parsed = json.loads(value)
+                if isinstance(parsed, list):
+                    return parsed
+                raise ValueError("not a list")
+            except (json.JSONDecodeError, ValueError) as exc:
+                raise AgentError(
+                    f"overlay value for {key!r} cannot coerce to list",
+                    E_AGENT_HUD_CAPABILITY_UNSUPPORTED,
+                ) from exc
+        return value

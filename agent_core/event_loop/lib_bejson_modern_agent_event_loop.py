@@ -13,7 +13,7 @@ from typing import Dict, List, Mapping, Optional
 
 from agent_core.action.lib_bejson_modern_agent_gatekeeper import risk_rank
 from agent_core.lib_bejson_modern_agent_errors import (
-    E_AGENT_RECONCILE_FAILED, E_AGENT_SHUTDOWN_IN_PROGRESS,
+    E_AGENT_RECONCILE_FAILED, E_AGENT_SESSION_ISOLATION_BREACH, E_AGENT_SHUTDOWN_IN_PROGRESS,
     E_AGENT_TURN_CANCELLED, E_AGENT_TURN_IN_PROGRESS, AgentError,
 )
 from agent_core.spi.lib_bejson_modern_agent_interfaces import (
@@ -89,10 +89,54 @@ class MultiSessionOrchestrator(OrchestratorInterface):
         self._session_workspaces[session_uuid] = workspace
         return workspace
 
+    def _session_exists_on_disk(self, session_uuid: str) -> bool:
+        try:
+            self.session_manager.get_session(session_uuid)
+            return True
+        except Exception:
+            return False
+
+    def _hydrate_messages_from_turns(self, session_uuid: str) -> List[ProviderMessage]:
+        try:
+            return list(self.session_manager.hydrate_messages(session_uuid))
+        except NotImplementedError:
+            pass
+        shard_store = getattr(self.session_manager, "shard_store", None)
+        if shard_store is None:
+            return []
+        try:
+            shards = shard_store.load_shards(session_uuid, "TURNS")
+        except Exception:
+            return []
+        hydrated: List[ProviderMessage] = []
+        for doc in shards:
+            from agent_core.primitives.lib_bejson_modern_agent_core_bootstrap import core_get_field_map
+            fields = core_get_field_map(doc)
+            r_i = fields.get("turn_actor_role_enum")
+            t_i = fields.get("turn_payload_content_text")
+            for row in doc.get("Values", []):
+                role = str(row[r_i]) if r_i is not None and r_i < len(row) else ACTOR_ROLE_USER
+                text = str(row[t_i]) if t_i is not None and t_i < len(row) else ""
+                hydrated.append(ProviderMessage(actor_role_enum=role, content_text=text))
+        return hydrated
+
+    async def resume_session(self, session_uuid: str) -> SessionStateContext:
+        if self._shutting_down:
+            raise AgentError("orchestrator is shutting down", E_AGENT_SHUTDOWN_IN_PROGRESS)
+        ctx = self.session_manager.get_session(session_uuid)
+        self._session_workspaces[session_uuid] = self.workspace_for_session(session_uuid)
+        self._session_messages[session_uuid] = self._hydrate_messages_from_turns(session_uuid)
+        return ctx
+
     async def open_session(self, session_uuid: Optional[str] = None,
                            environment: Optional[Mapping[str, str]] = None) -> SessionStateContext:
         if self._shutting_down:
             raise AgentError("orchestrator is shutting down", E_AGENT_SHUTDOWN_IN_PROGRESS)
+        if session_uuid and self._session_exists_on_disk(session_uuid):
+            raise AgentError(
+                f"session {session_uuid} exists; use resume_session",
+                E_AGENT_SESSION_ISOLATION_BREACH,
+            )
         actual_uuid = session_uuid or str(uuid.uuid4())
         workspace_path = (self.data_root_path / "sessions" / actual_uuid / "workspace").resolve()
         workspace_path.mkdir(parents=True, exist_ok=True)

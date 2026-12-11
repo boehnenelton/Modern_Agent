@@ -52,10 +52,10 @@ class TestEngineImportBoundaries(unittest.TestCase):
 
     def test_canonical_engines_do_not_cross_import_sibling_canonical_engines(self) -> None:
         engines_dir = AGENT_CORE_ROOT / "engines"
-        for sub_dir in ("storage", "process", "session", "provider", "action", "event_loop"):
+        for sub_dir in ("storage", "process", "session", "provider", "action", "event_loop", "hud"):
             tier_path = engines_dir / sub_dir
             self.assertTrue(tier_path.is_dir(), f"Missing canonical engine package: {tier_path}")
-            for py_file in sorted(tier_path.glob("lib_bejson_modern_agent_engine_*.py")):
+            for py_file in sorted(tier_path.rglob("lib_bejson_modern_agent_*.py")):
                 for mod in _imported_modules(py_file):
                     if mod.startswith(f"agent_core.engines.{sub_dir}.") and not mod.endswith(py_file.stem):
                         self.fail(f"{py_file.name} cross-imports sibling engine {mod!r}")

@@ -1,3 +1,22 @@
+## PKG120 (2026-12-03) - Mobile HUD 53-Column Termux Calibration
+- Reduced `HUD_MOBILE_MAX_COLS` from `57` to `53` (`57 - 4` wrapped divider characters observed on Termux) so every divider, title, telemetry strip row, and 3-column action grid row fits cleanly without wrapping.
+- Rebalanced `STRIP_COLUMNS` to `2 + 7+8+5+6+6+6+7+5 = 52 <= 53` and 3-column action grid cells to `17` chars (`1 + 51 = 52 <= 53`).
+- Updated `test_hud_03_mobile_tuipref_compliance.py` and synced `agent_core/` to `revendor/libraries_105/Lib_PY/Modern_Agent/`.
+
+## PKG119 (2026-12-03) - Legacy Launcher Hotfix
+- Fixed `NameError: name 'bus' is not defined` in `run_agent.py:run_conversation()` by moving `bus.register_secret` / `bridge._redactor.register_secret` into `run_hud_conversation()` where `bus` and `bridge` are instantiated.
+- Added regression test `test_run_conversation_legacy_loop_has_no_hud_bus_reference` in `dev/tests/test_hud_06_replay_and_placeholders.py`.
+
+## PKG118 (2026-12-03) - Rev 4 Plan Audit Remediation
+- Fixed `AsyncRingTelemetryBusEngine.subscribe(replay_pre_attach=True)` double-delivery of queued pre-attach events that caused duplicate `event_seq` rows in `HudReplayLedger` (`E585`).
+- Added coalesced event-loop auto-drain (`_scheduled_drain`) on `AsyncRingTelemetryBusEngine` so live turns deliver `HUD_EVENT_CONFIRM_REQUESTED` and state transitions immediately while awaiting operator approval.
+- Forwarded `strict_hud=strict_hud` from `compose_hud_stack()` to `resolve_hud_renderer()` so `--strict-hud` enforces `E586` (exit 20) end-to-end.
+- Registered resolved `CredentialResolverInterface` secrets on the telemetry bus and confirmation bridge `HudRedactor` in `run_agent.py` (§7.2).
+- Synced `bridge.set_interactive_enabled()`, logging capture, and terminal guard in `run_agent.py` against the post-degradation effective renderer mode, and extended E580 fallback to cover `component.hud.telemetry_bus.enabled=False`.
+- Resolved canonical SPI interfaces in `HudController.handle_command("swap_engine")` when omitted by Slot 3 (`EngineRouterSlotEngine`), and hydrated session transcript on `resume_session`.
+- Wired `replay_hud_ledger()` through `RenderScheduler(unthrottled=True, clock_fn=...)` (§11.9) and replaced raw string slicing in `PlaceholderSlotEngine` with `clip_visible()` (§9.1).
+- Updated `bejson_project.json` (`Package_Version` 118, `Archive_Filename`, `Versioned_UUID`, `Last_Modified`), `run_agent.py` (`PACKAGE_VERSION = "118"`), synced `agent_core/` to `revendor/libraries_105/Lib_PY/Modern_Agent/`, and added 5 regression tests in `test_hud_06_replay_and_placeholders.py`.
+
 # Change Log
 
 ## V10109-PKG114 (2026-12-02)
@@ -10,7 +29,7 @@
 - Added `dev/tools/sync_to_libraries_105.py` (`--dry-run`/`--apply`, Option B `+180` offset) and synced all 91 `agent_core` modules to `Libraries_105/Lib_PY/Modern_Agent`.
 
 ## V10108-PKG112 (2026-11-29) — Pre-Multi-Engine Taxonomy Refactor
-- Added `StateMachineInterface`, `AuditTrailInterface`, `EngineHealthReport`, `EngineLifecycleMixin`, and additive SPI defaults (`stream_complete`, `hydrate_messages`, `compact_session`, `steer_turn`).
+- Added `StateMachineInterface`, `AuditTrailInterface`, `EngineHealthReport`, `EngineLifecycleMixin`, and additive SPI defaults (`hydrate_messages`, `compact_session`, `steer_turn`; note `complete()` only — no `stream_complete`).
 - Created subsystem-partitioned `agent_core/engines/<subsystem>/` tree with 25 canonical strategy-named engines and converted legacy `*_components.py` modules into 1-release compatibility shims.
 - Extracted shared pure Tier 5 helpers (`confinement_helpers.py`, `env_scrub.py`) and removed concrete session imports from `session_composer.py`.
 - Upgraded `ComponentRouter` with health-checked `fallbacks` (`E574`) and decorator `wrappers`; added `EngineSwitchCoordinator` (`E573`/`E558`) and `ModularConfig.get_engine_setting()` legacy alias support.
@@ -40,3 +59,23 @@
 - New: run_agent.py, LICENSE, README, bejson_project.json (Project_GUID left as GUID_PLACEHOLDER).
 - Tests: phase 7, 8, 9 (62 new). Total 133.
 10101 | 2026-11-17 | Baseline (71 tests).
+
+## V10109-PKG115 (2026-12-02) - Tier 7 HUD Full-Spectrum Integration (Rev 4 Consolidated)
+- Implemented PR 0-PR 4 Tier 7 HUD microkernel: HUD SPI, TelemetryBusEngine, 4 failure-proof wrappers with router wrapper-context injection & kill-switch guard, pure HudSnapshot reducer, RenderScheduler, HudConfirmationBridge, TerminalGuard, HudLoggingBridgeHandler, 9 router-resolved panel slots (5 active promoted + 4 staged), Mobile TUI-PREF 57-col renderer, Desktop DECSTBM renderer, optional Textual renderer, HudController, and registered BEJSON 105a hud_replay ledger.
+- Added non-duplicating orchestrator.resume_session() and open_session() duplicate-UUID guard (D13).
+- Updated run_agent.py CLI with --hud, --hud-format, --alt-screen, --hud-replay, --strict-hud, exit_code_for(), and dynamic show_engines() count (38 implementation keys, 46 catalog entries).
+- Note: PKG112 change-log reference to stream_complete is corrected; ProviderTransportInterface implements complete() only (provider.stream_delta is a capability-gated seam).
+
+## V10109-PKG116 (2026-12-03) - Re-Vendor & Libraries_105 Error Ledger Sync
+- Re-vendored `lib/` (`Core`, `AI_Core`, `AI_Extensions`, `Job`) from `libraries_105` and regenerated `lib/VENDOR_MANIFEST.104a.bejson`.
+- Resolved `libraries_105/BEJSON/data/errors.bejson` collision on 760-764 (`AI_Extensions`) and 770-774 (`Standardized_Entities`) by mapping HUD codes 580-599 (+210) to 790-809 and registering 790-796 in `errors.bejson`.
+- Synced `agent_core` -> `libraries_105/Lib_PY/Modern_Agent` via `dev/tools/sync_to_libraries_105.py --apply`.
+
+## V10109-PKG117 (2026-12-03) - Hostile Audit Remediation & PR 4 Completion
+- Fixed `AsyncRingTelemetryBusEngine` sequence ordering on overflow recovery so `hud.bus_dropped` markers always precede subsequent events in strictly monotonic `event_seq` order (eliminating replay `E585`).
+- Wired `--strict-hud` end-to-end (`run_agent.py` -> `compose_hud_stack` -> `resolve_hud_renderer` -> `E586` / exit 20) and target viewport support in `--hud-replay`.
+- Replaced blocking `sys.stdin.readline()` in `run_agent.py` with non-blocking async input dispatch (`loop.add_reader` in Mobile/Desktop engines, `asyncio.to_thread` fallback, `HudController.wait_until_quit()`).
+- Implemented real `compose()` widgets and `apply_snapshot()`/`on_input_submitted()` in `DesktopTextualHudEngine`.
+- Wired `HudController` `TerminalGuard` SIGINT/double-Ctrl+C callbacks, `select_slot`/`new_session`/`swap_engine` handlers, `replay_pre_attach=True`, and `TaskQueue` visibility in `slot.mfdb_logs`.
+- Completed PR 4 doc-sync ledger (`bejson_project.json` Change_Log, `dev/UIPref.md`, `dev/CHECKLIST.md`, `dev/security-notes.md`, `README.md`, `FEATURE_MAP.md`, `docs/technical_overview.md`, diagrams, opt-in catalog ID normalization, `generate_component_config.py` deprecation).
+- Synced `agent_core` -> `libraries_105/Lib_PY/Modern_Agent` and updated `test_modern_agent.py` (52 error codes `701-759`/`790-796`, `sys.modules` registration for `@dataclass`).

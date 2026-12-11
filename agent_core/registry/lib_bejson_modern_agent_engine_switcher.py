@@ -53,16 +53,19 @@ class EngineSwitchCoordinator:
                 E_AGENT_ENGINE_SWITCH_FAILED,
             ) from exc
 
+        wrapped_instance = self.router._apply_wrappers(
+            candidate_instance, subsystem_name, component_name, interface
+        )
         setting_key = f"component.{subsystem_name}.{component_name}.implementation"
         self.router.config._settings[setting_key] = new_class_path
         self.router.reset(subsystem_name, component_name)
-        self.router._instances[cache_key] = candidate_instance
+        self.router._instances[cache_key] = wrapped_instance
 
-        if previous_instance is not None and previous_instance is not candidate_instance:
+        if previous_instance is not None and previous_instance is not wrapped_instance:
             close_fn = getattr(previous_instance, "close", None)
             if callable(close_fn):
                 maybe_coro = close_fn()
                 if inspect.isawaitable(maybe_coro):
                     await maybe_coro
 
-        return candidate_instance
+        return wrapped_instance

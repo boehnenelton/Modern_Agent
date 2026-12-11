@@ -1,10 +1,10 @@
 """
-errors.py | Agent error registry (codes 520-579, Agent Core range reserved in libraries_105); Core codes are reused, never redefined | 10103 | 2026-11-19 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+errors.py | Agent error registry (codes 520-599, Agent Core range reserved in libraries_105); Core codes are reused, never redefined | 10109 | 2026-12-03 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
-VERSION = 10103
+VERSION = 10109
 
 AGENT_ERROR_RANGE_MINIMUM = 520
-AGENT_ERROR_RANGE_MAXIMUM = 579
+AGENT_ERROR_RANGE_MAXIMUM = 599
 
 # Persistence
 E_AGENT_ROW_DIGEST_MISMATCH = 521
@@ -57,6 +57,15 @@ E_AGENT_PROVIDER_CAPABILITY_MISSING = 576  # selected provider path cannot carry
 E_AGENT_ACTION_PARSE_FAILED = 577  # malformed, truncated, unsupported or oversize action tag; the whole turn is rejected
 E_AGENT_FREE_MODELS_FETCH_FAILED = 578  # OpenRouter model list could not be fetched (network, HTTP status, timeout)
 E_AGENT_FREE_MODELS_BAD_RESPONSE = 579  # OpenRouter model list had an unexpected shape; nothing was written
+
+# HUD (Tier 7) — 587 permanently reserved-unused (native "TIMEOUT" token)
+E_AGENT_HUD_DISABLED = 580               # subsystem/component off -> legacy stdin/stdout loop
+E_AGENT_HUD_RENDER_OVERFLOW = 581        # strict guard: main >57 / submenu >46 visible cols
+E_AGENT_HUD_SLOT_COLLISION = 582         # duplicate slot_id/hotkey or unknown router_component_name
+E_AGENT_HUD_ENGINE_UNAVAILABLE = 583     # renderer + all .fallbacks unhealthy
+E_AGENT_HUD_SWAP_FAILED = 584            # live viewport swap failed during hud_start()
+E_AGENT_HUD_REPLAY_CORRUPT = 585         # replay schema/digest/gap-marker validation failure
+E_AGENT_HUD_CAPABILITY_UNSUPPORTED = 586 # forced viewport conflicts with environment
 
 EXIT_SUCCESS = 0
 EXIT_PATH_SELECTION_FAILURE = 10

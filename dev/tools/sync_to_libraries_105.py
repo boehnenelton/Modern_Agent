@@ -2,7 +2,7 @@
 """
 sync_to_libraries_105.py | Deterministic mirror sync from Modern_Agent/agent_core to Libraries_105/Lib_PY/Modern_Agent
 with casing transform (lib_bejson_modern_agent_* -> lib_bejson_Modern_Agent_*) and Option B +180 error-code offset
-(521-579 -> 701-759) preserving 45-to-45 BEJSON/data/errors.bejson ledger parity.
+(521-579 -> 701-759; HUD 580-599 -> 790-809 to avoid AI_Extensions 760-764 / Standardized_Entities 770-774) preserving 45-to-45 BEJSON/data/errors.bejson ledger parity.
 """
 from __future__ import annotations
 
@@ -40,13 +40,15 @@ def _transform_source(text: str, *, is_errors_module: bool) -> str:
                 new_lines.append("AGENT_ERROR_RANGE_MINIMUM = int(700)\n")
                 continue
             if ln.startswith("AGENT_ERROR_RANGE_MAXIMUM"):
-                new_lines.append("AGENT_ERROR_RANGE_MAXIMUM = int(759)\n")
+                new_lines.append("AGENT_ERROR_RANGE_MAXIMUM = int(809)\n")
                 continue
             m = _ERR_CONST_RE.match(ln.rstrip("\r\n"))
             if m:
                 code = int(m.group(2))
                 if 521 <= code <= 579:
                     ln = f"{m.group(1)}{code + 180}{m.group(3)}\n"
+                elif 580 <= code <= 599:
+                    ln = f"{m.group(1)}{code + 210}{m.group(3)}\n"
             new_lines.append(ln)
         out = "".join(new_lines)
     return out

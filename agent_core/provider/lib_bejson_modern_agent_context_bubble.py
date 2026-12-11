@@ -79,25 +79,25 @@ def _import_ai_core_bubble_modules() -> Dict[str, Any]:
             E_AGENT_PROVIDER_CAPABILITY_MISSING,
         ) from import_error
 
-    profile_compiler_class = None
+    compile_profile_fn = None
     try:
-        from lib_bejson_AI_Extensions_profile_compiler import ProfileCompiler2
-        profile_compiler_class = ProfileCompiler2
+        from lib_bejson_AI_Extensions_profile_compiler import compiler_compile_profile
+        compile_profile_fn = compiler_compile_profile
     except ImportError:
-        LOGGER.debug("AI_Extensions ProfileCompiler2 unavailable; using built-in profile renderer fallback.")
+        LOGGER.debug("AI_Extensions compiler_compile_profile unavailable; using built-in profile renderer fallback.")
 
     return {
         "allotments": allotments_module,
         "bubble": bubble_module,
         "profiles": profiles_module,
-        "compiler": profile_compiler_class,
+        "compiler_fn": compile_profile_fn,
     }
 
 
 def build_builtin_modern_agent_profile_document() -> Dict[str, Any]:
     """
-    Constructs the canonical Format 105 AI_Profile_v2 document for Modern Agent
-    with all affective / temper features explicitly disabled.
+    Constructs the canonical Format 105 AI_Profile_v3 document for Modern Agent
+    with zero affective / temper extensions attached.
     """
     modules = _import_ai_core_bubble_modules()
     profiles_module = modules["profiles"]
@@ -114,45 +114,17 @@ def build_builtin_modern_agent_profile_document() -> Dict[str, Any]:
             "Adhere strictly to workspace boundaries, enforce gatekeeper token verification, "
             "validate tool schemas, and execute commands deterministically with grounded verification."
         ),
-        v2=True,
-        Job="Systems_Engineer",
-        Specialty=[
-            "Process_Supervision",
-            "Workspace_Confinement",
-            "Tool_Orchestration",
-            "BEJSON_105_Integrity",
-        ],
-        Knowledge_Base=[
-            "BEJSON_105",
-            "Tool_Gatekeeper",
-            "Process_Containment",
-            "Workspace_Boundary",
-        ],
-        Knowledge_Directive=(
-            "Ground all technical actions strictly in verified disk state and authorized workspace paths."
-        ),
-        Forbidden_Topics=[],
         Active=True,
         Max_Response_Tokens=42000,
-        Creativity=0.2,
-        Tone=["Concise", "Technical", "Direct"],
-        Formality="Technical",
-        Verbosity="Concise",
-        Emotional_Expression_Enabled=False,
-        Emotional_Expression_Intensity=0.0,
+        Temperature=0.2,
         Thinking_Supported=True,
-        Code_Interpreter_Enabled=True,
-        Ephemeral_Memory=True,
-        Code_Parsing_Mode="complete",
-        Code_Parsing_Languages=["python", "bash", "json"],
-        Code_Parsing_Structure_Validation=True,
-        Code_Parsing_Version_Control=False,
-        Avatar_Type="Emoji",
-        Avatar_Source_Url="",
-        Avatar_Data="🛡️",
+        Forbidden_Topics=[],
+        Contextual_Knowledge=(
+            "Role: Systems_Engineer. Specialties: Process_Supervision, Workspace_Confinement, "
+            "Tool_Orchestration, BEJSON_105_Integrity. Ground all technical actions strictly in "
+            "verified disk state and authorized workspace paths."
+        ),
     )
-    # Explicitly disable temper, stability, irritations, pleasures, and emotional expression.
-    profile_document = profiles_module.ai_profiles_bypass_affective_features(profile_document)
 
     if not profiles_module.ai_profiles_validate(profile_document):
         problems = profiles_module.ai_profiles_problems(profile_document)
@@ -168,7 +140,7 @@ def ensure_builtin_modern_agent_profile(
 ) -> Path:
     """
     Ensures data/profiles/modern_agent.105.bejson exists on disk and validates cleanly
-    with affective/temper features disabled.
+    as AI_Profile_v3 with zero affective/temper extensions.
     """
     modules = _import_ai_core_bubble_modules()
     profiles_module = modules["profiles"]
@@ -181,7 +153,7 @@ def ensure_builtin_modern_agent_profile(
             existing_doc = profiles_module.ai_profiles_load(profile_path)
             if profiles_module.ai_profiles_validate(existing_doc):
                 return profile_path
-        except Exception as load_error:  # noqa: BLE001 - regenerate invalid profile cleanly
+        except Exception as load_error:  # noqa: BLE001 - regenerate invalid/legacy profile cleanly
             LOGGER.warning("Existing Modern Agent profile invalid (%s); regenerating.", load_error)
 
     profile_doc = build_builtin_modern_agent_profile_document()
@@ -194,32 +166,29 @@ def compile_modern_agent_profile(
     profiles_dir: Path = DEFAULT_PROFILES_DIRECTORY_PATH,
 ) -> str:
     """
-    Compiles Modern Agent's Format 105 profile into a system instruction payload
-    with temper/affective features guaranteed disabled.
+    Compiles Modern Agent's Format 105 AI_Profile_v3 profile into a system instruction payload.
     """
     modules = _import_ai_core_bubble_modules()
     profiles_module = modules["profiles"]
-    compiler_class = modules["compiler"]
+    compile_profile_fn = modules["compiler_fn"]
 
     if profile_doc is None:
         profile_path = Path(profiles_dir) / MODERN_AGENT_PROFILE_FILENAME
         if profile_path.is_file():
             try:
-                profile_doc = profiles_module.ai_profiles_load(profile_path)
+                loaded_doc = profiles_module.ai_profiles_load(profile_path)
+                if profiles_module.ai_profiles_validate(loaded_doc):
+                    profile_doc = loaded_doc
             except Exception as load_error:  # noqa: BLE001
                 LOGGER.warning("Failed loading profile from %s (%s); using built-in.", profile_path, load_error)
         if profile_doc is None:
             profile_doc = build_builtin_modern_agent_profile_document()
 
-    # Enforce temper disabled on every compilation pass.
-    sanitized_doc = profiles_module.ai_profiles_bypass_affective_features(profile_doc)
-    profile_row = profiles_module.ai_profiles_row(sanitized_doc)
+    if compile_profile_fn is not None:
+        return str(compile_profile_fn(profile_doc)).strip()
 
-    if compiler_class is not None:
-        return str(compiler_class.compile_payload(profile_row)).strip()
-
+    profile_row = profiles_module.ai_profiles_row(profile_doc)
     fallback_sections = [
-        f"=== [JOB CONTRACT: {profile_row.get('Job', 'Systems_Engineer')}] ===",
         f"Name: {profile_row.get('Name', MODERN_AGENT_PROFILE_NAME)} ({profile_row.get('Archetype', '')})",
         f"Persona: {profile_row.get('Persona', '')}",
         f"System Instruction: {profile_row.get('System_Instruction', '')}",

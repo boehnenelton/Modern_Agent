@@ -39,7 +39,7 @@ run_agent.py (CLI Entrypoint)
 | `config/` | `config.json` (BEJSON 104a), `context_bubble.105a.bejson`, `schema_registry.104a.bejson` |
 | `db/` | `entities/session_registry.105.bejson`, `entities/shard_index.105.bejson`, `shards/<uuid>/` |
 | `data/` | `context/`, `free_models/`, `profiles/modern_agent.105.bejson`, `runtime/ai_core_config.105a.bejson`, `sessions/`, `logs/` |
-| `lib/` | Vendored `Core/`, `AI_Core/`, `AI_Extensions/`, `Job/`, and `VENDOR_MANIFEST.104a.bejson` |
+| `lib/` | Vendored `Core/`, `AI_Core/`, `AI_Extensions/`, `Job/`, and `VENDOR_MANIFEST.105a.bejson` |
 | `dev/` | Phase 0–13 unit/integration test suites (`dev/tests/`), generator tools (`dev/tools/`), checklists, logs |
 
 ---
@@ -117,3 +117,10 @@ run_agent.py (CLI Entrypoint)
 | **Dedicated Logging & Redaction Library (`lib_bejson_modern_agent_logging`)** | Listed in `dev/CHECKLIST.md` (Phase 1) | **Conceptual / Not started.** `run_agent.py` currently uses stdlib `logging.basicConfig` to `stderr`; JSON-lines + `TimedRotatingFileHandler` + centralized redaction filter module is not built. |
 | **Subagent / Profile-Extension Architecture & Conditional Pipelines** | `agents.md` | **Conceptual.** Architectural proposals for upgrading profiles with optional fieldsets into subagents, integrating `lib/Job` for sequential job execution, and building conditional automation pipelines / coordinators. |
 | **Vendored `lib/Core/cli/` Tools** | `lib/Core/cli/` (`bejson_server.py`, `bejson_upgrade_cli.py`, `CLI_Doc_Chunker`, `showcase`) | **Vendored Core utilities.** Present as part of `lib/Core` copy, not integrated into `Modern_Agent` runtime. |
+
+## Tier 7 — HUD Presentation Microkernel (`subsystem.hud`)
+- **Telemetry Bus**: `AsyncRingTelemetryBusEngine` (bounded thread-safe ring, `HudRedactor`, `MappingProxyType` payloads, monotonic `event_seq` with drop-accounted `hud.bus_dropped` gap markers).
+- **Telemetry Wrappers (D11)**: `SessionTelemetryWrapper`, `ProviderTelemetryWrapper`, `ToolTelemetryWrapper`, `OrchestratorTelemetryWrapper` (context-injected via `ComponentRouter`, kill-switch gated by `subsystem.hud.enabled`).
+- **Renderers**: `HeadlessCliHudEngine` (49-col / NDJSON), `MobileTuiPrefHudEngine` (57-col 7-Laws, `tty.setcbreak` + `loop.add_reader`, 44-col submenus), `DesktopDecstbmHudEngine` (>=80x12 DECSTBM, 15-cell context meter), `DesktopTextualHudEngine` (>=100 cols, optional `textual==8.2.8`).
+- **Panel Slots (9)**: 5 active (`conversation`, `sessions`, `engine_router`, `gatekeeper`, `config_gates`) + 4 staged (`context_bubble`, `job_runner`, `subagents`, `mfdb_logs` with MFDB 1.40/1.31 + `TaskQueue`).
+- **Control & Replay**: `HudController`, `RenderScheduler` (<=10 Hz, injectable clock), `HudConfirmationBridge` (request-bound `y <nonce>` / `n`, 350ms arming, cancel propagation), `TerminalGuard` (chaining SIGINT/SIGTERM/SIGHUP), `HudLoggingBridgeHandler`, and registered `hud_replay` `.105a.bejson` ledger.

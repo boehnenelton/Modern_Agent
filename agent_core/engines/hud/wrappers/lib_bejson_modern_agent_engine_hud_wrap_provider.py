@@ -1,0 +1,68 @@
+"""
+lib_bejson_modern_agent_engine_hud_wrap_provider.py | Failure-proof HUD telemetry decorator for ProviderTransportInterface (D11/I5) | 10109 | 2026-12-02 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+"""
+from __future__ import annotations
+
+from typing import Any, Mapping
+
+from agent_core.spi.lib_bejson_modern_agent_hud_interfaces import (
+    HUD_EVENT_TOKEN_METRICS,
+    HUD_EVENT_TURN_STARTED,
+    HudEvent,
+)
+from agent_core.spi.lib_bejson_modern_agent_interfaces import (
+    EngineLifecycleMixin,
+    ProviderRequest,
+    ProviderResponse,
+    ProviderTransportInterface,
+)
+
+VERSION = 10109
+
+
+class ProviderTelemetryWrapper(EngineLifecycleMixin, ProviderTransportInterface):
+    """Observes ProviderTransportInterface.complete() without altering return values."""
+
+    def __init__(self, inner: ProviderTransportInterface, config: Any = None, telemetry_bus: Any = None, **ignored: Any):
+        self._inner = inner
+        self._config = config
+        self._bus = telemetry_bus
+
+    def _emit(self, event_type: str, payload: Mapping[str, Any], session_uuid: str) -> None:
+        if self._bus is None:
+            return
+        try:
+            self._bus.emit_nowait(HudEvent(0.0, "", 0, session_uuid, "T4", event_type, payload=payload))
+        except Exception:
+            pass
+
+    async def complete(self, request: ProviderRequest) -> ProviderResponse:
+        self._emit(
+            HUD_EVENT_TURN_STARTED,
+            {"dispatch": True, "message_count": len(request.messages)},
+            request.session_uuid,
+        )
+        response = await self._inner.complete(request)
+        tokens = int(getattr(response, "token_count_metric", 0) or 0)
+        self._emit(
+            HUD_EVENT_TOKEN_METRICS,
+            {
+                "used_tokens": tokens,
+                "finish_reason": str(getattr(response, "finish_reason", "")),
+                "tool_call_count": len(getattr(response, "tool_calls", ()) or ()),
+            },
+            request.session_uuid,
+        )
+        return response
+
+    def health_check(self):
+        return self._inner.health_check()
+
+    def capabilities(self):
+        return self._inner.capabilities()
+
+    def close(self):
+        return self._inner.close()
+
+    def __getattr__(self, item: str) -> Any:
+        return getattr(self._inner, item)

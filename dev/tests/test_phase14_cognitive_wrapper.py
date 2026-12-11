@@ -103,7 +103,7 @@ class Phase14CognitiveWrapperTests(unittest.TestCase):
         self.tmp = Path(self._tmp.name)
         self.cog = self.tmp / "cognitive"
         shutil.copytree(_MA_ROOT / "data/cognitive", self.cog)
-        self.manifest = self.cog / "104a.mfdb.bejson"
+        self.manifest = self.cog / "105a.mfdb.bejson"
         self.cfg = self.tmp / "config"
         self.cfg.mkdir()
         _write_gate(self.cfg, self.manifest)

@@ -316,5 +316,17 @@
       "label": "Microkernel SPI & Hierarchical Gating",
       "color": "#000000"
     }
-  ]
+  ],
+  "tier_7_hud": {
+    "name": "Tier 7 HUD Presentation Microkernel (subsystem.hud)",
+    "components": [
+      "AsyncRingTelemetryBusEngine",
+      "HudController",
+      "RenderScheduler",
+      "HudConfirmationBridge",
+      "HudSlotRegistry (9 slots)",
+      "HeadlessCliHudEngine / MobileTuiPrefHudEngine / DesktopDecstbmHudEngine / DesktopTextualHudEngine",
+      "HudReplayLedger (BEJSON 105a)"
+    ]
+  }
 }

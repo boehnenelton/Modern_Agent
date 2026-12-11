@@ -1,5 +1,5 @@
 """
-lib_bejson_modern_agent_constants.py | Centralized constants, defaults, and configuration gate discriminators | 10107 | 2026-11-23 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+lib_bejson_modern_agent_constants.py | Centralized constants, defaults, and configuration gate discriminators | 10107 | 2026-12-03 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 25d9086b-56e4-4690-aea8-663a27b9b3ae
 """
 from dataclasses import dataclass
 from typing import Any, Dict, FrozenSet, Mapping, Optional, Tuple
@@ -245,7 +245,7 @@ GATE_REGISTRY: Dict[str, GateDescriptor] = {
         key="component.session.state_machine.enabled",
         discriminator=DISCRIMINATOR_COMPONENT,
         default_enabled=True,
-        description="Gate for strict 14-state session lifecycle validator.",
+        description="Gate for strict 15-state session lifecycle validator.",
     ),
     "component.session.audit_trail.enabled": GateDescriptor(
         key="component.session.audit_trail.enabled",
@@ -436,3 +436,77 @@ def get_gates_by_discriminator(discriminator: str) -> Dict[str, GateDescriptor]:
     if discriminator not in KNOWN_DISCRIMINATORS:
         raise ValueError(f"Unknown discriminator {discriminator!r}; must be one of {sorted(KNOWN_DISCRIMINATORS)}")
     return {k: v for k, v in GATE_REGISTRY.items() if v.discriminator == discriminator}
+
+# ==============================================================================
+# SECTION 7: TIER 7 HUD (Rev 4)
+# ==============================================================================
+
+PROJECT_VERSION = "10109"                  # single source for HUD version tag; repo sync PR 4 (D8)
+
+HUD_MOBILE_MAX_COLS = 53
+HUD_SUBMENU_FRAME_COLS = 44                # D5: fixed outer frame within 30-46 law
+HUD_SUBMENU_MIN_FRAME_COLS = 30
+HUD_SUBMENU_MAX_COLS = 46
+HUD_CLI_MAX_COLS = 49
+
+HUD_DESKTOP_MIN_COLS = 80
+HUD_DESKTOP_WIDE_COLS = 120
+HUD_DESKTOP_TEXTUAL_MIN_COLS = 100
+HUD_DESKTOP_MIN_ROWS = 12                  # M12: DECSTBM health_check requires rows >= 12
+HUD_TEXTUAL_MIN_VERSION = "8.0.0"          # floor; recommended pin textual==8.2.8 (PyPI-verified June 2026; run_async(inline=False))
+
+HUD_MAX_REFRESH_HZ = 10                    # clamp: min(int(config), HUD_MAX_REFRESH_HZ)
+HUD_MIN_FRAME_INTERVAL_SEC = 1.0 / HUD_MAX_REFRESH_HZ
+HUD_EVENT_QUEUE_MAXSIZE = 1024
+HUD_TRANSCRIPT_RING_MAX_ITEMS = 500
+HUD_TOOL_TIMELINE_MAX_ITEMS = 64
+HUD_LOG_RING_MAX_ITEMS = 200
+HUD_CONTEXT_BAR_SEGMENTS = 15
+HUD_REPLAY_PAYLOAD_MAX_BYTES = 8192
+
+HUD_CONFIRM_RESULT_APPROVED = "APPROVED"   # exact PolicyConfirmationDispatcher tokens
+HUD_CONFIRM_RESULT_DECLINED = "DECLINED"
+HUD_CONFIRM_RESULT_TIMEOUT = "TIMEOUT"
+HUD_CONFIRM_ARMING_DELAY_SEC = 0.350
+HUD_CONFIRM_NONCE_HEX_LEN = 3
+HUD_CONFIRM_GUARD_MARGIN_SEC = 0.5         # bridge guard = dispatcher timeout + margin (H6)
+
+HUD_ESC_SEQUENCE_WINDOW_SEC = 0.050        # M9: bare Esc vs Alt+M disambiguation
+HUD_DOUBLE_INTERRUPT_WINDOW_SEC = 1.5      # D12: double Ctrl+C while IDLE exits
+
+HUD_ACCENT_HEX = "#DE2626"
+HUD_ACCENT_RGB = (222, 38, 38)
+
+HUD_VIEWPORT_AUTO = "auto"
+HUD_VIEWPORT_MOBILE = "mobile"
+HUD_VIEWPORT_DESKTOP = "desktop"
+HUD_VIEWPORT_DESKTOP_TEXTUAL = "desktop-textual"
+HUD_VIEWPORT_HEADLESS = "headless"
+HUD_ALTSCREEN_DEFAULT = "default"
+HUD_ALTSCREEN_ALWAYS = "always"
+HUD_ALTSCREEN_NEVER = "never"
+
+# Non-rebindable safety actions (M9: extended; cbreak delivers \x04 for Ctrl+D, not EOF)
+HUD_PROTECTED_KEYBIND_IDS = frozenset({
+    "cli.exit", "cli.escape", "cli.enter", "cli.eof",
+    "cli.interrupt", "cli.tool_timeline", "cli.viewport_mobile",
+})
+
+# state -> (mobile_badge, desktop_badge, osc_prefix) — all 15 AGENT_STATE_*
+HUD_STATE_DISPLAY_MAP = {
+    "UNINITIALIZED": ("INIT", "initializing", "INIT"),
+    "IDLE": ("IDLE", "idle", "READY"),
+    "USER_PROMPT_INGESTED": ("INGEST", "ingesting", "BUSY"),
+    "DISPATCHING_PROVIDER": ("SEND", "dispatching", "THINK"),
+    "STREAMING_RESPONSE": ("STREAM", "streaming", "THINK"),
+    "ANALYZING_ACTION": ("PARSE", "analyzing", "WORK"),
+    "AWAITING_CONFIRMATION": ("GATE!", "CONFIRM REQ", "ACTION"),
+    "RECORDING_INTENT": ("AUDIT", "audit-intent", "WORK"),
+    "EXECUTING_SUBPROCESS": ("TOOL", "tool-exec", "TOOL"),
+    "OUTCOME_RECORDED": ("RECORD", "recorded", "WORK"),
+    "COMMITTING_TURN_TRANSACTION": ("COMMIT", "committing", "WORK"),
+    "CANCELLING": ("CANCEL", "cancelling", "STOP"),
+    "RECOVERING_ERROR": ("ERROR", "recovering", "ERR"),
+    "TERMINATING": ("STOPNG", "terminating", "STOP"),
+    "TERMINATED": ("EXIT", "terminated", "EXIT"),
+}

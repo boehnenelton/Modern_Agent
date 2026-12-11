@@ -275,26 +275,26 @@ All configuration options and magic numbers are centralized in `agent_core/lib_b
 ### Command Flags
 
 ```
-usage: run_agent.py [-h] [--prompt TEXT] [--session-id ID] [--config]
-                    [--validate-config] [--status] [--version]
-                    [--pull-free-models] [--workspace DIR]
-                    [--provider {rest,aicore}] [--model MODEL]
-                    [--tool-channel {native,xml}]
+usage: run_agent.py [-h] [--prompt TEXT] [(configured via config/config.json) ID] [--config]
+                    [(configured via config/config.json)] [(configured via config/config.json)] [--version]
+                    [--pull-free-models] [(configured via config/config.json) DIR]
+                    [(configured via config/config.json) {rest,aicore}] [(configured via config/config.json) MODEL]
+                    [(configured via config/config.json) {native,xml}]
 ```
 
 | Flag | Parameter | Description |
 |---|---|---|
 | `--prompt` | `TEXT` | Dispatches a single execution turn with the provided prompt text. |
-| `--session-id` | `ID` | Binds execution to an existing session identifier or resumes state. |
+| `(configured via config/config.json)` | `ID` | Binds execution to an existing session identifier or resumes state. |
 | `--config` | *None* | Prints effective configuration values and categorized gate states. |
-| `--validate-config` | *None* | Performs schema validation and discriminator checks on `config.json`. |
-| `--status` | *None* | Reports storage shard metrics, active sessions, and provider status. |
+| `(configured via config/config.json)` | *None* | Performs schema validation and discriminator checks on `config.json`. |
+| `(configured via config/config.json)` | *None* | Reports storage shard metrics, active sessions, and provider status. |
 | `--version` | *None* | Displays runtime package version, package number, and schema version. |
 | `--pull-free-models` | *None* | Pulls and caches the free model catalog from OpenRouter into `data/free_models/`. |
-| `--workspace` | `DIR` | Sets the confinement root directory for tool execution (default: current directory). |
-| `--provider` | `TYPE` | Selects provider transport (`rest` or `aicore`). |
-| `--model` | `MODEL` | Specifies provider model alias (e.g. `Gemini_3_6_Flash`). |
-| `--tool-channel` | `CHANNEL` | Selects tool transport format (`native` or `xml`). |
+| `(configured via config/config.json)` | `DIR` | Sets the confinement root directory for tool execution (default: current directory). |
+| `(configured via config/config.json)` | `TYPE` | Selects provider transport (`rest` or `aicore`). |
+| `(configured via config/config.json)` | `MODEL` | Specifies provider model alias (e.g. `Gemini_3_6_Flash`). |
+| `(configured via config/config.json)` | `CHANNEL` | Selects tool transport format (`native` or `xml`). |
 
 ### Operational Examples
 
@@ -305,12 +305,12 @@ python3 run_agent.py --config
 
 **2. Validate Config Schema & Discriminators:**
 ```bash
-python3 run_agent.py --validate-config
+python3 run_agent.py (configured via config/config.json)
 ```
 
 **3. Execute a Confined Workspace Action:**
 ```bash
-python3 run_agent.py --workspace ./workspace --prompt "Inspect repository files and compile project tests"
+python3 run_agent.py (configured via config/config.json) ./workspace --prompt "Inspect repository files and compile project tests"
 ```
 
 **4. Pull Free Model Catalog:**
@@ -387,3 +387,14 @@ Licensed under the **PolyForm Noncommercial License 1.0.0** (`PolyForm-Noncommer
 - Web: `https://boehnenelton2024.pages.dev`
 - GitHub: `https://github.com/boehnenelton`
 - Relational ID: `0c8f6c1e-2b7a-4d41-9a53-5e1d7f0b6a92`
+
+## CLI Surface (`run_agent.py`, V10109-PKG117)
+
+Supported flags:
+- `--version`, `--register`, `--config`, `--list-engines`, `--reset --yes`, `--pull-free-models`, `--prompt "<text>"`
+- Tier 7 HUD flags: `--hud {auto,mobile,desktop,desktop-textual,headless}`, `--hud-format {text,ndjson}`, `--alt-screen {default,always,never}`, `--hud-replay <ledger.105a.bejson>`, `--strict-hud`
+
+## Tier 7 HUD & Context Bubble Notes
+- Tier 7 (`subsystem.hud`) is a router-native presentation microkernel (38 active SPI slots, 46 catalog entries, 4 core telemetry wrappers, 9 panel slots, and BEJSON 105a `hud_replay` ledger).
+- Context Bubble (`config/context_bubble.105a.bejson`) defines 7 allotments summing to 115% with `Normalize_Baselines: true`.
+- Verified baseline + HUD test suite: `python3 -m unittest discover -s dev/tests -p "test_*.py"` (219 tests passing).

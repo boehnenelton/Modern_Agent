@@ -9,7 +9,7 @@ Author:         Elton Boehnen
 Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
 RELATIONAL_ID:  75e0363d-003e-40bc-8933-6d907e893e6c
-Release_Version: 310
+Release_Version: 320
 
 CHANGE (2026-10-06): Consolidation re-merge -- the V6-PKG101 silent-exception
 logging fix (14 sites: _read_file_content, mount's sticky-manifest fast
@@ -82,6 +82,7 @@ from lib_bejson_Core_bejson_core import (
     bejson_core_filter_rows,
     bejson_core_sort_by_field,
     bejson_core_get_field_index,
+        bejson_core_get_field_map,
     bejson_core_add_record_105,
     bejson_core_write_cell,
     bejson_core_delete_record,
@@ -164,8 +165,8 @@ def _read_file_content(path: str) -> Optional[str]:
                     with zipfile.ZipFile(zip_path, "r") as z:
                         if inner_path in z.namelist():
                             return z.read(inner_path).decode("utf-8")
-                        elif not inner_path and "104a.mfdb.bejson" in z.namelist():
-                             return z.read("104a.mfdb.bejson").decode("utf-8")
+                        elif not inner_path and "105a.mfdb.bejson" in z.namelist():
+                             return z.read("105a.mfdb.bejson").decode("utf-8")
         
         if not p.exists():
             return None
@@ -214,11 +215,11 @@ def _update_manifest_record_count(
 ) -> None:
     """Write a corrected record_count into the manifest for one entity."""
     doc        = _load_json(manifest_path)
-    fn_list    = [f["name"] for f in doc["Fields"]]
-    if "record_count" not in fn_list or "entity_name" not in fn_list:
+    fm = bejson_core_get_field_map(doc)
+    if "record_count" not in fm or "entity_name" not in fm:
         return
-    rc_idx = fn_list.index("record_count")
-    en_idx = fn_list.index("entity_name")
+    rc_idx = fm["record_count"]
+    en_idx = fm["entity_name"]
     for row in doc["Values"]:
         if row[en_idx] == entity_name:
             row[rc_idx] = count
@@ -257,7 +258,7 @@ class MFDBArchive:
 
         target_p = Path(target_dir)
         lock_file = target_p / ".mfdb_lock"
-        manifest_path = target_p / "104a.mfdb.bejson"
+        manifest_path = target_p / "105a.mfdb.bejson"
 
         # Sticky check: If valid files exist and hash matches, just return manifest
         if sticky and lock_file.exists() and manifest_path.exists():
@@ -309,7 +310,7 @@ class MFDBArchive:
 
         if not manifest_path.exists():
             shutil.rmtree(target_dir)
-            raise MFDBCoreError("Invalid MFDB Archive: 104a.mfdb.bejson missing.", E_MFDB_CORE_ARCHIVE_ERROR)
+            raise MFDBCoreError("Invalid MFDB Archive: 105a.mfdb.bejson missing.", E_MFDB_CORE_ARCHIVE_ERROR)
 
         # Create session lock with metadata
         lock_data = {
@@ -331,7 +332,7 @@ class MFDBArchive:
         """
         mount_p = Path(mount_dir)
         lock_file = mount_p / ".mfdb_lock"
-        manifest_path = mount_p / "104a.mfdb.bejson"
+        manifest_path = mount_p / "105a.mfdb.bejson"
         
         if not lock_file.exists():
             raise MFDBCoreError(f"No active mount session found in {mount_dir}", E_MFDB_CORE_INVALID_OPERATION)
@@ -443,9 +444,9 @@ def mfdb_core_discover(file_path: str) -> str:
 
     version  = doc.get("Format_Version", "")
     filename = p.name
-    if version == "104a" and filename.endswith(".mfdb.bejson"):
+    if version == "105a" and filename.endswith(".mfdb.bejson"):
         return "manifest"
-    if (version == "104" or version in ("105", "105a", "105db")) and doc.get("Parent_Hierarchy"):
+    if version == "105" and doc.get("Parent_Hierarchy"):
         return "entity"
     return "standalone"
 
@@ -481,7 +482,7 @@ def mfdb_core_deep_verify(manifest_path: str) -> List[Dict[str, Any]]:
             entity_doc = bejson_core_load_file(entity_path)
             # 1. Check positional integrity
             fields = entity_doc.get("Fields", [])
-            is_105 = entity_doc.get("Format_Version") in ("105", "105a", "105db")
+            is_105 = entity_doc.get("Format_Version") in ("105", "105a")
             # 105-series rows carry one extra reserved record_uuid cell (see _bejson_core_abs_col)
             field_count = len(fields) + (1 if is_105 else 0)
             values = entity_doc.get("Values", [])
@@ -565,7 +566,7 @@ def mfdb_core_self_heal(manifest_path: str) -> Dict[str, Any]:
                 entity_path = _get_entity_path(manifest_path, entity)
                 try:
                     doc = bejson_core_load_file(entity_path)
-                    if doc.get("Format_Version") in ("105", "105a", "105db"):
+                    if doc.get("Format_Version") in ("105", "105a"):
                         # Never guess which cell of a 105 row is missing/extra: padding or
                         # truncating can silently overwrite record_uuid or real data.
                         report["remaining_errors"].append(
@@ -641,7 +642,7 @@ def mfdb_core_smart_repair(manifest_path: str, error: MFDBValidationError) -> bo
         # If suggested_hierarchy is missing but we are in a mount_dir, 
         # assume standard v1.21 structure
         if not new_hierarchy and entity_path:
-             new_hierarchy = "../104a.mfdb.bejson"
+             new_hierarchy = "../105a.mfdb.bejson"
 
         if entity_path and new_hierarchy:
             return _mfdb_core_repair_hierarchy(entity_path, new_hierarchy)
@@ -925,16 +926,16 @@ def mfdb_core_create_entity_file(
     primary_key:    str = "",
     schema_version: str = "1.0",
     file_path_rel:  str = "",
-    format_version: str = "104",
+    format_version: str = "105",
 ) -> str:
     """Create a new entity file and register it in an existing manifest.
     format_version defaults to "104" -- existing behavior, byte-for-byte
     unchanged. Pass "105" to create a 105-series entity instead: every field
     gets a field_uuid stamped on creation (required for uuid-addressed CRUD
     and Ref_Integrity FK resolution)."""
-    if format_version not in ("104", "105"):
+    if format_version != "105":
         raise MFDBCoreError(
-            f"format_version must be '104' or '105', got {format_version!r}",
+            f"format_version must be '105', got {format_version!r}",
             E_MFDB_CORE_INVALID_OPERATION,
         )
     manifest_dir = os.path.dirname(os.path.abspath(manifest_path))
@@ -950,7 +951,7 @@ def mfdb_core_create_entity_file(
 
     doc_fields = fields
     if format_version == "105":
-        doc_fields = [{**f, "field_uuid": str(uuid.uuid4())} for f in fields]
+        doc_fields = [{**f, "field_uuid": f.get("field_uuid") or str(uuid.uuid4())} for f in fields]
 
     entity_doc = {
         "Format":           "BEJSON",
@@ -966,7 +967,7 @@ def mfdb_core_create_entity_file(
     manifest_doc = _load_json(manifest_path)
     fn_list      = [f["name"] for f in manifest_doc["Fields"]]
 
-    new_row = []
+    new_row = [str(uuid.uuid4())]
     for fn in fn_list:
         if   fn == "entity_name":    new_row.append(entity_name)
         elif fn == "file_path":      new_row.append(file_path_rel)
@@ -988,7 +989,7 @@ def mfdb_core_create_database(
     db_description: str = "",
     schema_version: str = "1.0.0",
     author:         str = "Elton Boehnen",
-    mfdb_version:   str = "1.31",
+    mfdb_version:   str = "1.40",
     network_role:   str = "Master",
     debug_mode:     bool = False,
     debug_row_cap:  int  = 500,
@@ -1001,15 +1002,15 @@ def mfdb_core_create_database(
     """
     root = Path(root_dir)
     root.mkdir(parents=True, exist_ok=True)
-    manifest_path = str(root / "104a.mfdb.bejson")
+    manifest_path = str(root / "105a.mfdb.bejson")
 
     manifest_fields = [
-        {"name": "entity_name",    "type": "string"},
-        {"name": "file_path",      "type": "string"},
-        {"name": "description",    "type": "string"},
-        {"name": "record_count",   "type": "integer"},
-        {"name": "schema_version", "type": "string"},
-        {"name": "primary_key",    "type": "string"},
+        {"name": "entity_name",    "type": "string",  "field_uuid": str(uuid.uuid4())},
+        {"name": "file_path",      "type": "string",  "field_uuid": str(uuid.uuid4())},
+        {"name": "description",    "type": "string",  "field_uuid": str(uuid.uuid4())},
+        {"name": "record_count",   "type": "integer", "field_uuid": str(uuid.uuid4())},
+        {"name": "schema_version", "type": "string",  "field_uuid": str(uuid.uuid4())},
+        {"name": "primary_key",    "type": "string",  "field_uuid": str(uuid.uuid4())},
     ]
 
     manifest_values     = []
@@ -1022,21 +1023,21 @@ def mfdb_core_create_database(
         pk     = entity.get("primary_key", "")
         sv     = entity.get("schema_version", "1.0")
         fields = entity["fields"]
-        fver   = entity.get("format_version", "104")
-        if fver not in ("104", "105"):
+        fver   = entity.get("format_version", "105")
+        if fver != "105":
             raise MFDBCoreError(
-                f"Entity '{name}': format_version must be '104' or '105', got {fver!r}",
+                f"Entity '{name}': format_version must be '105', got {fver!r}",
                 E_MFDB_CORE_INVALID_OPERATION,
             )
 
-        manifest_values.append([name, fp_rel, desc or None, 0, sv, pk or None])
+        manifest_values.append([str(uuid.uuid4()), name, fp_rel, desc or None, 0, sv, pk or None])
         entity_defs_to_file.append((name, fp_rel, fields, fver))
 
     created_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     manifest_doc = {
         "Format":          "BEJSON",
-        "Format_Version":  "104a",
+        "Format_Version":  "105a",
         "Format_Creator":  "Elton Boehnen",
         "MFDB_Version":    mfdb_version,
         "Network_Role": network_role,
@@ -1061,7 +1062,7 @@ def mfdb_core_create_database(
 
         doc_fields = fields
         if fver == "105":
-            doc_fields = [{**f, "field_uuid": str(uuid.uuid4())} for f in fields]
+            doc_fields = [{**f, "field_uuid": f.get("field_uuid") or str(uuid.uuid4())} for f in fields]
 
         entity_doc = {
             "Format":           "BEJSON",
@@ -1090,7 +1091,7 @@ def mfdb_core_create_database(
 
 VERSION = "3.0.4"
 RELATIONAL_ID = "4f8b2d19-6c3a-4e7f-9b5d-1a2c8e4f7b31"
-_105_SERIES = ("105", "105a", "105db")
+_105_SERIES = ("105", "105a")
 
 
 def mfdb_core_enable_ref_integrity(manifest_path: str) -> None:
@@ -1194,7 +1195,7 @@ def _mfdb_find_referencing_rows(manifest_path: str, target_entity: str, target_r
         fk_fields = [f for f in _mfdb_get_fk_fields(doc) if f["fk_target_entity"] == target_entity]
         if not fk_fields:
             continue
-        uuid_col = 1 if doc.get("Format_Version") == "105db" else 0
+        uuid_col = 0
         for fk_field in fk_fields:
             try:
                 col = bejson_core_resolve_field_index(doc, fk_field["name"])
@@ -1224,7 +1225,7 @@ def mfdb_core_check_entity_droppable(manifest_path: str, entity_name: str) -> li
             continue
         fk_fields = [f for f in _mfdb_get_fk_fields(doc) if f["fk_target_entity"] == entity_name]
         if fk_fields:
-            uuid_col = 1 if doc.get("Format_Version") == "105db" else 0
+            uuid_col = 0
             for fk_field in fk_fields:
                 for row in doc.get("Values", []):
                     if len(row) > uuid_col:
@@ -1710,7 +1711,7 @@ def mfdb_federation_distill_logs(
 
         summary_doc = {
             "Format":             "BEJSON",
-            "Format_Version":     "104a",
+            "Format_Version":     "105a",
             "Format_Creator":     "Elton Boehnen",
             "Distill_Source":     entity_name,
             "Distill_Timestamp":  datetime.now(timezone.utc).isoformat(),
@@ -1728,8 +1729,7 @@ def mfdb_federation_distill_logs(
 
         # Update record count in manifest
         manifest_doc = _load_json(slave_manifest_path)
-        fields = manifest_doc.get("Fields", [])
-        fm     = {f["name"]: i for i, f in enumerate(fields)}
+        fm     = bejson_core_get_field_map(manifest_doc)
         for row in manifest_doc.get("Values", []):
             if row[fm.get("entity_name", 0)] == entity_name and "record_count" in fm:
                 row[fm["record_count"]] = len(kept)
@@ -1931,11 +1931,11 @@ def mfdb_core_enable_debug(
         rel_to_manifest = os.path.relpath(manifest_path, os.path.dirname(meta_abs))
         meta_doc = {
             "Format":           "BEJSON",
-            "Format_Version":   "104",
+            "Format_Version":   "105",
             "Format_Creator":   "Elton Boehnen",
             "Parent_Hierarchy": rel_to_manifest,
             "Records_Type":     [meta_name],
-            "Fields":           META_DEBUG_FIELDS,
+            "Fields":           [{**f, "field_uuid": str(uuid.uuid4())} for f in META_DEBUG_FIELDS],
             "Values":           [],
         }
         _write_checked(meta_doc, meta_abs, "debug meta entity")
@@ -1945,7 +1945,7 @@ def mfdb_core_enable_debug(
         if not any(e.get("entity_name") == meta_name for e in entries):
             doc2 = _load_json(manifest_path)
             doc2.setdefault("Values", []).append(
-                [meta_name, meta_fp_rel, "Debug audit log (auto-generated)", 0, "1.0", None]
+                [str(uuid.uuid4()), meta_name, meta_fp_rel, "Debug audit log (auto-generated)", 0, "1.0", None]
             )
             _write_manifest_doc(doc2, manifest_path)
 

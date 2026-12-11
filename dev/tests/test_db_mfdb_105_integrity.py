@@ -23,7 +23,7 @@ class DbMfdb105AndEcosystemAlignmentTests(unittest.TestCase):
             sys.path.insert(0, str(core_dir))
         import lib_bejson_Core_mfdb_validator as mfdb_validator
 
-        manifest_path = PROJECT_ROOT_PATH / "db" / "104a.mfdb.bejson"
+        manifest_path = PROJECT_ROOT_PATH / "db" / "105a.mfdb.bejson"
         self.assertTrue(manifest_path.is_file(), f"Missing MFDB manifest: {manifest_path}")
         result = mfdb_validator.validate_mfdb_database(str(manifest_path), strict_fk=True)
         self.assertTrue(result.valid, f"MFDB strict_fk validation failed: {result.errors}")

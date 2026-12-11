@@ -55,6 +55,8 @@ class CognitiveToolExecutorWrapper(EngineLifecycleMixin, ToolExecutorInterface):
         config_dir: Optional[Path | str] = None,
         base_dir: Optional[Path | str] = None,
         config_manager: Any = None,
+        config: Any = None,
+        **ignored: Any,
     ) -> None:
         self.inner = inner
         self.gatekeeper = gatekeeper or getattr(inner, "gatekeeper", None)

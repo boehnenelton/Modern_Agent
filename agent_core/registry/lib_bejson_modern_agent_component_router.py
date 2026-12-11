@@ -28,6 +28,22 @@ class ComponentRouter:
     def __init__(self, config: ModularConfig):
         self.config = config
         self._instances: Dict[Tuple[str, str], Any] = {}
+        self._wrapper_context: Dict[str, Any] = {}
+
+    def set_wrapper_context(self, **context: Any) -> None:
+        self._wrapper_context.update(context)
+
+    def _wrappers_active_for_hud(self) -> bool:
+        return (self.config.subsystem_enabled("hud")
+                and "telemetry_bus" in self._wrapper_context)
+
+    def _apply_wrappers(self, instance: Any, subsystem_name: str, component_name: str, interface: type) -> Any:
+        for wrapper_path in self.config.component_wrappers(subsystem_name, component_name):
+            if wrapper_path.startswith("agent_core.engines.hud.") and not self._wrappers_active_for_hud():
+                continue
+            wrapper_class = self._load_validated_class(wrapper_path, interface)
+            instance = wrapper_class(inner=instance, config=self.config, **self._wrapper_context)
+        return instance
 
     def effective_enabled(self, subsystem_name: str, component_name: str) -> bool:
         """AND of the subsystem gate and the component gate."""
@@ -88,9 +104,7 @@ class ComponentRouter:
                 E_AGENT_NO_HEALTHY_ENGINE,
             )
 
-        for wrapper_path in self.config.component_wrappers(subsystem_name, component_name):
-            wrapper_class = self._load_validated_class(wrapper_path, interface)
-            instance = wrapper_class(inner=instance, config=self.config)
+        instance = self._apply_wrappers(instance, subsystem_name, component_name, interface)
 
         self._instances[cache_key] = instance
         return instance

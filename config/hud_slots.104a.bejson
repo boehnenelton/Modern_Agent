@@ -1,0 +1,162 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "104a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "hud_slot_descriptor"
+  ],
+  "Schema_Name": "ModernAgentHudSlots",
+  "Schema_Version": "4.0.0",
+  "Fields": [
+    {
+      "name": "slot_id",
+      "type": "string"
+    },
+    {
+      "name": "router_component_name",
+      "type": "string"
+    },
+    {
+      "name": "parent_subsystem_gate",
+      "type": "string"
+    },
+    {
+      "name": "mobile_hotkey",
+      "type": "string"
+    },
+    {
+      "name": "mobile_label",
+      "type": "string"
+    },
+    {
+      "name": "desktop_title",
+      "type": "string"
+    },
+    {
+      "name": "telemetry_col_header",
+      "type": "string"
+    },
+    {
+      "name": "placeholder_badge",
+      "type": "string"
+    },
+    {
+      "name": "default_order",
+      "type": "integer"
+    },
+    {
+      "name": "description",
+      "type": "string"
+    }
+  ],
+  "Values": [
+    [
+      "slot.conversation",
+      "slot_conversation",
+      "subsystem.event_loop.enabled",
+      "1",
+      "Prompt/Chat",
+      "Conversation",
+      "STATE",
+      "ACTV",
+      1,
+      "Turn prompts, completed responses, tool timeline."
+    ],
+    [
+      "slot.sessions",
+      "slot_sessions",
+      "subsystem.session.enabled",
+      "2",
+      "Sessions",
+      "Session Manager",
+      "SESS",
+      "ACTV",
+      2,
+      "In-process switching; read-only TURNS hydration; compact feature-detected."
+    ],
+    [
+      "slot.engine_router",
+      "slot_engine_router",
+      "subsystem.hud.enabled",
+      "3",
+      "Engine Swap",
+      "Engine Router",
+      "ENG",
+      "ACTV",
+      3,
+      "Catalog health matrix; IDLE-only core swaps with wrapper re-application."
+    ],
+    [
+      "slot.gatekeeper",
+      "slot_gatekeeper",
+      "subsystem.action.enabled",
+      "4",
+      "Gate/Approve",
+      "Gatekeeper Queue",
+      "GATE",
+      "ACTV",
+      4,
+      "Request-bound y <nonce> approvals for HIGH-risk actions."
+    ],
+    [
+      "slot.context_bubble",
+      "slot_context_bubble",
+      "subsystem.provider.enabled",
+      "5",
+      "Ctx Bubble*",
+      "Context Bubble",
+      "CTX",
+      "STGD",
+      5,
+      "Staged: config/context_bubble.105a.bejson (7 allotments) + bubble_state.json."
+    ],
+    [
+      "slot.job_runner",
+      "slot_job_runner",
+      "subsystem.hud.enabled",
+      "6",
+      "Jobs/Ext*",
+      "Jobs & Extensions",
+      "JOBS",
+      "STGD",
+      6,
+      "Staged: lib/Job sequential runner + lib/AI_Extensions toggles."
+    ],
+    [
+      "slot.subagents",
+      "slot_subagents",
+      "subsystem.hud.enabled",
+      "7",
+      "Subagents*",
+      "Subagent Board",
+      "SUB",
+      "STGD",
+      7,
+      "Staged: subagent workers + delegated capability token badges."
+    ],
+    [
+      "slot.mfdb_logs",
+      "slot_mfdb_logs",
+      "subsystem.storage.enabled",
+      "8",
+      "MFDB/Logs*",
+      "Shards & Logs",
+      "SHARD",
+      "STGD",
+      8,
+      "Staged: MFDB 1.40 (db) + 1.31 (cognitive), gate status, redacted logs."
+    ],
+    [
+      "slot.config_gates",
+      "slot_config_gates",
+      "subsystem.hud.enabled",
+      "9",
+      "Config Gates",
+      "Config Gates",
+      "CFG",
+      "ACTV",
+      9,
+      "Read-only gate inspector; secrets redacted via SECRET_MARKERS + HudRedactor."
+    ]
+  ]
+}

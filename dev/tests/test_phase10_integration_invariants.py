@@ -24,7 +24,7 @@ FOREIGN_RANGES = {"Core": (1, 99), "Nesting": (130, 159), "Extension": (160, 189
 class IntegrationInvariantTests(unittest.TestCase):
     def test_agent_codes_inside_reserved_agent_core_range(self):
         for name, code in agent_errors.agent_error_registry().items():
-            self.assertTrue(520 <= code <= 579, f"{name}={code}")
+            self.assertTrue(520 <= code <= 599, f"{name}={code}")
 
     def test_agent_codes_disjoint_from_every_foreign_family_range(self):
         for name, code in agent_errors.agent_error_registry().items():
@@ -35,12 +35,37 @@ class IntegrationInvariantTests(unittest.TestCase):
         self.assertFalse((PROJECT_ROOT_PATH / "lib" / "AI").exists())
 
     def test_vendored_files_match_manifest(self):
-        manifest = json.loads(make_vendor_manifest.MANIFEST_PATH.read_text(encoding="utf-8"))
-        expected = {row[0]: row[1] for row in manifest["Values"]}
-        actual = {row[0]: row[1] for row in make_vendor_manifest.collect_vendored_hashes()}
-        self.assertEqual(sorted(expected), sorted(actual), "vendored file set drifted; re-vendor from libraries_105 and rerun make_vendor_manifest.py")
-        for relative_path, digest in expected.items():
-            self.assertEqual(actual[relative_path], digest, f"{relative_path} drifted from the recorded libraries_105 copy")
+        from lib_bejson_Core_bejson_core import bejson_core_get_field_map, bejson_core_load_file
+        from lib_bejson_Core_bejson_validator import validate_bejson
+
+        manifest_document = bejson_core_load_file(str(make_vendor_manifest.MANIFEST_PATH))
+        self.assertIsNotNone(manifest_document, "VENDOR_MANIFEST.105a.bejson missing or unreadable")
+        self.assertEqual(manifest_document.get("Format_Version"), "105a")
+        validation_result = validate_bejson(manifest_document)
+        self.assertTrue(validation_result.valid, f"VENDOR_MANIFEST.105a.bejson invalid: {validation_result.errors}")
+
+        manifest_field_map = bejson_core_get_field_map(manifest_document)
+        path_col_index = manifest_field_map["relative_path"]
+        sha_col_index = manifest_field_map["sha256"]
+        expected_hashes = {
+            manifest_record_row[path_col_index]: manifest_record_row[sha_col_index]
+            for manifest_record_row in manifest_document["Values"]
+        }
+        actual_hashes = {
+            vendored_rel_path: vendored_sha256
+            for vendored_rel_path, vendored_sha256 in make_vendor_manifest.collect_vendored_hashes()
+        }
+        self.assertEqual(
+            sorted(expected_hashes),
+            sorted(actual_hashes),
+            "vendored file set drifted; re-vendor from libraries_105 and rerun make_vendor_manifest.py",
+        )
+        for relative_path, expected_digest in expected_hashes.items():
+            self.assertEqual(
+                actual_hashes[relative_path],
+                expected_digest,
+                f"{relative_path} drifted from the recorded libraries_105 copy",
+            )
 
     def test_core_is_not_redefined_by_agent(self):
         self.assertFalse(any(name.startswith("E_") and not name.startswith("E_AGENT_") and isinstance(value, int)

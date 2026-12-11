@@ -1,4 +1,5 @@
 """
+DEPRECATED (D4/I10): Do NOT run — destructive 3-column legacy schema. Use dev/tools/patch_hud_config_104a.py instead.
 generate_component_config.py | Writes config/config.json (BEJSON 104a ScriptConfig) with subsystem/component enable booleans and implementation paths | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
 import argparse

@@ -1,0 +1,140 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "mfdb"
+  ],
+  "Fields": [
+    {
+      "name": "entity_name",
+      "type": "string",
+      "field_uuid": "9aa7b35a-9efe-4872-a4c1-52fbe94c4af9"
+    },
+    {
+      "name": "file_path",
+      "type": "string",
+      "field_uuid": "1c6050e0-2ed0-4bb1-83b9-36c95af9afec"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "field_uuid": "87c06d55-88ef-4ae6-a82a-103cedfa9f7b"
+    },
+    {
+      "name": "record_count",
+      "type": "integer",
+      "field_uuid": "7cc1e48e-3329-458e-82db-6b0d20aaa5b9"
+    },
+    {
+      "name": "schema_version",
+      "type": "string",
+      "field_uuid": "52894f58-82b9-428d-a812-88d59243277d"
+    },
+    {
+      "name": "primary_key",
+      "type": "string",
+      "field_uuid": "72bcae3c-2486-4d57-956a-08f61b97add4"
+    }
+  ],
+  "Values": [
+    [
+      "455cac70-a213-4583-b537-8c6826f10e56",
+      "AgentProfile",
+      "data/agent_profile.bejson",
+      "Core identity and state of individual agents",
+      2,
+      "1.0",
+      "agent_id"
+    ],
+    [
+      "4a139f9c-a0d4-43b3-9b9d-c783745f8837",
+      "EpisodicMemory",
+      "data/episodic_memory.bejson",
+      "Time-bound events and agent experiences",
+      2,
+      "1.0",
+      "memory_id"
+    ],
+    [
+      "7171defb-602a-43e0-b0dc-588ccf7af4dc",
+      "SemanticMemory",
+      "data/semantic_memory.bejson",
+      "Fact-based knowledge and learned concepts",
+      2,
+      "1.0",
+      "concept_id"
+    ],
+    [
+      "67e8f9b9-d446-4df9-9762-5e4429437839",
+      "WorkingMemory",
+      "data/working_memory.bejson",
+      "Short-term context buffer for active tasks",
+      1,
+      "1.0",
+      "session_id"
+    ],
+    [
+      "5157f0d3-76d2-4ed6-baf9-73071e11db50",
+      "SignalDispatch",
+      "data/signal_dispatch.bejson",
+      "Inter-agent communication and event triggers",
+      2,
+      "1.0",
+      "signal_id"
+    ],
+    [
+      "ea6e7b2e-824c-43f9-b7d6-01e424cc2fac",
+      "TaskQueue",
+      "data/task_queue.bejson",
+      "Actionable jobs generated from signals",
+      2,
+      "1.0",
+      "task_id"
+    ],
+    [
+      "5bbe5081-d7d6-4012-8d40-7e78c76714e5",
+      "StateSnapshot",
+      "data/state_snapshot.bejson",
+      "Point-in-time recovery data for agent states",
+      1,
+      "1.0",
+      "snapshot_id"
+    ],
+    [
+      "45918698-28c3-48e6-a63c-fcfe785231df",
+      "FeedbackLoop",
+      "data/feedback_loop.bejson",
+      "Evaluations of past actions to adjust weights",
+      1,
+      "1.0",
+      "feedback_id"
+    ],
+    [
+      "6f0d0177-87b6-4af1-a3cc-19e4b7e46dd2",
+      "ConnectionGraph",
+      "data/connection_graph.bejson",
+      "Relationships between agents or semantic concepts",
+      2,
+      "1.0",
+      "edge_id"
+    ],
+    [
+      "f9823a71-c807-480a-bd05-f69a39d0938e",
+      "AuditLog",
+      "data/audit_log.bejson",
+      "System-level tracing for security and debugging",
+      2,
+      "1.0",
+      "log_id"
+    ]
+  ],
+  "MFDB_Version": "1.40",
+  "Network_Role": "Master",
+  "DB_Name": "Agentic_Cognitive_Core",
+  "DB_Description": "Memory and signal routing cluster for multi-agent systems (Format 105 + Ref_Integrity).",
+  "Schema_Version": "2.0.0",
+  "Author": "Elton Boehnen",
+  "Created_At": "2026-11-30T02:35:00Z",
+  "Ref_Integrity": "true"
+}

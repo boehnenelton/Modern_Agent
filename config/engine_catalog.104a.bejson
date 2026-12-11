@@ -291,7 +291,7 @@
       "No-op process recorder engine for disabled or ephemeral runs."
     ],
     [
-      "action.tool_executor.cognitive_wrapper",
+      "action.tools.cognitive_wrapper",
       "action",
       "tool_executor",
       "agent_core.engines.action.lib_bejson_modern_agent_engine_action_tools_cognitive_wrapper.CognitiveToolExecutorWrapper",
@@ -301,7 +301,7 @@
       "Gatekeeper-wrapped Format 105 Agentic_Cognitive_Core tool executor decorator (real reads/writes, zero stubs)."
     ],
     [
-      "provider.provider_transport.aicore_interactions",
+      "provider.transport.aicore_interactions",
       "provider",
       "provider_transport",
       "agent_core.engines.provider.lib_bejson_modern_agent_engine_provider_aicore_interactions.AiCoreInteractionsTransportEngine",
@@ -309,6 +309,196 @@
       "linux,termux,macos",
       "opt_in_available",
       "AI_Core /v1beta/interactions transport with Modern_Agent session-store chain persistence (tool_loop_enabled=False)."
+    ],
+    [
+      "hud.bus.async_ring",
+      "hud",
+      "telemetry_bus",
+      "agent_core.engines.hud.lib_bejson_modern_agent_engine_hud_bus_async.AsyncRingTelemetryBusEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Bounded thread-safe async ring TelemetryBusEngine with redaction and drop accounting."
+    ],
+    [
+      "hud.renderer.headless_cli",
+      "hud",
+      "renderer_headless",
+      "agent_core.engines.hud.lib_bejson_modern_agent_engine_hud_headless_cli.HeadlessCliHudEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "49-col CLI and NDJSON headless HUD renderer."
+    ],
+    [
+      "hud.renderer.mobile_tuipref",
+      "hud",
+      "renderer_mobile",
+      "agent_core.engines.hud.lib_bejson_modern_agent_engine_hud_mobile_tuipref.MobileTuiPrefHudEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "57-col Mobile TUI-PREF 7-Laws HUD renderer with cbreak input buffer."
+    ],
+    [
+      "hud.renderer.desktop_decstbm",
+      "hud",
+      "renderer_desktop",
+      "agent_core.engines.hud.lib_bejson_modern_agent_engine_hud_desktop_decstbm.DesktopDecstbmHudEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Stdlib DECSTBM Desktop HUD renderer (>=80 cols, >=12 rows)."
+    ],
+    [
+      "hud.renderer.desktop_textual",
+      "hud",
+      "renderer_desktop_textual",
+      "agent_core.engines.hud.lib_bejson_modern_agent_engine_hud_desktop_textual.DesktopTextualHudEngine",
+      "engine",
+      "linux,termux,macos",
+      "opt_in_available",
+      "Optional Textual Desktop HUD renderer (>=100 cols, textual>=8.0.0)."
+    ],
+    [
+      "hud.slot.placeholder",
+      "hud",
+      "slot_placeholder",
+      "agent_core.engines.hud.slots.lib_bejson_modern_agent_slot_placeholder.PlaceholderSlotEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "PlaceholderSlotEngine for staged or unbuilt HUD panel slots."
+    ],
+    [
+      "hud.slot.conversation",
+      "hud",
+      "slot_conversation",
+      "agent_core.engines.hud.slots.lib_bejson_modern_agent_slot_conversation.ConversationSlotEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Conversation slot: turn prompts, responses, and tool timeline."
+    ],
+    [
+      "hud.slot.sessions",
+      "hud",
+      "slot_sessions",
+      "agent_core.engines.hud.slots.lib_bejson_modern_agent_slot_sessions.SessionsSlotEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Sessions slot: in-process switching, TURNS hydration, compact detection."
+    ],
+    [
+      "hud.slot.engine_router",
+      "hud",
+      "slot_engine_router",
+      "agent_core.engines.hud.slots.lib_bejson_modern_agent_slot_engine_router.EngineRouterSlotEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Engine Router slot: catalog health matrix and IDLE-only core swaps."
+    ],
+    [
+      "hud.slot.gatekeeper",
+      "hud",
+      "slot_gatekeeper",
+      "agent_core.engines.hud.slots.lib_bejson_modern_agent_slot_gatekeeper.GatekeeperSlotEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Gatekeeper slot: request-bound y <nonce> confirmation queue."
+    ],
+    [
+      "hud.slot.context_bubble",
+      "hud",
+      "slot_context_bubble",
+      "agent_core.engines.hud.slots.lib_bejson_modern_agent_slot_placeholder.PlaceholderSlotEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Staged Context Bubble slot: 7 allotments + bubble_state.json."
+    ],
+    [
+      "hud.slot.job_runner",
+      "hud",
+      "slot_job_runner",
+      "agent_core.engines.hud.slots.lib_bejson_modern_agent_slot_placeholder.PlaceholderSlotEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Staged Jobs & Extensions slot."
+    ],
+    [
+      "hud.slot.subagents",
+      "hud",
+      "slot_subagents",
+      "agent_core.engines.hud.slots.lib_bejson_modern_agent_slot_placeholder.PlaceholderSlotEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Staged Subagent Board slot."
+    ],
+    [
+      "hud.slot.mfdb_logs",
+      "hud",
+      "slot_mfdb_logs",
+      "agent_core.engines.hud.slots.lib_bejson_modern_agent_slot_placeholder.PlaceholderSlotEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Staged MFDB 1.40/1.31 Shards & Logs slot."
+    ],
+    [
+      "hud.slot.config_gates",
+      "hud",
+      "slot_config_gates",
+      "agent_core.engines.hud.slots.lib_bejson_modern_agent_slot_config_gates.ConfigGatesSlotEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Config Gates slot: read-only redacted gate inspector."
+    ],
+    [
+      "hud.wrap.session",
+      "session",
+      "session_manager",
+      "agent_core.engines.hud.wrappers.lib_bejson_modern_agent_engine_hud_wrap_session.SessionTelemetryWrapper",
+      "wrapper",
+      "linux,termux,macos",
+      "opt_in_available",
+      "Failure-proof HUD telemetry wrapper for SessionManagerInterface."
+    ],
+    [
+      "hud.wrap.provider",
+      "provider",
+      "provider_transport",
+      "agent_core.engines.hud.wrappers.lib_bejson_modern_agent_engine_hud_wrap_provider.ProviderTelemetryWrapper",
+      "wrapper",
+      "linux,termux,macos",
+      "opt_in_available",
+      "Failure-proof HUD telemetry wrapper for ProviderTransportInterface."
+    ],
+    [
+      "hud.wrap.tool",
+      "action",
+      "tool_executor",
+      "agent_core.engines.hud.wrappers.lib_bejson_modern_agent_engine_hud_wrap_tool.ToolTelemetryWrapper",
+      "wrapper",
+      "linux,termux,macos",
+      "opt_in_available",
+      "Failure-proof HUD telemetry wrapper for ToolExecutorInterface."
+    ],
+    [
+      "hud.wrap.orchestrator",
+      "event_loop",
+      "orchestrator",
+      "agent_core.engines.hud.wrappers.lib_bejson_modern_agent_engine_hud_wrap_orchestrator.OrchestratorTelemetryWrapper",
+      "wrapper",
+      "linux,termux,macos",
+      "opt_in_available",
+      "Failure-proof HUD telemetry wrapper for OrchestratorInterface."
     ]
   ]
 }

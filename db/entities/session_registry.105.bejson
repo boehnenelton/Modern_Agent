@@ -2,7 +2,7 @@
   "Format": "BEJSON",
   "Format_Version": "105",
   "Format_Creator": "Elton Boehnen",
-  "Parent_Hierarchy": "../104a.mfdb.bejson",
+  "Parent_Hierarchy": "../105a.mfdb.bejson",
   "Records_Type": [
     "session_registry"
   ],
@@ -297,14 +297,74 @@
     [
       "56322620-4b93-4241-b601-edf216583b99",
       "/storage/emulated/0/FinalVerified/Modern_Agent/Modern_Agent/data/sessions/56322620-4b93-4241-b601-edf216583b99/workspace",
-      "IDLE",
+      "TERMINATED",
       "7f8c15fb-3914-47e6-9249-b21c9b9a4af3",
       10145,
       2156496,
-      26,
+      28,
       "2026-12-01T00:43:42.228585+00:00",
-      "2026-12-01T00:43:52.044213+00:00",
-      "67b69e0105f951faca32cfd10eea64ec89d09a5137a2d4dcdc2d8b4b9ab5dcee"
+      "2026-12-03T01:22:26.164144+00:00",
+      "a0438d0597db30d37cf2025d542cfe510940a36f971b9ae0e1b0bd1e7d02e793"
+    ],
+    [
+      "8993ed3f-d854-4dbe-92a8-423147b67b88",
+      "/storage/emulated/0/Admin/Dev/Repos/Modern_Agent/data/sessions/8993ed3f-d854-4dbe-92a8-423147b67b88/workspace",
+      "TERMINATED",
+      "",
+      8330,
+      2107959,
+      3,
+      "2026-12-03T01:22:25.960742+00:00",
+      "2026-12-03T01:22:26.331076+00:00",
+      "b142d58d87ac070caccd5e0d2ab7f26b8224f3cb183af9ea8a232616330aebcf"
+    ],
+    [
+      "19f00d4f-0225-4e1a-8e40-6bc6d871ac05",
+      "/storage/emulated/0/Admin/Dev/Repos/Modern_Agent/data/sessions/19f00d4f-0225-4e1a-8e40-6bc6d871ac05/workspace",
+      "TERMINATED",
+      "5353eb03-2379-41f0-a8d9-f3c60d820297",
+      8345,
+      2108768,
+      9,
+      "2026-12-03T01:22:33.431858+00:00",
+      "2026-12-03T01:23:26.159591+00:00",
+      "af1f179bbea06f7846c9bd53ca090ddb8a4ed32ffab16e74b3277d9ca3838a1b"
+    ],
+    [
+      "94a2b53b-82c3-46bb-bbee-c80c3a22bc2c",
+      "/storage/emulated/0/Admin/Dev/Repos/Modern_Agent/data/sessions/94a2b53b-82c3-46bb-bbee-c80c3a22bc2c/workspace",
+      "TERMINATED",
+      "ddbfa0ed-0211-4f44-bb7f-6b087d450baf",
+      8703,
+      11656064,
+      15,
+      "2026-12-04T03:53:48.389969+00:00",
+      "2026-12-04T03:54:28.322120+00:00",
+      "efbf809f2f04a7869e531a3e63f7c511811a85409b4a6435a6fa778708bebe4e"
+    ],
+    [
+      "e54873b3-6f1e-47fd-a08d-ea2a169bcb74",
+      "/storage/emulated/0/Admin/Dev/Repos/Modern_Agent/data/sessions/e54873b3-6f1e-47fd-a08d-ea2a169bcb74/workspace",
+      "TERMINATED",
+      "8fe8346f-93e5-4a58-8c85-233cbaf36ad8",
+      8862,
+      11660532,
+      27,
+      "2026-12-04T03:54:31.890797+00:00",
+      "2026-12-04T03:55:27.027741+00:00",
+      "392d67c0abfb8efe8ffd18bb6c6a053b499ab565abd6e5515ebb6a7395b9e2fe"
+    ],
+    [
+      "2fc8853a-3480-4bff-a61e-bcf6fedc48e6",
+      "/storage/emulated/0/Admin/Dev/Repos/Modern_Agent/data/sessions/2fc8853a-3480-4bff-a61e-bcf6fedc48e6/workspace",
+      "IDLE",
+      "",
+      24894,
+      16518227,
+      1,
+      "2026-12-08T10:34:14.563984+00:00",
+      "2026-12-08T10:34:14.563984+00:00",
+      "eee07b2274b2728bfe022f600ec53472f29de36b02eef2028e02fe9f604b7f25"
     ]
   ]
 }

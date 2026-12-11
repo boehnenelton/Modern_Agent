@@ -637,6 +637,299 @@
       true,
       "Gate enforcing maximum tool loop iteration depth per turn.",
       "EXECUTION"
+    ],
+    [
+      "subsystem.hud.enabled",
+      true,
+      "Master enable gate for Tier 7 HUD.",
+      "SUBSYSTEM"
+    ],
+    [
+      "component.hud.telemetry_bus.enabled",
+      true,
+      "Enable Tier 7 telemetry bus.",
+      "COMPONENT"
+    ],
+    [
+      "component.hud.telemetry_bus.implementation",
+      "agent_core.engines.hud.lib_bejson_modern_agent_engine_hud_bus_async.AsyncRingTelemetryBusEngine",
+      "TelemetryBusInterface engine.",
+      "COMPONENT"
+    ],
+    [
+      "component.hud.renderer_headless.enabled",
+      true,
+      "Enable headless HUD.",
+      "COMPONENT"
+    ],
+    [
+      "component.hud.renderer_headless.implementation",
+      "agent_core.engines.hud.lib_bejson_modern_agent_engine_hud_headless_cli.HeadlessCliHudEngine",
+      "Headless CLI HUD renderer.",
+      "COMPONENT"
+    ],
+    [
+      "component.hud.renderer_mobile.enabled",
+      true,
+      "Enable Mobile TUI-PREF HUD.",
+      "COMPONENT"
+    ],
+    [
+      "component.hud.renderer_mobile.implementation",
+      "agent_core.engines.hud.lib_bejson_modern_agent_engine_hud_mobile_tuipref.MobileTuiPrefHudEngine",
+      "Mobile TUI-PREF HUD renderer.",
+      "COMPONENT"
+    ],
+    [
+      "component.hud.renderer_desktop.enabled",
+      true,
+      "Enable DECSTBM Desktop HUD.",
+      "COMPONENT"
+    ],
+    [
+      "component.hud.renderer_desktop.implementation",
+      "agent_core.engines.hud.lib_bejson_modern_agent_engine_hud_desktop_decstbm.DesktopDecstbmHudEngine",
+      "Stdlib DECSTBM Desktop HUD renderer.",
+      "COMPONENT"
+    ],
+    [
+      "component.hud.renderer_desktop_textual.enabled",
+      true,
+      "Enable optional Textual HUD.",
+      "COMPONENT"
+    ],
+    [
+      "component.hud.renderer_desktop_textual.implementation",
+      "agent_core.engines.hud.lib_bejson_modern_agent_engine_hud_desktop_textual.DesktopTextualHudEngine",
+      "Optional Textual Desktop HUD renderer.",
+      "COMPONENT"
+    ],
+    [
+      "component.hud.slot_placeholder.enabled",
+      true,
+      "Enable placeholder slot engine.",
+      "COMPONENT"
+    ],
+    [
+      "component.hud.slot_placeholder.implementation",
+      "agent_core.engines.hud.slots.lib_bejson_modern_agent_slot_placeholder.PlaceholderSlotEngine",
+      "PlaceholderSlotEngine for STGD/unbuilt slots.",
+      "COMPONENT"
+    ],
+    [
+      "hud.viewport.mode",
+      "auto",
+      "Viewport: auto|mobile|desktop|desktop-textual|headless.",
+      "EXECUTION"
+    ],
+    [
+      "hud.alt_screen_mode",
+      "default",
+      "Alt-screen policy: default|always|never.",
+      "EXECUTION"
+    ],
+    [
+      "hud.color.policy_8_1_accent",
+      "#DE2626",
+      "Policy 8.1 red accent hex.",
+      "EXECUTION"
+    ],
+    [
+      "hud.color.force_16_color",
+      false,
+      "Force 16-color ANSI fallback.",
+      "EXECUTION"
+    ],
+    [
+      "hud.osc_title_enabled",
+      true,
+      "Emit OSC 0 window titles in Desktop modes.",
+      "EXECUTION"
+    ],
+    [
+      "hud.replay_log_enabled",
+      true,
+      "Write redacted HudEvents to registered hud_replay ledger.",
+      "EXECUTION"
+    ],
+    [
+      "hud.refresh_hz",
+      10,
+      "RenderScheduler Hz; clamped to HUD_MAX_REFRESH_HZ.",
+      "EXECUTION"
+    ],
+    [
+      "hud.strict_tuipref_width_guard",
+      false,
+      "Raise E581 on overflow (tests).",
+      "EXECUTION"
+    ],
+    [
+      "component.hud.slot_conversation.enabled",
+      true,
+      "Enable slot_conversation.",
+      "COMPONENT"
+    ],
+    [
+      "component.hud.slot_conversation.implementation",
+      "agent_core.engines.hud.slots.lib_bejson_modern_agent_slot_conversation.ConversationSlotEngine",
+      "slot_conversation engine (placeholder until promoted).",
+      "COMPONENT"
+    ],
+    [
+      "component.hud.slot_sessions.enabled",
+      true,
+      "Enable slot_sessions.",
+      "COMPONENT"
+    ],
+    [
+      "component.hud.slot_sessions.implementation",
+      "agent_core.engines.hud.slots.lib_bejson_modern_agent_slot_sessions.SessionsSlotEngine",
+      "slot_sessions engine (placeholder until promoted).",
+      "COMPONENT"
+    ],
+    [
+      "component.hud.slot_engine_router.enabled",
+      true,
+      "Enable slot_engine_router.",
+      "COMPONENT"
+    ],
+    [
+      "component.hud.slot_engine_router.implementation",
+      "agent_core.engines.hud.slots.lib_bejson_modern_agent_slot_engine_router.EngineRouterSlotEngine",
+      "slot_engine_router engine (placeholder until promoted).",
+      "COMPONENT"
+    ],
+    [
+      "component.hud.slot_gatekeeper.enabled",
+      true,
+      "Enable slot_gatekeeper.",
+      "COMPONENT"
+    ],
+    [
+      "component.hud.slot_gatekeeper.implementation",
+      "agent_core.engines.hud.slots.lib_bejson_modern_agent_slot_gatekeeper.GatekeeperSlotEngine",
+      "slot_gatekeeper engine (placeholder until promoted).",
+      "COMPONENT"
+    ],
+    [
+      "component.hud.slot_context_bubble.enabled",
+      true,
+      "Enable slot_context_bubble.",
+      "COMPONENT"
+    ],
+    [
+      "component.hud.slot_context_bubble.implementation",
+      "agent_core.engines.hud.slots.lib_bejson_modern_agent_slot_placeholder.PlaceholderSlotEngine",
+      "slot_context_bubble engine (placeholder until promoted).",
+      "COMPONENT"
+    ],
+    [
+      "component.hud.slot_job_runner.enabled",
+      true,
+      "Enable slot_job_runner.",
+      "COMPONENT"
+    ],
+    [
+      "component.hud.slot_job_runner.implementation",
+      "agent_core.engines.hud.slots.lib_bejson_modern_agent_slot_placeholder.PlaceholderSlotEngine",
+      "slot_job_runner engine (placeholder until promoted).",
+      "COMPONENT"
+    ],
+    [
+      "component.hud.slot_subagents.enabled",
+      true,
+      "Enable slot_subagents.",
+      "COMPONENT"
+    ],
+    [
+      "component.hud.slot_subagents.implementation",
+      "agent_core.engines.hud.slots.lib_bejson_modern_agent_slot_placeholder.PlaceholderSlotEngine",
+      "slot_subagents engine (placeholder until promoted).",
+      "COMPONENT"
+    ],
+    [
+      "component.hud.slot_mfdb_logs.enabled",
+      true,
+      "Enable slot_mfdb_logs.",
+      "COMPONENT"
+    ],
+    [
+      "component.hud.slot_mfdb_logs.implementation",
+      "agent_core.engines.hud.slots.lib_bejson_modern_agent_slot_placeholder.PlaceholderSlotEngine",
+      "slot_mfdb_logs engine (placeholder until promoted).",
+      "COMPONENT"
+    ],
+    [
+      "component.hud.slot_config_gates.enabled",
+      true,
+      "Enable slot_config_gates.",
+      "COMPONENT"
+    ],
+    [
+      "component.hud.slot_config_gates.implementation",
+      "agent_core.engines.hud.slots.lib_bejson_modern_agent_slot_config_gates.ConfigGatesSlotEngine",
+      "slot_config_gates engine (placeholder until promoted).",
+      "COMPONENT"
+    ],
+    [
+      "component.hud.renderer_mobile.fallbacks",
+      [
+        "agent_core.engines.hud.lib_bejson_modern_agent_engine_hud_headless_cli.HeadlessCliHudEngine"
+      ],
+      "Mobile renderer fallback chain.",
+      "COMPONENT"
+    ],
+    [
+      "component.hud.renderer_desktop.fallbacks",
+      [
+        "agent_core.engines.hud.lib_bejson_modern_agent_engine_hud_mobile_tuipref.MobileTuiPrefHudEngine",
+        "agent_core.engines.hud.lib_bejson_modern_agent_engine_hud_headless_cli.HeadlessCliHudEngine"
+      ],
+      "Desktop renderer fallback chain.",
+      "COMPONENT"
+    ],
+    [
+      "component.hud.renderer_desktop_textual.fallbacks",
+      [
+        "agent_core.engines.hud.lib_bejson_modern_agent_engine_hud_desktop_decstbm.DesktopDecstbmHudEngine",
+        "agent_core.engines.hud.lib_bejson_modern_agent_engine_hud_mobile_tuipref.MobileTuiPrefHudEngine",
+        "agent_core.engines.hud.lib_bejson_modern_agent_engine_hud_headless_cli.HeadlessCliHudEngine"
+      ],
+      "Textual renderer fallback chain.",
+      "COMPONENT"
+    ],
+    [
+      "component.session.session_manager.wrappers",
+      [
+        "agent_core.engines.hud.wrappers.lib_bejson_modern_agent_engine_hud_wrap_session.SessionTelemetryWrapper"
+      ],
+      "HUD telemetry wrapper (D11 wrappers-only).",
+      "COMPONENT"
+    ],
+    [
+      "component.provider.provider_transport.wrappers",
+      [
+        "agent_core.engines.hud.wrappers.lib_bejson_modern_agent_engine_hud_wrap_provider.ProviderTelemetryWrapper"
+      ],
+      "HUD telemetry wrapper (D11).",
+      "COMPONENT"
+    ],
+    [
+      "component.action.tool_executor.wrappers",
+      [
+        "agent_core.engines.hud.wrappers.lib_bejson_modern_agent_engine_hud_wrap_tool.ToolTelemetryWrapper"
+      ],
+      "HUD telemetry wrapper (D11).",
+      "COMPONENT"
+    ],
+    [
+      "component.event_loop.orchestrator.wrappers",
+      [
+        "agent_core.engines.hud.wrappers.lib_bejson_modern_agent_engine_hud_wrap_orchestrator.OrchestratorTelemetryWrapper"
+      ],
+      "HUD telemetry wrapper (D11).",
+      "COMPONENT"
     ]
   ]
 }

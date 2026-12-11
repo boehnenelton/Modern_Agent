@@ -26,7 +26,11 @@ class TestTaxonomyMigrationParity(unittest.TestCase):
     def test_active_config_uses_canonical_subsystem_engine_paths(self) -> None:
         config = ModularConfig.from_file()
         impl_keys = [k for k in config._settings if k.endswith(".implementation")]
-        self.assertEqual(len(impl_keys), 23)
+        hud_impl_keys = [k for k in impl_keys if k.startswith("component.hud.")]
+        core_impl_keys = [k for k in impl_keys if not k.startswith("component.hud.")]
+        self.assertEqual(len(core_impl_keys), 23)
+        self.assertEqual(len(hud_impl_keys), 15)
+        self.assertEqual(len(impl_keys), 38)
         for key in impl_keys:
             path = str(config.get(key))
             self.assertTrue(
