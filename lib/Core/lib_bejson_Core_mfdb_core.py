@@ -6,9 +6,9 @@ Description:    Multi-file database orchestrator managing manifests and entity s
 Version:        3.1.0
 Date:           2026-10-12
 Author:         Elton Boehnen
-Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
+Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
-RELATIONAL_ID:  75e0363d-003e-40bc-8933-6d907e893e6c
+RELATIONAL_ID:  e8cf60de-22fe-4865-980f-6422055f5e6b
 Release_Version: 320
 
 CHANGE (2026-10-06): Consolidation re-merge -- the V6-PKG101 silent-exception
@@ -85,6 +85,7 @@ from lib_bejson_Core_bejson_core import (
         bejson_core_get_field_map,
     bejson_core_add_record_105,
     bejson_core_write_cell,
+    bejson_core_transaction,
     bejson_core_delete_record,
     bejson_core_resolve_field_index,
     _bejson_core_find_row_by_uuid,
@@ -110,6 +111,8 @@ try:
         E_MFDB_CORE_INVALID_OPERATION,
         E_MFDB_CORE_INDEX_OUT_OF_BOUNDS,
         E_MFDB_CORE_JOIN_FAILED,
+        E_MFDB_BIDIRECTIONAL_FAIL,
+        E_MFDB_CORE_DUPLICATE_ENTITY_NAME,
         E_MFDB_CORE_ARCHIVE_ERROR,
         E_MFDB_CORE_MOUNT_CONFLICT,
         E_MFDB_FK_UNRESOLVED,
@@ -178,7 +181,13 @@ def _read_file_content(path: str) -> Optional[str]:
 
 def _get_entity_path(manifest_path: str, entity_name: str) -> str:
     entry = _get_manifest_entry(manifest_path, entity_name)
-    return _resolve_entity_path(manifest_path, entry["file_path"])
+    fp = entry["file_path"]
+    if not manifest_path.lower().endswith(".zip"):
+        from lib_bejson_Core_bejson_path_guard import bejson_path_guard_is_within_root
+        manifest_dir = os.path.dirname(os.path.abspath(manifest_path))
+        if not bejson_path_guard_is_within_root(fp, manifest_dir):
+            raise MFDBCoreError(f"Entity file_path escapes MFDB root: {fp}", code=E_MFDB_BIDIRECTIONAL_FAIL)
+    return _resolve_entity_path(manifest_path, fp)
 
 def _load_entity_doc(manifest_path: str, entity_name: str) -> dict:
     """Load and validate the raw BEJSON 104 doc for an entity."""
@@ -1509,6 +1518,59 @@ def mfdb_core_update_entity_record_105(
         )
 
 
+
+def mfdb_core_update_entity_record_batch_105(
+    manifest_path: str, entity_name: str, record_uuid: str, updates: Dict[str, Any],
+) -> dict:
+    """105-series, uuid-addressed multi-field atomic batch update.
+    Pre-validates every field name and FK target under a single ResilientPIDLock
+    before applying all cell writes in a single atomic disk flush (zero torn writes)."""
+    _t0 = time.monotonic()
+    _success = False
+    pending = [(k, v) for k, v in updates.items() if k != "record_uuid"]
+    entity_path = _get_entity_path(manifest_path, entity_name)
+    try:
+        with ResilientPIDLock(entity_path, timeout_seconds=10):
+            doc = _load_entity_doc(manifest_path, entity_name)
+            if doc.get("Format_Version") not in _105_SERIES:
+                raise MFDBCoreError(
+                    f"{entity_name} is {doc.get('Format_Version')!r}, not 105-series -- "
+                    f"use mfdb_core_update_entity_record() for 104-series entities",
+                    E_MFDB_CORE_INVALID_OPERATION,
+                )
+            if not pending:
+                _success = True
+                return doc
+            fields_by_name = {f["name"]: f for f in doc.get("Fields", []) if f.get("name")}
+            ref_integrity = _mfdb_ref_integrity_enabled(manifest_path)
+            resolved_ops = []
+            for field_name, new_value in pending:
+                field_def = fields_by_name.get(field_name)
+                if field_def is None:
+                    raise MFDBCoreError(
+                        f"Field '{field_name}' not in {entity_name}",
+                        E_MFDB_CORE_INVALID_OPERATION,
+                    )
+                if ref_integrity and field_def.get("fk_target_entity"):
+                    _mfdb_check_fk_write(manifest_path, entity_name, field_def, new_value)
+                resolved_ops.append((field_def["field_uuid"], new_value))
+
+            with bejson_core_transaction(doc):
+                for field_uuid, new_value in resolved_ops:
+                    bejson_core_write_cell(doc, record_uuid, field_uuid, new_value)
+                _write_entity_doc(doc, entity_path)
+        _success = True
+        return doc
+    finally:
+        _mfdb_meta_log(
+            manifest_path, "UPDATE_BATCH_105", entity_name,
+            field_name=",".join(k for k, _ in pending),
+            field_exists=True if _success else None,
+            row_index=None, success=_success,
+            duration_ms=int((time.monotonic() - _t0) * 1000),
+            notes="" if _success else "batch write_cell failed",
+        )
+
 def mfdb_core_delete_entity_record_105(manifest_path: str, entity_name: str, record_uuid: str, sync_count: bool = True) -> dict:
     """105-series, uuid-addressed delete (bejson_core_delete_record under
     the hood). If Ref_Integrity is on, every other entity's FK referencing
@@ -2102,3 +2164,45 @@ def mfdb_core_detect_schema_drift(manifest_path: str) -> Dict[str, Dict[str, Any
             logging.debug(f"[MFDB_DEBUG] Could not compute schema drift for entity {ename}: {e}")
 
     return report
+
+
+def mfdb_core_register_entity(manifest_path: str, record: dict) -> bool:
+    """Register an entity record in the MFDB manifest (4-language H4 parity).
+    Raises MFDBCoreError(E_MFDB_CORE_DUPLICATE_ENTITY_NAME=57) if entity_name already exists."""
+    if not os.path.exists(manifest_path):
+        raise MFDBCoreError(f"Manifest not found: {manifest_path}", code=E_MFDB_CORE_MANIFEST_NOT_FOUND)
+    with open(manifest_path, "r", encoding="utf-8") as fh:
+        doc = json.load(fh)
+    fields = [f["name"] for f in doc.get("Fields", [])]
+    is_105 = doc.get("Format_Version") in ("105", "105a")
+    off = 1 if is_105 else 0
+    en_idx = fields.index("entity_name") + off if "entity_name" in fields else -1
+    entity_name = record.get("entity_name")
+    if en_idx >= 0:
+        for row in doc.get("Values", []):
+            if len(row) > en_idx and row[en_idx] == entity_name:
+                raise MFDBCoreError(
+                    f"Entity '{entity_name}' already registered",
+                    code=E_MFDB_CORE_DUPLICATE_ENTITY_NAME,
+                )
+    row = ([str(uuid.uuid4())] if is_105 else []) + [record.get(n, None) for n in fields]
+    doc.setdefault("Values", []).append(row)
+    bejson_core_atomic_write(manifest_path, doc)
+    return True
+
+
+def mfdb_core_unregister_entity(manifest_path: str, entity_name: str) -> bool:
+    """Unregister an entity record from the MFDB manifest by entity_name (4-language H4 parity)."""
+    if not os.path.exists(manifest_path):
+        raise MFDBCoreError(f"Manifest not found: {manifest_path}", code=E_MFDB_CORE_MANIFEST_NOT_FOUND)
+    with open(manifest_path, "r", encoding="utf-8") as fh:
+        doc = json.load(fh)
+    fields = [f["name"] for f in doc.get("Fields", [])]
+    off = 1 if doc.get("Format_Version") in ("105", "105a") else 0
+    en_idx = fields.index("entity_name") + off if "entity_name" in fields else -1
+    before = len(doc.get("Values", []))
+    doc["Values"] = [r for r in doc.get("Values", []) if not (en_idx >= 0 and len(r) > en_idx and r[en_idx] == entity_name)]
+    if len(doc["Values"]) == before:
+        raise MFDBCoreError(f"Entity '{entity_name}' not found in manifest", code=E_MFDB_CORE_ENTITY_NOT_FOUND)
+    bejson_core_atomic_write(manifest_path, doc)
+    return True

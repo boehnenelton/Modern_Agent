@@ -8,7 +8,6 @@ import unicodedata
 
 from agent_core.spi.lib_bejson_modern_agent_hud_interfaces import (
     FEEDBACK_KIND_ERROR,
-    FEEDBACK_KIND_INFO,
     FEEDBACK_KIND_SUCCESS,
     HudFeedbackBanner,
 )

@@ -5,7 +5,7 @@ Module Purpose:  Unit tests for lib_bejson_AI_Core_profiles_agents.py v1.0.0: op
                  attachment, boolean gate isolation, enum/bound validation, model inheritance vs
                  override resolution, and deterministic handoff payload generation.
 Version:         1.0.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-12-04
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

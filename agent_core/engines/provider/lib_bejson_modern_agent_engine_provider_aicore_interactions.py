@@ -9,7 +9,7 @@ import logging
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from agent_core.engines.lib_bejson_modern_agent_ai_core_transport import AICoreProviderTransport
+from agent_core.provider.lib_bejson_modern_agent_ai_core_transport import AICoreProviderTransport
 from agent_core.lib_bejson_modern_agent_errors import AgentError
 from agent_core.spi.lib_bejson_modern_agent_interfaces import (
     EngineLifecycleMixin,

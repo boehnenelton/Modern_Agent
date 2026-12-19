@@ -1,10 +1,10 @@
 """
 Library:         lib_bejson_Job_job_runner.py
 Family:          Job
-Module Purpose:  Job RUNNER: runs a BEJSON 104a Job Schema one task at a time (identify -> assemble context -> execute -> gate -> atomic save), stages every output under runs/<job slug>/, and ingests staged outputs through an in-process gate. Also the family CLI.
+Module Purpose:  Job RUNNER: runs a BEJSON 105 Job Schema one task at a time (identify -> assemble context -> execute -> gate -> atomic save), stages every output under runs/<job slug>/, and ingests staged outputs through an in-process gate. Also the family CLI.
 Architecture:    Executor-agnostic: the caller supplies `executor(package) -> text` (an AI client, a script, a person). No shell command is ever run for a job (BKS-1 J5); gates are declarative and in-process (BKS-1 C.4). task_reference paths are listed to the executor and never read (BKS-1 A.3). State changes go through core's lock + atomic writer, and an invalid document is never written.
 Version:         1.0.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-11-14
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
@@ -345,7 +345,7 @@ def _emit(payload: Any, as_json: bool) -> None:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    parser = argparse.ArgumentParser(prog="lib_bejson_Job_job_runner", description="Run and check BEJSON 104a Job Schema files, one task at a time.")
+    parser = argparse.ArgumentParser(prog="lib_bejson_Job_job_runner", description="Run and check BEJSON 105 Job Schema files, one task at a time.")
     parser.add_argument("--version", action="store_true", help="print version and credit")
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--validate", metavar="JOB", help="validate a job file (plan check P)")

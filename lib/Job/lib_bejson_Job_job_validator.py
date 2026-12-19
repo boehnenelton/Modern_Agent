@@ -4,7 +4,7 @@ Family:          Job
 Module Purpose:  Job VALIDATOR: collects every problem in a BEJSON 104a Job Schema document (plan check "P", BKS-1 J6) without stopping at the first, optionally against a Book Document. Never mutates, never raises on document content.
 Architecture:    Scoped replacement for Core's stage-0 validator on job files only: Core rejects `array` cells inside 104a, and the Job Schema needs them in task_context / task_reference (BKS-1 J2). Everything else Core would check (mandatory keys, Format_Creator, positional integrity) is checked here too. Columns are found through the Core field map.
 Version:         1.0.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-11-14
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
@@ -230,7 +230,7 @@ def _check_rows(doc: dict, result: JobValidationResult) -> None:
         err.append(JobIssue(E_JOB_SCHEMA_MISMATCH, "Values must be a list of rows", "Values"))
         return
     field_map = bejson_job_core_field_map(doc)
-    width = len(TASK_FIELD_NAMES)
+    width = len(TASK_FIELD_NAMES) + 1
     seen_ids: Dict[str, int] = {}
     orders: List[int] = []
     completed_flags: List[bool] = []
@@ -311,14 +311,19 @@ def bejson_job_validator_check_book_link(job_doc: dict, book_doc: dict) -> List[
     """
     issues: List[JobIssue] = []
     try:
-        book_map = bejson_job_core_field_map(book_doc)
-        needed = ("Record_Type_Parent", "chapter_uuid", "chapter_kind_text", "chapter_order_index")
+        if book_doc.get("Format_Version") == "105SF" and isinstance(book_doc.get("Fields_Chapter"), list) and isinstance(book_doc.get("Values_Chapter"), list):
+            book_map = {f["name"]: i + 1 for i, f in enumerate(book_doc["Fields_Chapter"]) if isinstance(f, dict) and "name" in f}
+            raw_rows = book_doc["Values_Chapter"]
+        else:
+            book_map = bejson_job_core_field_map(book_doc)
+            raw_rows = book_doc.get("Values")
+        needed = ("chapter_uuid", "chapter_kind_text", "chapter_order_index")
         absent = [n for n in needed if n not in book_map]
-        if absent or not isinstance(book_doc.get("Values"), list):
+        if absent or not isinstance(raw_rows, list):
             return [JobIssue(E_JOB_BOOK_LINK, f"not a Book Document (missing {absent})", "book")]
         chapters = []
-        for row in book_doc["Values"]:
-            if isinstance(row, list) and row and row[book_map["Record_Type_Parent"]] == "Chapter":
+        for row in raw_rows:
+            if isinstance(row, list) and len(row) > max(book_map[n] for n in needed):
                 chapters.append((row[book_map["chapter_order_index"]], row[book_map["chapter_uuid"]], row[book_map["chapter_kind_text"]]))
         chapters.sort(key=lambda c: c[0] if _is_int(c[0]) else 10 ** 9)
         writable = [uuid_ for _, uuid_, kind in chapters if kind != "part"]
@@ -378,7 +383,7 @@ def bejson_job_validator_assert_valid(doc: Any, **kwargs: Any) -> None:
 
 def bejson_job_validator_get_report(result: JobValidationResult) -> str:
     lines = [f"Result: {'VALID' if result.valid else 'INVALID'}{' WITH WARNINGS' if result.valid and result.warnings else ''}",
-             f"Format: BEJSON 104a (Job Schema)  Tasks: {result.task_count}  Errors: {len(result.errors)}  Warnings: {len(result.warnings)}"]
+             f"Format: BEJSON 105 (Job Schema)  Tasks: {result.task_count}  Errors: {len(result.errors)}  Warnings: {len(result.warnings)}"]
     lines += [f"ERROR   {issue}" for issue in result.errors]
     lines += [f"WARNING {issue}" for issue in result.warnings]
     return "\n".join(lines)

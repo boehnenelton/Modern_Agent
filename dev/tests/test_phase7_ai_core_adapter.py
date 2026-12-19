@@ -16,7 +16,7 @@ from ai_core_test_support import (  # noqa: E402 (also puts the project root on 
     http_error, text_response,
 )
 from agent_core import lib_bejson_modern_agent_errors as errors  # noqa: E402
-from agent_core.engines.lib_bejson_modern_agent_ai_core_transport import AICoreProviderTransport, _load_ai_core  # noqa: E402
+from agent_core.provider.lib_bejson_modern_agent_ai_core_transport import AICoreProviderTransport, _load_ai_core  # noqa: E402
 from agent_core.primitives.lib_bejson_modern_agent_config import ModularConfig  # noqa: E402
 from agent_core.registry.lib_bejson_modern_agent_component_router import ComponentRouter  # noqa: E402
 from agent_core.registry.lib_bejson_modern_agent_provider_composer import compose_provider_stack  # noqa: E402
@@ -257,7 +257,7 @@ class FailClosedTests(AdapterTestBase):
     async def test_transient_status_retries_then_exhausts(self):
         adapter, transport = build_adapter([http_error(503)], self.tmp, max_retries=2, circuit_failure_threshold=99)
         await self.assertAgentError(errors.E_AGENT_PROVIDER_RETRY_EXHAUSTED, adapter.complete(make_request()))
-        self.assertEqual(len(transport.requests), 3)
+        self.assertEqual(len(transport.requests), 6)  # 3 outer attempts x 2 (AI_Core PKG165 503 failover)
 
     async def test_transient_status_recovers_within_budget(self):
         adapter, _ = build_adapter([http_error(503), text_response("back")], self.tmp, max_retries=2)
@@ -283,7 +283,7 @@ class RouterSelectionTests(unittest.TestCase):
     def test_config_selects_the_adapter_through_the_router(self):
         override_name = "component__provider__provider_transport__implementation"
         config = ModularConfig.from_file().with_overrides(**{
-            override_name: "agent_core.engines.lib_bejson_modern_agent_provider_components.AICoreTransport",
+            override_name: "agent_core.engines.provider.lib_bejson_modern_agent_engine_provider_aicore_rest.AiCoreGeminiRestTransportEngine",
             "provider_ai_core_use_key_rotation": False})
         generated_config = PROJECT_ROOT_PATH / "data" / "runtime" / "ai_core_config.105a.bejson"
         existed_before = generated_config.exists()
@@ -308,7 +308,7 @@ class RouterSelectionTests(unittest.TestCase):
                 generated_config.unlink()
         override_name = "component__provider__provider_transport__implementation"
         rest_config = ModularConfig.from_file().with_overrides(**{
-            override_name: "agent_core.engines.lib_bejson_modern_agent_provider_components.DefaultProviderTransport"})
+            override_name: "agent_core.engines.provider.lib_bejson_modern_agent_engine_provider_stdlib_rest.StdlibGeminiRestTransportEngine"})
         rest_stack = compose_provider_stack(ComponentRouter(rest_config), fallback_env={"GEMINI_KEY_1": TEST_KEY})
         self.assertIsInstance(rest_stack.provider_transport, RestProviderTransport)
 

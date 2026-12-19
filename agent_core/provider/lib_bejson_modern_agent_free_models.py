@@ -1,5 +1,5 @@
 """
-lib_bejson_modern_agent_free_models.py | Pull every free OpenRouter model from the public models API into a BEJSON 104a file (atomic write, fail loudly) | 10106 | 2026-11-21 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 4e8b2d71-c3a9-4f06-b5d2-91a7e0c63f18
+lib_bejson_modern_agent_free_models.py | Pull every free OpenRouter model from the public models API into a BEJSON 105a file (atomic write, fail loudly) | 10110 | 2026-12-18 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | fbcb6e89-9a0f-4e8b-8052-bb56d89bc518
 Source is GET /api/v1/models (the data behind the website's model list); no key needed. Free means an id ending in
 ":free" or every present price field equal to zero. Dynamic routers report -1 and are never free.
 """
@@ -16,9 +16,9 @@ from typing import Any, Callable, Dict, List, Optional
 from agent_core.lib_bejson_modern_agent_errors import (
     E_AGENT_FREE_MODELS_BAD_RESPONSE, E_AGENT_FREE_MODELS_FETCH_FAILED, AgentError,
 )
-from agent_core.primitives.lib_bejson_modern_agent_core_bootstrap import core_module
+from agent_core.primitives.lib_bejson_modern_agent_core_bootstrap import core_create_105a, core_module
 
-VERSION = 10106
+VERSION = 10110
 LOGGER = logging.getLogger("modern_agent.provider.free_models")
 OPENROUTER_MODELS_URL = "https://openrouter.ai/api/v1/models?output_modalities=all"
 MAX_RESPONSE_BYTES = 33554432
@@ -90,13 +90,16 @@ def extract_free_models(payload: Any) -> List[List[Any]]:
 
 
 def build_document(rows: List[List[Any]], source_url: str, total_models: int, pulled_at: str) -> Dict[str, Any]:
-    return {
-        "Format": "BEJSON", "Format_Version": "104a", "Format_Creator": "Elton Boehnen",
-        "Source_URL": source_url, "Pulled_At": pulled_at, "Total_Models": total_models, "Free_Count": len(rows),
-        "Records_Type": ["FreeModel"],
-        "Fields": [{"name": name, "type": kind} for name, kind in zip(FIELD_NAMES, FIELD_TYPES)],
-        "Values": rows,
-    }
+    fields = [{"name": name, "type": kind} for name, kind in zip(FIELD_NAMES, FIELD_TYPES)]
+    return core_create_105a(
+        "FreeModel",
+        fields,
+        rows,
+        Source_URL=source_url,
+        Pulled_At=pulled_at,
+        Total_Models=total_models,
+        Free_Count=len(rows),
+    )
 
 
 def pull_free_models(output_path: Path, url: str = OPENROUTER_MODELS_URL, fetcher: Fetcher = fetch_models_bytes,

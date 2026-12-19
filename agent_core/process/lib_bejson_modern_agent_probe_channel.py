@@ -1,5 +1,5 @@
 """
-lib_bejson_modern_agent_probe_channel.py | Null-delimited shell state probe on a dedicated pipe fd (not stdout) | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+lib_bejson_modern_agent_probe_channel.py | Null-delimited shell state probe on a dedicated pipe fd (not stdout) | 10102 | 2026-12-19 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 5dcfb550-7e6d-4f99-8443-863b6f32cab9
 Single concern: build the wrapper, own the pipe, parse the record. Never spawns the process.
 """
 import asyncio
@@ -19,7 +19,7 @@ VOLATILE_ENV_PREFIX = "__AGENT_"
 # (no exec) so cd/export persist, and the EXIT trap fires on normal exit, failure, and catchable signals.
 WRAPPER_SCRIPT = (
     'readonly __agent_fd=$2 __agent_sentinel=$3\n'
-    "trap '__agent_ret=$?; { printf \"%s%d\\0\" \"$__agent_sentinel\" \"$__agent_ret\"; "
+    "trap '__agent_ret=$?; unset LD_PRELOAD LD_LIBRARY_PATH DYLD_INSERT_LIBRARIES DYLD_LIBRARY_PATH; { printf \"%s%d\\0\" \"$__agent_sentinel\" \"$__agent_ret\"; "
     'pwd -P | tr -d "\\n"; printf "\\0"; env -0; printf "%sEND\\0" "$__agent_sentinel"; } '
     ">&\"$__agent_fd\"' EXIT\n"
     'eval "$1"'

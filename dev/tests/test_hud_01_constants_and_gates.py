@@ -25,7 +25,7 @@ from agent_core.spi.lib_bejson_modern_agent_interfaces import (  # noqa: E402
     ProviderTransportInterface,
     STATE_TRANSITION_MAP,
 )
-from dev.tools import patch_hud_config_104a as patcher  # noqa: E402
+from dev.tools import patch_hud_config_105a as patcher  # noqa: E402
 
 
 class TestHud01ConstantsAndGates(unittest.TestCase):
@@ -55,7 +55,7 @@ class TestHud01ConstantsAndGates(unittest.TestCase):
         impl_keys = [k for k in cfg._settings if k.endswith(".implementation")]
         self.assertEqual(len(impl_keys), 38)
 
-        cat = json.loads((PROJECT_ROOT / "config" / "engine_catalog.104a.bejson").read_text(encoding="utf-8"))
+        cat = json.loads((PROJECT_ROOT / "config" / "engine_catalog.105a.bejson").read_text(encoding="utf-8"))
         self.assertEqual(len(cat["Values"]), 46)
 
     def test_patcher_merge_append_idempotence_and_repair(self) -> None:
@@ -63,12 +63,17 @@ class TestHud01ConstantsAndGates(unittest.TestCase):
             tmp_cfg = Path(td) / "config.json"
             shutil.copy2(PROJECT_ROOT / "config" / "config.json", tmp_cfg)
             doc = json.loads(tmp_cfg.read_text(encoding="utf-8"))
-            # Inject an existing custom wrapper and a stringified boolean
+            # Inject an existing custom wrapper and a mistyped boolean (strict 105a layout)
+            cols = patcher._cols(doc)
             for row in doc["Values"]:
-                if row[0] == "component.action.tool_executor.wrappers":
-                    row[1] = ["agent_core.engines.action.lib_bejson_modern_agent_engine_action_tools_cognitive_wrapper.CognitiveToolExecutorWrapper"]
-                if row[0] == "hud.strict_tuipref_width_guard":
-                    row[1] = "false"
+                if row[cols["setting_name"]] == "component.action.tool_executor.wrappers":
+                    row[cols["setting_value_type"]] = "json"
+                    row[cols["setting_value"]] = json.dumps([
+                        "agent_core.engines.action.lib_bejson_modern_agent_engine_action_tools_cognitive_wrapper.CognitiveToolExecutorWrapper"
+                    ])
+                if row[cols["setting_name"]] == "hud.strict_tuipref_width_guard":
+                    row[cols["setting_value_type"]] = "string"
+                    row[cols["setting_value"]] = "false"
             tmp_cfg.write_text(json.dumps(doc), encoding="utf-8")
             self.assertEqual(patcher.main(["--config", str(tmp_cfg), "--apply", "--repair", "--strict-defaults"]), 0)
             repaired_cfg = ModularConfig.from_file(tmp_cfg)
@@ -84,21 +89,21 @@ class TestHud01ConstantsAndGates(unittest.TestCase):
 
     def test_overlay_type_coercion(self) -> None:
         cfg = ModularConfig.from_file()
-        overlay_path = PROJECT_ROOT / "config" / "profiles" / "hud_interactive.104a.bejson"
+        overlay_path = PROJECT_ROOT / "config" / "profiles" / "hud_interactive.105a.bejson"
         merged = cfg.with_overlay_file(overlay_path)
         self.assertEqual(merged.get("gatekeeper_auto_approve_up_to"), "MEDIUM")
         # Bad bool coercion raises typed error
         with tempfile.TemporaryDirectory() as td:
-            bad = Path(td) / "bad_overlay.104a.bejson"
+            bad = Path(td) / "bad_overlay.105a.bejson"
             bad.write_text(json.dumps({
-                "Format": "BEJSON", "Format_Version": "104a", "Format_Creator": "Elton Boehnen",
+                "Format": "BEJSON", "Format_Version": "105a", "Format_Creator": "Elton Boehnen",
                 "Records_Type": ["Runtime_Profile_Overlay"],
                 "Fields": [
-                    {"name": "setting_name", "type": "string"},
-                    {"name": "setting_value", "type": "string"},
-                    {"name": "description", "type": "string"},
+                    {"name": "setting_name", "type": "string", "field_uuid": "11111111-1111-4111-8111-111111111111"},
+                    {"name": "setting_value", "type": "string", "field_uuid": "22222222-2222-4222-8222-222222222222"},
+                    {"name": "description", "type": "string", "field_uuid": "33333333-3333-4333-8333-333333333333"},
                 ],
-                "Values": [["subsystem.hud.enabled", "not_a_bool", "bad"]],
+                "Values": [["44444444-4444-4444-8444-444444444444", "subsystem.hud.enabled", "not_a_bool", "bad"]],
             }), encoding="utf-8")
             with self.assertRaises(errors.AgentError) as ctx:
                 cfg.with_overlay_file(bad)
@@ -156,9 +161,10 @@ class TestHud01ConstantsAndGates(unittest.TestCase):
         self.assertEqual(len(reg.descriptors()), 9)
 
         with tempfile.TemporaryDirectory() as td:
-            dup_manifest = Path(td) / "dup_slots.104a.bejson"
-            doc = json.loads((PROJECT_ROOT / "config" / "hud_slots.104a.bejson").read_text(encoding="utf-8"))
-            doc["Values"][1][3] = doc["Values"][0][3]  # duplicate hotkey
+            dup_manifest = Path(td) / "dup_slots.105a.bejson"
+            doc = json.loads((PROJECT_ROOT / "config" / "hud_slots.105a.bejson").read_text(encoding="utf-8"))
+            cols = patcher._cols(doc)
+            doc["Values"][1][cols["mobile_hotkey"]] = doc["Values"][0][cols["mobile_hotkey"]]  # duplicate hotkey
             dup_manifest.write_text(json.dumps(doc), encoding="utf-8")
             with self.assertRaises(errors.AgentError) as ctx:
                 HudSlotRegistry(router, manifest_path=dup_manifest)

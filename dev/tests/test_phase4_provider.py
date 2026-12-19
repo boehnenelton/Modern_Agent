@@ -108,9 +108,14 @@ class Phase4ProviderTests(unittest.IsolatedAsyncioTestCase):
             vault_file = Path(tmp) / "secureenv_file.json"
             vault_file.write_text(json.dumps({
                 "Format": "BEJSON",
-                "Format_Version": "104a",
-                "Fields": [{"name": "var_name", "type": "string"}, {"name": "var_value", "type": "string"}],
-                "Values": [["MY_VAULT_KEY", "vault-secret-999"]],
+                "Format_Version": "105a",
+                "Format_Creator": "Elton Boehnen",
+                "Records_Type": ["SecureEnv"],
+                "Fields": [
+                    {"name": "var_name", "type": "string", "field_uuid": "11111111-1111-4111-8111-111111111111"},
+                    {"name": "var_value", "type": "string", "field_uuid": "22222222-2222-4222-8222-222222222222"},
+                ],
+                "Values": [["33333333-3333-4333-8333-333333333333", "MY_VAULT_KEY", "vault-secret-999"]],
             }), encoding="utf-8")
             resolver = VaultCredentialResolver(
                 key_reference="MY_VAULT_KEY",

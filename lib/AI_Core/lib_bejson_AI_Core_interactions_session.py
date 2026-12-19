@@ -4,7 +4,7 @@ Family:          AI_Core
 Module Purpose:  Tier 2 Stateful Session Chaining, Attachment Normalizer, and Tool Directory Coordinator for Gemini Interactions API
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 2: Model Features & Gates)
 Version:         1.1.1
-Release_Version: 311
+Release_Version: 320
 Date:            2026-12-04
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

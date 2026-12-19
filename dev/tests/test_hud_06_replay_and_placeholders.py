@@ -94,7 +94,8 @@ class TestHud06ReplayAndPlaceholders(unittest.TestCase):
         for sid in ("slot.context_bubble", "slot.job_runner", "slot.subagents", "slot.mfdb_logs"):
             eng = reg.engine_for(sid)
             self.assertIsNotNone(eng)
-            self.assertIn("staged", eng.capabilities())
+            expected_cap = "staged" if sid == "slot.subagents" else "active"
+            self.assertIn(expected_cap, eng.capabilities())
             lines = eng.render_mobile_submenu_lines(snap, 44)
             self.assertTrue(len(lines) >= 1)
             self.assertIsNone(eng.handle_slot_input("anything", snap))
@@ -176,13 +177,13 @@ class TestAuditRemediationRegressions(unittest.TestCase):
         self.assertEqual(ctx.exception.code, E_AGENT_HUD_CAPABILITY_UNSUPPORTED)
 
     def test_mfdb_logs_placeholder_surfaces_task_queue(self) -> None:
-        from agent_core.engines.hud.slots.lib_bejson_modern_agent_slot_placeholder import PlaceholderSlotEngine
+        from agent_core.engines.hud.slots.lib_bejson_modern_agent_engine_hud_slot_placeholder import PlaceholderSlotEngine
         from agent_core.hud.lib_bejson_modern_agent_hud_slot_registry import SlotDescriptor
         from agent_core.spi.lib_bejson_modern_agent_hud_interfaces import HudSnapshot, TerminalCapabilities
 
         desc = SlotDescriptor("slot.mfdb_logs", "slot_mfdb_logs", "subsystem.storage.enabled", "8", "MFDB/Logs*", "Shards & Logs", "SHARD", "STGD", 8, "desc")
         eng = PlaceholderSlotEngine(slot_descriptor=desc)
-        snap = HudSnapshot("10109", "mobile", TerminalCapabilities(False, 57, 24, 0, False, False, False, False, False), "s1", ("s1",))
+        snap = HudSnapshot(PROJECT_VERSION, "mobile", TerminalCapabilities(False, 57, 24, 0, False, False, False, False, False), "s1", ("s1",))
         lines = eng.render_mobile_submenu_lines(snap, 44)
         self.assertTrue(any("TaskQueue:" in ln for ln in lines), f"TaskQueue missing from {lines}")
 
@@ -200,7 +201,7 @@ class TestAuditRemediationRegressions(unittest.TestCase):
         router = ComponentRouter(cfg)
         bus = AsyncRingTelemetryBusEngine()
         reg = HudSlotRegistry(router)
-        snap = HudSnapshot("10109", "headless", TerminalCapabilities(False, 80, 24, 0, False, False, False, False, False), "s1", ("s1",))
+        snap = HudSnapshot(PROJECT_VERSION, "headless", TerminalCapabilities(False, 80, 24, 0, False, False, False, False, False), "s1", ("s1",))
         ctrl = HudController(router, bus, HeadlessCliHudEngine(stdout_stream=io.StringIO()), snap, slot_registry=reg)
         self.assertIsNotNone(ctrl.terminal_guard._on_interrupt)
         self.assertIsNotNone(ctrl.terminal_guard._on_double_interrupt_quit)
@@ -220,7 +221,7 @@ class TestAuditRemediationRegressions(unittest.TestCase):
         )
         from agent_core.spi.lib_bejson_modern_agent_hud_interfaces import HudSnapshot, TerminalCapabilities
 
-        snap = HudSnapshot("10109", "desktop-textual", TerminalCapabilities(True, 120, 40, 16777216, True, True, True, False, False), "abcd1234", ("abcd1234",))
+        snap = HudSnapshot(PROJECT_VERSION, "desktop-textual", TerminalCapabilities(True, 120, 40, 16777216, True, True, True, False, False), "abcd1234", ("abcd1234",))
         hdr, tr, st = format_textual_snapshot_sections(snap)
         self.assertIn("MODERN AGENT HUD", hdr)
         self.assertIn("GATE:ARMED", st)
@@ -258,7 +259,7 @@ class TestHudAudit2Remediations(unittest.TestCase):
                 bus.emit_nowait(HudEvent(0.0, "", 0, "sess-dup-1", "T3", HUD_EVENT_SESSION_CREATED, payload={"session_uuid": "sess-dup-1"}))
                 ledger = HudReplayLedger(storage, "sess-dup-1", logs_dir=Path(tmp) / "logs")
                 renderer = HeadlessCliHudEngine(stdout_stream=io.StringIO())
-                snap = HudSnapshot("10109", "headless", TerminalCapabilities(False, 80, 24, 0, False, False, False, False, False), "", ())
+                snap = HudSnapshot(PROJECT_VERSION, "headless", TerminalCapabilities(False, 80, 24, 0, False, False, False, False, False), "", ())
                 ctrl = HudController(router, bus, renderer, snap, replay_ledger=ledger)
                 await ctrl.start(capture_logging=False, install_terminal_guard=False)
                 await ctrl.stop()
@@ -306,7 +307,7 @@ class TestHudAudit2Remediations(unittest.TestCase):
             bridge = HudConfirmationBridge(bus, interactive_enabled=True, timeout_seconds=5.0, arming_delay_seconds=0.0)
             bridge.set_active_session("sess-live")
             renderer = HeadlessCliHudEngine(stdout_stream=io.StringIO())
-            snap = HudSnapshot("10109", "headless", TerminalCapabilities(False, 80, 24, 0, False, False, False, False, False), "sess-live", ("sess-live",))
+            snap = HudSnapshot(PROJECT_VERSION, "headless", TerminalCapabilities(False, 80, 24, 0, False, False, False, False, False), "sess-live", ("sess-live",))
             ctrl = HudController(router, bus, renderer, snap, confirmation_bridge=bridge)
             await ctrl.start(capture_logging=False, install_terminal_guard=False)
 
@@ -328,7 +329,7 @@ class TestHudAudit2Remediations(unittest.TestCase):
         import asyncio, io
         from agent_core.engines.hud.lib_bejson_modern_agent_engine_hud_bus_async import AsyncRingTelemetryBusEngine
         from agent_core.engines.hud.lib_bejson_modern_agent_engine_hud_headless_cli import HeadlessCliHudEngine
-        from agent_core.engines.hud.slots.lib_bejson_modern_agent_slot_engine_router import EngineRouterSlotEngine
+        from agent_core.engines.hud.slots.lib_bejson_modern_agent_engine_hud_slot_engine_router import EngineRouterSlotEngine
         from agent_core.hud.lib_bejson_modern_agent_hud_controller import HudController
         from agent_core.hud.lib_bejson_modern_agent_hud_init_args_factory import ComponentInitArgsFactory
         from agent_core.primitives.lib_bejson_modern_agent_config import ModularConfig
@@ -344,7 +345,7 @@ class TestHudAudit2Remediations(unittest.TestCase):
             prov_stack = compose_provider_stack(router)
             factory = ComponentInitArgsFactory(cfg, provider_stack=prov_stack)
             renderer = HeadlessCliHudEngine(stdout_stream=io.StringIO())
-            snap = HudSnapshot("10109", "headless", TerminalCapabilities(False, 80, 24, 0, False, False, False, False, False), "s1", ("s1",))
+            snap = HudSnapshot(PROJECT_VERSION, "headless", TerminalCapabilities(False, 80, 24, 0, False, False, False, False, False), "s1", ("s1",))
             ctrl = HudController(router, bus, renderer, snap, init_args_factory=factory)
             await ctrl.start(capture_logging=False, install_terminal_guard=False)
 
@@ -361,7 +362,7 @@ class TestHudAudit2Remediations(unittest.TestCase):
 
     def test_placeholder_slot_clips_wide_unicode_safely(self):
         from types import SimpleNamespace
-        from agent_core.engines.hud.slots.lib_bejson_modern_agent_slot_placeholder import PlaceholderSlotEngine
+        from agent_core.engines.hud.slots.lib_bejson_modern_agent_engine_hud_slot_placeholder import PlaceholderSlotEngine
         from agent_core.hud.lib_bejson_modern_agent_hud_formatting import visible_width
         from agent_core.spi.lib_bejson_modern_agent_hud_interfaces import HudSnapshot, TerminalCapabilities
 
@@ -371,7 +372,7 @@ class TestHudAudit2Remediations(unittest.TestCase):
             description="日本語の長い説明テキスト" * 5,
         )
         eng = PlaceholderSlotEngine(slot_descriptor=desc)
-        snap = HudSnapshot("10109", "mobile", TerminalCapabilities(True, 57, 24, 16, False, False, False, False, False), "s1", ("s1",))
+        snap = HudSnapshot(PROJECT_VERSION, "mobile", TerminalCapabilities(True, 57, 24, 16, False, False, False, False, False), "s1", ("s1",))
         for line in eng.render_mobile_submenu_lines(snap, 20):
             self.assertLessEqual(visible_width(line), 20)
 

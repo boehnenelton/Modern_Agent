@@ -1,10 +1,11 @@
 """
-core_bootstrap.py | Locates the vendored libraries_105 Core relative to this file and exposes its public API | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+core_bootstrap.py | Locates the vendored libraries_105 Core (Release 320) relative to this file and exposes its strict BEJSON 105 public API | 10110 | 2026-12-18 | Elton Boehnen - boehnenelton2024@gmail.com - boehnenelton2024.pages.dev - github.com/boehnenelton | 636c01f2-a1fd-45e4-a8ea-8c69d53ffd17
 """
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
-VERSION = 10103
+VERSION = 10110
 
 PROJECT_ROOT_PATH = Path(__file__).resolve().parents[2]
 VENDORED_CORE_DIRECTORY_PATH = PROJECT_ROOT_PATH / "lib" / "Core"
@@ -14,9 +15,9 @@ if not VENDORED_CORE_DIRECTORY_PATH.is_dir():
 if str(VENDORED_CORE_DIRECTORY_PATH) not in sys.path:
     sys.path.insert(0, str(VENDORED_CORE_DIRECTORY_PATH))
 
-
 import lib_bejson_Core_bejson_core as core_module  # noqa: E402
 import lib_bejson_Core_bejson_errors as core_errors_module  # noqa: E402
+import lib_bejson_Core_bejson_validator as core_validator_module  # noqa: E402
 
 BEJSONCoreError = core_module.BEJSONCoreError
 ResilientPIDLock = core_module.ResilientPIDLock
@@ -26,4 +27,12 @@ core_add_record_105 = core_module.bejson_core_add_record_105
 core_verify_105_integrity = core_module.bejson_core_verify_105_integrity
 core_serialize = core_module.bejson_core_serialize
 core_load_file = core_module.bejson_core_load_file
+core_create_105 = core_module.bejson_core_create_105
 core_create_105a = core_module.bejson_core_create_105a
+core_atomic_write = core_module.bejson_core_atomic_write
+core_validate = core_validator_module.validate_bejson
+core_validate_file = core_validator_module.bejson_validator_validate_file
+
+
+def utc_now_iso() -> str:
+    return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')

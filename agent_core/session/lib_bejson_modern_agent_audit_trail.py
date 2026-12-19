@@ -10,7 +10,7 @@ from agent_core.lib_bejson_modern_agent_errors import (
 )
 from agent_core.primitives.lib_bejson_modern_agent_core_bootstrap import core_get_field_map
 from agent_core.spi.lib_bejson_modern_agent_interfaces import (
-    AUDIT_PHASE_COMPLETED, AUDIT_PHASE_INTENT, AUDIT_PHASE_UNKNOWN,
+    AUDIT_PHASE_INTENT, AUDIT_PHASE_UNKNOWN,
     AuditCompletionRequest, AuditIntentRequest, AuditTrailInterface, SchemaRegistryInterface,
     ShardStoreInterface, SIDE_EFFECT_MUTATING, SIDE_EFFECT_UNKNOWN,
 )

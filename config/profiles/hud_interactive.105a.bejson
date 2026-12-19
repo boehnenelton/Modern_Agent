@@ -1,0 +1,33 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "Runtime_Profile_Overlay"
+  ],
+  "Fields": [
+    {
+      "name": "setting_name",
+      "type": "string",
+      "field_uuid": "bc5380b0-df62-406f-80de-c368b461ee2f"
+    },
+    {
+      "name": "setting_value",
+      "type": "string",
+      "field_uuid": "4562a045-d180-47b3-8db9-533ff33d33ae"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "field_uuid": "65724c96-794c-466a-b546-eaa42f615398"
+    }
+  ],
+  "Values": [
+    [
+      "514da13c-99e9-4c14-9bb2-aada4f62cf17",
+      "gatekeeper_auto_approve_up_to",
+      "MEDIUM",
+      "Interactive HUD: HIGH-risk actions surface in the confirmation bridge; CRITICAL stays hard-denied. Loaded only for interactive TTY viewports (D2)."
+    ]
+  ]
+}

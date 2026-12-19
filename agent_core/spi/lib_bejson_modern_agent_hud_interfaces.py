@@ -1,5 +1,5 @@
 """
-lib_bejson_modern_agent_hud_interfaces.py | Tier 7 HUD SPI (Rev 4) — imports base SPI only, zero engine/registry imports | 10109 | 2026-12-02 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+lib_bejson_modern_agent_hud_interfaces.py | Tier 7 HUD SPI (Rev 4) — imports base SPI only, zero engine/registry imports | 10110 | 2026-12-18 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | abf210a8-f65a-4694-9aa6-39ae7721e737
 """
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
@@ -9,7 +9,7 @@ from agent_core.spi.lib_bejson_modern_agent_interfaces import (
     AGENT_STATE_IDLE, EngineLifecycleMixin,
 )
 
-VERSION = 10109
+VERSION = 10110
 
 HUD_EVENT_SESSION_CREATED = "session.created"
 HUD_EVENT_SESSION_SELECTED = "session.selected"
@@ -126,7 +126,7 @@ class HudSnapshot:
     active_session_uuid: str
     known_session_uuids: Tuple[str, ...]
     agent_state: str = AGENT_STATE_IDLE
-    active_model_name: str = "Gemini_3_6_Flash"
+    active_model_name: str = "Gemini_3_8_Flash"
     active_provider_engine: str = "aicore"
     tool_iteration_current: int = 0
     tool_iteration_max: int = 16

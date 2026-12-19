@@ -20,7 +20,7 @@ from lib_bejson_Core_bejson_core import (  # noqa: E402
 from lib_bejson_Core_bejson_validator import validate_bejson  # noqa: E402
 
 MANIFEST_PATH = LIB_PATH / "VENDOR_MANIFEST.105a.bejson"
-VERSION = 10104
+VERSION = 10110
 LOGGER = logging.getLogger("modern_agent.vendor_manifest")
 VENDORED_FAMILIES = ("Core", "AI_Core", "AI_Extensions", "Job")
 SKIP_PARTS = {"__pycache__", "tests", "cli"}
@@ -43,7 +43,7 @@ def main() -> int:
         "Format_Version": "105a",
         "Format_Creator": "Elton Boehnen",
         "Records_Type": ["VendoredFile"],
-        "Source": "libraries_105 (BEJSON/ ledger version recorded in bejson_project.json BEJSON_Lib_Version)",
+        "Source": "libraries_105 V5.9.25 PKG165 (Release 320)",
         "Fields": [],
         "Values": [],
     }

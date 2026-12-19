@@ -1,5 +1,5 @@
 """
-lib_bejson_modern_agent_hud_controller.py | RenderScheduler (<=10 Hz, injectable clock) & HudController (hot-swap, rollback, logging bridge, confirmation degrade) | 10109 | 2026-12-03 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 9f2efb23-763b-4fdc-a916-f554d291d0f4
+lib_bejson_modern_agent_hud_controller.py | RenderScheduler (<=10 Hz, injectable clock) & HudController (hot-swap, rollback, logging bridge, confirmation degrade) | 10109 | 2026-12-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | df272ab3-2b7e-42b1-aff7-5a05c8891b69
 """
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from agent_core.hud.lib_bejson_modern_agent_hud_capabilities import viewport_to_
 from agent_core.hud.lib_bejson_modern_agent_hud_confirmation_bridge import HudConfirmationBridge
 from agent_core.hud.lib_bejson_modern_agent_hud_init_args_factory import ComponentInitArgsFactory
 from agent_core.hud.lib_bejson_modern_agent_hud_logging_bridge import HudLoggingBridgeHandler
+from agent_core.hud.lib_bejson_modern_agent_slash_commands import execute_operator_slash_action
 from agent_core.hud.lib_bejson_modern_agent_hud_reducer import reduce_hud_state
 from agent_core.hud.lib_bejson_modern_agent_hud_replay import HudReplayLedger
 from agent_core.hud.lib_bejson_modern_agent_hud_slot_registry import HudSlotRegistry
@@ -395,6 +396,22 @@ class HudController:
         if ct == "cancel_turn" and self.orchestrator is not None:
             if self.snapshot.active_session_uuid:
                 await self.orchestrator.cancel_turn(self.snapshot.active_session_uuid)
+            return
+        if ct == "slash_action":
+            sid = str(p.get("session_uuid") or self.snapshot.active_session_uuid)
+            out_msg = execute_operator_slash_action(
+                str(p.get("name", "")),
+                list(p.get("args", [])),
+                orchestrator=self.orchestrator,
+                session_uuid=sid,
+                config=self.config,
+                raw=str(p.get("raw", "")),
+            )
+            self._last_slash_output = out_msg
+            self.bus.emit_nowait(
+                HudEvent(0.0, "", 0, sid, "T7", HUD_EVENT_LOG_RECORD, payload={"message": out_msg, "level": "INFO"})
+            )
+            await self.bus.drain()
             return
         if ct == "prompt" and self.orchestrator is not None:
             sid = str(p.get("session_uuid") or self.snapshot.active_session_uuid)

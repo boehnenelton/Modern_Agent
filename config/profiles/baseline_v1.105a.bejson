@@ -1,0 +1,165 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "Runtime_Profile_Overlay"
+  ],
+  "Fields": [
+    {
+      "name": "setting_name",
+      "type": "string",
+      "field_uuid": "2ac2670f-dd86-4dca-91bc-4104db42fce1"
+    },
+    {
+      "name": "setting_value",
+      "type": "string",
+      "field_uuid": "68547612-a079-437d-b873-f269053ce5d8"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "field_uuid": "6f66b7a1-f97b-4b0b-b01c-591704356b6e"
+    }
+  ],
+  "Values": [
+    [
+      "3d3a3b12-6922-431e-99c6-b3e6bc7bd3c1",
+      "component.storage.sanitizer.implementation",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_sanitizer_boundary.BejsonBoundarySanitizerEngine",
+      "Baseline v1 canonical engine for storage.sanitizer."
+    ],
+    [
+      "0fedbc8a-1493-4a74-8c6f-115f9d4fb91e",
+      "component.storage.row_digest.implementation",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_digest_sha256.Sha256RowDigestEngine",
+      "Baseline v1 canonical engine for storage.row_digest."
+    ],
+    [
+      "5079b67a-e86a-4026-bfd1-4699715a46e1",
+      "component.storage.atomic_writer.implementation",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_writer_posix.PosixAtomicWriterEngine",
+      "Baseline v1 canonical engine for storage.atomic_writer."
+    ],
+    [
+      "6d08e055-f51d-4b79-b9a7-4f2b08aa3756",
+      "component.storage.path_lock.implementation",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_lock_twotier.TwoTierPidPathLockEngine",
+      "Baseline v1 canonical engine for storage.path_lock."
+    ],
+    [
+      "61f6175d-b3a7-4df3-a848-b384c863df0b",
+      "component.storage.schema_registry.implementation",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_registry_105a.Bejson105aSchemaRegistryEngine",
+      "Baseline v1 canonical engine for storage.schema_registry."
+    ],
+    [
+      "97ad5773-094f-498c-851e-c529b318f9c6",
+      "component.storage.entity_documents.implementation",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_entity_105.Bejson105EntityDocumentEngine",
+      "Baseline v1 canonical engine for storage.entity_documents."
+    ],
+    [
+      "b9d0e758-a0c9-42e1-b84a-2e0d5ca650ad",
+      "component.storage.shard_store.implementation",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_shard_hashchain.HashChainedShardStoreEngine",
+      "Baseline v1 canonical engine for storage.shard_store."
+    ],
+    [
+      "caa2c054-cc1e-4c81-9b8c-5ccf5452f7ce",
+      "component.process.process_inspector.implementation",
+      "agent_core.engines.process.lib_bejson_modern_agent_engine_process_inspector_procfs.ProcfsProcessInspectorEngine",
+      "Baseline v1 canonical engine for process.process_inspector."
+    ],
+    [
+      "6cd49bbb-3bc5-4e09-acf4-fe27b19b1646",
+      "component.process.probe_channel.implementation",
+      "agent_core.engines.process.lib_bejson_modern_agent_engine_process_probe_fd3.Fd3NullByteProbeChannelEngine",
+      "Baseline v1 canonical engine for process.probe_channel."
+    ],
+    [
+      "4b6e96b0-0bb3-4167-98a1-bfb50958d505",
+      "component.process.process_recorder.implementation",
+      "agent_core.engines.process.lib_bejson_modern_agent_engine_process_recorder_shard.ShardProcessRecorderEngine",
+      "Baseline v1 canonical engine for process.process_recorder."
+    ],
+    [
+      "c7ddad64-b6e7-4ad3-8580-0fd75af54ebc",
+      "component.process.process_supervisor.implementation",
+      "agent_core.engines.process.lib_bejson_modern_agent_engine_process_supervisor_posix.PosixGroupSupervisorEngine",
+      "Baseline v1 canonical engine for process.process_supervisor."
+    ],
+    [
+      "10996f24-5b68-4882-b2c2-0e5fedf0d8c8",
+      "component.session.state_machine.implementation",
+      "agent_core.engines.session.lib_bejson_modern_agent_engine_session_fsm_strict.StrictTurnStateMachineEngine",
+      "Baseline v1 canonical engine for session.state_machine."
+    ],
+    [
+      "8a9032fe-7d13-4b7f-b604-5220e70d94e7",
+      "component.session.audit_trail.implementation",
+      "agent_core.engines.session.lib_bejson_modern_agent_engine_session_audit_wal.WriteAheadShardAuditEngine",
+      "Baseline v1 canonical engine for session.audit_trail."
+    ],
+    [
+      "1e6351d9-186a-4f15-a5fe-78ab56e9818d",
+      "component.session.session_manager.implementation",
+      "agent_core.engines.session.lib_bejson_modern_agent_engine_session_manager_sharded.ShardedMultiSessionEngine",
+      "Baseline v1 canonical engine for session.session_manager."
+    ],
+    [
+      "3e73b145-4555-4ce9-80b6-da86e7b0bf02",
+      "component.session.reconciler.implementation",
+      "agent_core.engines.session.lib_bejson_modern_agent_engine_session_reconciler_startup.StartupIntegrityReconcilerEngine",
+      "Baseline v1 canonical engine for session.reconciler."
+    ],
+    [
+      "5be0581d-507d-4258-81bb-3948f99febc1",
+      "component.provider.credential_resolver.implementation",
+      "agent_core.engines.provider.lib_bejson_modern_agent_engine_provider_cred_vault.SecureEnvVaultCredentialEngine",
+      "Baseline v1 canonical engine for provider.credential_resolver."
+    ],
+    [
+      "73d64d8d-a377-43d2-a08c-f6a84240b36a",
+      "component.provider.provider_transport.implementation",
+      "agent_core.engines.provider.lib_bejson_modern_agent_engine_provider_aicore_rest.AiCoreGeminiRestTransportEngine",
+      "Baseline v1 canonical engine for provider.provider_transport."
+    ],
+    [
+      "5fc298a7-b23e-4893-9c76-cd61a5794747",
+      "component.action.capability_tokens.implementation",
+      "agent_core.engines.action.lib_bejson_modern_agent_engine_action_tokens_hmac.HmacSha256CapabilityTokenEngine",
+      "Baseline v1 canonical engine for action.capability_tokens."
+    ],
+    [
+      "136badeb-7752-42a4-afb2-b1d9664865ec",
+      "component.action.confirmation_dispatcher.implementation",
+      "agent_core.engines.action.lib_bejson_modern_agent_engine_action_confirm_threshold.ThresholdCallbackDispatcherEngine",
+      "Baseline v1 canonical engine for action.confirmation_dispatcher."
+    ],
+    [
+      "c8be9abf-e2f3-447c-8d5c-cf6114853cff",
+      "component.action.gatekeeper.implementation",
+      "agent_core.engines.action.lib_bejson_modern_agent_engine_action_gatekeeper_shlex.ShlexConfinementGatekeeperEngine",
+      "Baseline v1 canonical engine for action.gatekeeper."
+    ],
+    [
+      "9b525b06-3254-4851-af96-ded08d5158d4",
+      "component.action.containment.implementation",
+      "agent_core.engines.action.lib_bejson_modern_agent_engine_action_containment_envscrub.EnvScrubContainmentEngine",
+      "Baseline v1 canonical engine for action.containment."
+    ],
+    [
+      "73fbd1a0-5385-401d-a63e-75b047edf979",
+      "component.action.tool_executor.implementation",
+      "agent_core.engines.action.lib_bejson_modern_agent_engine_action_tools_builtin.BuiltinToolExecutorEngine",
+      "Baseline v1 canonical engine for action.tool_executor."
+    ],
+    [
+      "73505734-a507-4d7d-a5e6-0219153a73c3",
+      "component.event_loop.orchestrator.implementation",
+      "agent_core.engines.event_loop.lib_bejson_modern_agent_engine_event_loop_serial.SerialMultiSessionOrchestratorEngine",
+      "Baseline v1 canonical engine for event_loop.orchestrator."
+    ]
+  ]
+}

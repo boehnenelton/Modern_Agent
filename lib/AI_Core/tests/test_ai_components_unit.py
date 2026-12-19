@@ -6,7 +6,7 @@ Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024
 License:         PolyForm-Noncommercial-1.0.0
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:   e2b3a819-c45a-4bf5-a14f-fec71e4857dc
-Release_Version: 311
+Release_Version: 320
 Date:            2026-11-24
 """
 from __future__ import annotations
@@ -248,7 +248,7 @@ class TestAIEnvVaultAndKeys(unittest.TestCase):
             state_file = Path(tmpdir) / "rotator_state.105a.bejson"
             bejson_doc = {
                 "Format": "BEJSON",
-                "Format_Version": "104a",
+                "Format_Version": "105a",
                 "Format_Creator": "Elton Boehnen",
                 "Records_Type": ["GlobalEnv"],
                 "Fields": [

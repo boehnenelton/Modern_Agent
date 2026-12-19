@@ -1,0 +1,181 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "hud_slot_descriptor"
+  ],
+  "Fields": [
+    {
+      "name": "slot_id",
+      "type": "string",
+      "field_uuid": "d83f99f5-ca61-4108-85b2-cf7fc14fc158"
+    },
+    {
+      "name": "router_component_name",
+      "type": "string",
+      "field_uuid": "a8c4bfc1-01a7-4abb-b93c-7419697607b2"
+    },
+    {
+      "name": "parent_subsystem_gate",
+      "type": "string",
+      "field_uuid": "3cc41346-23f8-4de0-8273-f8e0116fdf38"
+    },
+    {
+      "name": "mobile_hotkey",
+      "type": "string",
+      "field_uuid": "6f864b81-0520-4912-8cd4-61c5e32c6366"
+    },
+    {
+      "name": "mobile_label",
+      "type": "string",
+      "field_uuid": "5d9bd6d8-3c45-49a6-939c-77b9b0cac35a"
+    },
+    {
+      "name": "desktop_title",
+      "type": "string",
+      "field_uuid": "3cb2efe0-e4a4-4fdf-b897-7f52e26c6c6f"
+    },
+    {
+      "name": "telemetry_col_header",
+      "type": "string",
+      "field_uuid": "72d45825-1838-45d2-9d4c-3ed4157e86a6"
+    },
+    {
+      "name": "placeholder_badge",
+      "type": "string",
+      "field_uuid": "45e26c1a-6bba-4768-98b6-92e0a6901a75"
+    },
+    {
+      "name": "default_order",
+      "type": "integer",
+      "field_uuid": "2c2608eb-c128-4772-9086-179ae0d23979"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "field_uuid": "f1d7ff5c-a124-4af6-ac2e-4d72d15b9948"
+    }
+  ],
+  "Values": [
+    [
+      "8dfa12a2-1607-4bc2-bdbf-77eda6cd812e",
+      "slot.conversation",
+      "slot_conversation",
+      "subsystem.event_loop.enabled",
+      "1",
+      "Prompt/Chat",
+      "Conversation",
+      "STATE",
+      "ACTV",
+      1,
+      "Turn prompts, completed responses, tool timeline."
+    ],
+    [
+      "1ded8dec-53c1-4154-8150-4ea6cf622328",
+      "slot.sessions",
+      "slot_sessions",
+      "subsystem.session.enabled",
+      "2",
+      "Sessions",
+      "Session Manager",
+      "SESS",
+      "ACTV",
+      2,
+      "In-process switching; read-only TURNS hydration; compact feature-detected."
+    ],
+    [
+      "138ee84f-0881-4f67-bf5e-8f27e9833d57",
+      "slot.engine_router",
+      "slot_engine_router",
+      "subsystem.hud.enabled",
+      "3",
+      "Engine Swap",
+      "Engine Router",
+      "ENG",
+      "ACTV",
+      3,
+      "Catalog health matrix; IDLE-only core swaps with wrapper re-application."
+    ],
+    [
+      "825ea105-ac52-4ed9-93e9-5e7ef8bd2e54",
+      "slot.gatekeeper",
+      "slot_gatekeeper",
+      "subsystem.action.enabled",
+      "4",
+      "Gate/Approve",
+      "Gatekeeper Queue",
+      "GATE",
+      "ACTV",
+      4,
+      "Request-bound y <nonce> approvals for HIGH-risk actions."
+    ],
+    [
+      "a60ac876-d347-4271-bf75-72fcea59725b",
+      "slot.context_bubble",
+      "slot_context_bubble",
+      "subsystem.provider.enabled",
+      "5",
+      "Ctx Bubble",
+      "Context Bubble",
+      "CTX",
+      "ACTV",
+      5,
+      "Active: config/context_bubble.105a.bejson (7 allotments), bubble_state.json, and session checklist."
+    ],
+    [
+      "c4011615-448a-4306-bc0d-ab05c7bc8f2e",
+      "slot.job_runner",
+      "slot_job_runner",
+      "subsystem.hud.enabled",
+      "6",
+      "Jobs/Ext",
+      "Jobs & Extensions",
+      "JOBS",
+      "ACTV",
+      6,
+      "Active: lib/Job sequential runner and lib/AI_Extensions pipeline."
+    ],
+    [
+      "bda30c08-e2b3-4bb2-8427-6d57f90e70b3",
+      "slot.subagents",
+      "slot_subagents",
+      "subsystem.hud.enabled",
+      "7",
+      "Subagents*",
+      "Subagent Board",
+      "SUB",
+      "STGD",
+      7,
+      "Staged: subagent workers + delegated capability token badges."
+    ],
+    [
+      "9e645f3c-7226-4658-b3fb-bdf5d2831675",
+      "slot.mfdb_logs",
+      "slot_mfdb_logs",
+      "subsystem.storage.enabled",
+      "8",
+      "MFDB/Logs",
+      "Shards & Logs",
+      "SHARD",
+      "ACTV",
+      8,
+      "Active: MFDB 1.40 shards, cognitive task_queue, and redacted logs."
+    ],
+    [
+      "d200e04f-1dbd-45e4-826e-985d4f89b547",
+      "slot.config_gates",
+      "slot_config_gates",
+      "subsystem.hud.enabled",
+      "9",
+      "Config Gates",
+      "Config Gates",
+      "CFG",
+      "ACTV",
+      9,
+      "Read-only gate inspector; secrets redacted via SECRET_MARKERS + HudRedactor."
+    ]
+  ],
+  "Schema_Name": "ModernAgentHudSlots",
+  "Schema_Version": "4.0.0"
+}

@@ -1,8 +1,9 @@
 """
-lib_bejson_modern_agent_component_router.py | Single router: resolves each component from config booleans, allow-listed import, interface check, optional decorator wrappers, and health-checked fallback chains | 10108 | 2026-11-29 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+lib_bejson_modern_agent_component_router.py | Single router: resolves each component from config booleans, strict allow-listed import, interface check, optional decorator wrappers, and resilient health-checked fallback chains | 10110 | 2026-12-19 | Elton Boehnen - boehnenelton2024@gmail.com - boehnenelton2024.pages.dev - github.com/boehnenelton | 6d7d875d-d4e4-4d9c-82cd-ee9abdd97cdb
 """
 import importlib
 import logging
+import re
 from dataclasses import dataclass
 from typing import Any, Dict, Optional, Tuple
 
@@ -12,8 +13,9 @@ from agent_core.lib_bejson_modern_agent_errors import (
 )
 from agent_core.primitives.lib_bejson_modern_agent_config import ModularConfig
 
-VERSION = 10108
+VERSION = 10110
 LOGGER = logging.getLogger("modern_agent.router")
+_VALID_CLASS_PATH_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)+$")
 
 
 @dataclass(frozen=True)
@@ -54,11 +56,33 @@ class ComponentRouter:
         return E_AGENT_GATE_DISABLED_CASCADE if not self.config.subsystem_enabled(subsystem_name) \
             else E_AGENT_ENGINE_DISABLED
 
+    def _normalized_allow_prefixes(self) -> Tuple[str, ...]:
+        raw = self.config.import_allow_prefixes()
+        normalized = []
+        for prefix in raw:
+            p = str(prefix or "").strip()
+            if not p:
+                continue
+            normalized.append(p if p.endswith(".") else p + ".")
+        return tuple(normalized)
+
     def _load_validated_class(self, class_path: str, interface: type) -> type:
-        if not class_path.startswith(self.config.import_allow_prefixes()) or "." not in class_path:
+        if not isinstance(class_path, str) or not _VALID_CLASS_PATH_RE.match(class_path):
+            raise AgentError(f"implementation path rejected: {class_path!r}", E_AGENT_ENGINE_PATH_REJECTED)
+        segments = class_path.split(".")
+        if any(seg.startswith("__") and seg.endswith("__") for seg in segments):
+            raise AgentError(f"dunder segment rejected in path: {class_path!r}", E_AGENT_ENGINE_PATH_REJECTED)
+        allow_prefixes = self._normalized_allow_prefixes()
+        if not allow_prefixes or not class_path.startswith(allow_prefixes):
             raise AgentError(f"implementation path rejected: {class_path!r}", E_AGENT_ENGINE_PATH_REJECTED)
         module_name, _, class_name = class_path.rpartition(".")
-        implementation_class = getattr(importlib.import_module(module_name), class_name)
+        try:
+            implementation_class = getattr(importlib.import_module(module_name), class_name)
+        except (ImportError, AttributeError, ValueError) as exc:
+            raise AgentError(
+                f"implementation load failed for {class_path!r}: {exc}",
+                E_AGENT_ENGINE_PATH_REJECTED,
+            ) from exc
         if not (isinstance(implementation_class, type) and issubclass(implementation_class, interface)):
             raise AgentError(f"{class_path} does not implement {interface.__name__}", E_AGENT_ENGINE_PATH_REJECTED)
         return implementation_class
@@ -68,7 +92,10 @@ class ComponentRouter:
         health_fn = getattr(instance, "health_check", None)
         if not callable(health_fn):
             return True, ""
-        report = health_fn()
+        try:
+            report = health_fn()
+        except Exception as exc:  # noqa: BLE001
+            return False, f"health_check raised {type(exc).__name__}: {exc}"
         healthy = bool(getattr(report, "healthy", report))
         reason = str(getattr(report, "reason_text", ""))
         return healthy, reason
@@ -89,7 +116,17 @@ class ComponentRouter:
         last_reason = ""
         for idx, class_path in enumerate(candidates):
             implementation_class = self._load_validated_class(class_path, interface)
-            candidate_instance = implementation_class(**init_arguments)
+            try:
+                candidate_instance = implementation_class(**init_arguments)
+            except AgentError:
+                raise
+            except Exception as exc:  # noqa: BLE001
+                if idx == len(candidates) - 1:
+                    raise
+                last_reason = f"init raised {type(exc).__name__}: {exc}"
+                LOGGER.warning("engine %s init failed (%s); trying fallback (%d remaining)",
+                               class_path, last_reason, len(candidates) - idx - 1)
+                continue
             healthy, reason = self._is_healthy(candidate_instance)
             if healthy:
                 instance = candidate_instance

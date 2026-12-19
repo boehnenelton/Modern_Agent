@@ -1,5 +1,5 @@
 """
-lib_bejson_modern_agent_engine_hud_desktop_decstbm.py | Stdlib DECSTBM Desktop HUD renderer (>=80 cols, rows>=12, 15-cell context meter, slash commands, 50ms ESC/Alt disambiguation) | 10109 | 2026-12-02 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+lib_bejson_modern_agent_engine_hud_desktop_decstbm.py | Stdlib DECSTBM Desktop HUD renderer (>=80 cols, rows>=12, 15-cell context meter, slash commands, 50ms ESC/Alt disambiguation) | 10109 | 2026-12-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 24cde0f7-633a-4a76-a209-5a5690104d40
 """
 from __future__ import annotations
 
@@ -28,6 +28,7 @@ from agent_core.lib_bejson_modern_agent_constants import (
     HUD_VIEWPORT_DESKTOP,
     HUD_VIEWPORT_MOBILE,
 )
+from agent_core.hud.lib_bejson_modern_agent_slash_commands import parse_operator_slash_command
 from agent_core.spi.lib_bejson_modern_agent_hud_interfaces import (
     HudCommand,
     HudEngineInterface,
@@ -227,26 +228,7 @@ class DesktopDecstbmHudEngine(HudEngineInterface):
             return HudCommand("confirm_decision", {"raw_input": text})
         if not text.startswith("/"):
             return HudCommand("prompt", {"text": text, "session_uuid": snapshot.active_session_uuid})
-        parts = text.split()
-        cmd = parts[0].lower()
-        if cmd == "/exit":
-            return HudCommand("quit", {})
-        if cmd == "/thinking":
-            return HudCommand("toggle_thinking", {})
-        if cmd == "/clear":
-            return HudCommand("clear_transcript", {})
-        if cmd == "/hud":
-            target = parts[1].lower() if len(parts) > 1 else HUD_VIEWPORT_MOBILE
-            return HudCommand("switch_viewport", {"target": target})
-        if cmd == "/engines":
-            return HudCommand("select_slot", {"slot_id": "slot.engine_router"})
-        if cmd == "/sessions":
-            return HudCommand("select_slot", {"slot_id": "slot.sessions"})
-        if cmd == "/slots":
-            return HudCommand("refresh", {})
-        if cmd == "/config":
-            return HudCommand("select_slot", {"slot_id": "slot.config_gates"})
-        return HudCommand("prompt", {"text": text, "session_uuid": snapshot.active_session_uuid})
+        return parse_operator_slash_command(text, snapshot)
 
     async def hud_start(
         self,

@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agent_core.engines.lib_bejson_modern_agent_ai_core_transport import AICoreProviderTransport
+from agent_core.provider.lib_bejson_modern_agent_ai_core_transport import AICoreProviderTransport
 from agent_core.provider.lib_bejson_modern_agent_context_bubble import (
     CORE_NECESSITY_ALLOTMENT_NAME,
     MODERN_AGENT_PROFILE_FILENAME,

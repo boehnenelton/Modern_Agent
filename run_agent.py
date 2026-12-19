@@ -1,5 +1,5 @@
 """
-run_agent.py | Modern Agent launcher: --version --register --config --list-engines --reset --yes --pull-free-models --prompt --hud --hud-format --alt-screen --hud-replay --strict-hud | 10109 | 2026-12-03 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | b57206f9-0a12-4b33-94e9-36de68f44cee
+run_agent.py | Modern Agent launcher: --version --register --config --list-engines --reset --yes --pull-free-models --prompt --hud --hud-format --alt-screen --hud-replay --strict-hud | 10110 | 2026-12-19 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 9137b5d1-fab0-40fe-a5f3-e8acddaa58f8
 Exit codes: 0 success, 10 path/picker failure, 20 environment (credentials/replay/strict-hud) failure, 30 schema/config validation failure.
 """
 import argparse
@@ -21,7 +21,7 @@ from agent_core import lib_bejson_modern_agent_errors as errors  # noqa: E402
 from agent_core.primitives.lib_bejson_modern_agent_config import ModularConfig  # noqa: E402
 
 PROJECT_VERSION = constants.PROJECT_VERSION
-PACKAGE_VERSION = "120"
+PACKAGE_VERSION = "138"
 COLUMNS = 49
 LOGGER = logging.getLogger("modern_agent.run")
 SECRET_MARKERS = ("key", "token", "secret", "password")
@@ -104,7 +104,7 @@ def run_registration() -> int:
 
 def pull_free_models_command() -> int:
     from agent_core.provider.lib_bejson_modern_agent_free_models import pull_free_models
-    output_path = SCRIPT_PATH / "data" / "free_models" / "openrouter_free_models.104a.bejson"
+    output_path = SCRIPT_PATH / "data" / "free_models" / "openrouter_free_models.105a.bejson"
     try:
         result = pull_free_models(output_path)
     except errors.AgentError as pull_error:
@@ -233,7 +233,7 @@ async def run_hud_conversation(
         has_prompt=bool(first_prompt),
     )
     interactive = resolved_mode != constants.HUD_VIEWPORT_HEADLESS
-    overlay_path = SCRIPT_PATH / "config" / "profiles" / "hud_interactive.104a.bejson"
+    overlay_path = SCRIPT_PATH / "config" / "profiles" / "hud_interactive.105a.bejson"
     if interactive and overlay_path.is_file():
         config = config.with_overlay_file(overlay_path)
 

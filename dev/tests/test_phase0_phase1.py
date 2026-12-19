@@ -167,11 +167,12 @@ class LockTests(unittest.IsolatedAsyncioTestCase):
                 "from agent_core.primitives.lib_bejson_modern_agent_core_bootstrap import ResilientPIDLock\n"
                 "lock = ResilientPIDLock(Path(sys.argv[2]), 5); lock.acquire(); print('held', flush=True); time.sleep(60)\n"
             )
-            holder = subprocess.Popen([sys.executable, "-c", holder_script, str(PROJECT_ROOT_PATH), str(target_path)],
-                                      stdout=subprocess.PIPE, text=True)
-            self.assertEqual(holder.stdout.readline().strip(), "held")
-            holder.kill()
-            holder.wait()
+            with subprocess.Popen([sys.executable, "-c", holder_script, str(PROJECT_ROOT_PATH), str(target_path)],
+                                  stdout=subprocess.PIPE, text=True) as holder:
+                assert holder.stdout is not None
+                self.assertEqual(holder.stdout.readline().strip(), "held")
+                holder.kill()
+                holder.wait()
             async with TwoTierPathLock(target_path, 10):
                 pass
 

@@ -4,7 +4,7 @@ Family:          AI_Core
 Module Purpose:  Release 301 tests: geminirest carries tools, tool calls, tool results and verbatim wire parts
 Architecture:    unittest, offline (injected transport), no network
 Version:         1.0.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

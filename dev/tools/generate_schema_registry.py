@@ -1,5 +1,5 @@
 """
-generate_schema_registry.py | Generates config/schema_registry.104a.bejson from the entity definitions in spec section 4.4 | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+generate_schema_registry.py | Generates config/schema_registry.105a.bejson from the entity definitions in spec section 4.4 | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 This file is the only place raw field-name literals live; application code resolves names through SchemaRegistry.
 """
 import argparse
@@ -12,9 +12,9 @@ SCRIPT_PATH = Path(__file__).resolve().parent
 PROJECT_ROOT_PATH = SCRIPT_PATH.parents[1]
 sys.path.insert(0, str(PROJECT_ROOT_PATH))
 
-from agent_core.primitives.lib_bejson_modern_agent_core_bootstrap import core_create_104a  # noqa: E402
+from agent_core.primitives.lib_bejson_modern_agent_core_bootstrap import core_create_105a, core_serialize  # noqa: E402
 
-VERSION = 10102
+VERSION = 10110
 SCHEMA_VERSION = "1"
 DIGEST_SUFFIX = "row_sha256_digest"
 
@@ -91,16 +91,16 @@ def build_registry_document() -> dict:
         for suffix, field_type, fk_target, fk_on_delete in field_rows + [(DIGEST_SUFFIX, "string", "", "")]:
             values.append([entity_name, kind, prefix, shard_kind, f"{prefix}_{suffix}",
                            field_type, fk_target, fk_on_delete, False, write_owner])
-    return core_create_104a("SchemaRegistryField", fields, values, Schema_Version=SCHEMA_VERSION)
+    return core_create_105a("SchemaRegistryField", fields, values, Schema_Version=SCHEMA_VERSION)
 
 
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    argument_parser = argparse.ArgumentParser(description="Generate schema_registry.104a.bejson")
-    argument_parser.add_argument("--output", default=str(PROJECT_ROOT_PATH / "config" / "schema_registry.104a.bejson"))
+    argument_parser = argparse.ArgumentParser(description="Generate schema_registry.105a.bejson")
+    argument_parser.add_argument("--output", default=str(PROJECT_ROOT_PATH / "config" / "schema_registry.105a.bejson"))
     arguments = argument_parser.parse_args()
     document = build_registry_document()
-    Path(arguments.output).write_text(json.dumps(document, indent=2), encoding="utf-8")
+    Path(arguments.output).write_text(json.dumps(core_serialize(document), indent=2) + "\n", encoding="utf-8")
     logging.info("wrote %s (%d field rows)", arguments.output, len(document["Values"]))
     return 0
 

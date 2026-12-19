@@ -1,5 +1,5 @@
 """
-lib_bejson_modern_agent_process_group.py | POSIX process-group supervisor: spawn, single waiter, group termination, escapee sweep | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+lib_bejson_modern_agent_process_group.py | POSIX process-group supervisor: spawn, single waiter, group termination, escapee sweep | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 2fba0e15-60e4-48e6-8598-ffc23998f269
 Collaborators (inspector, probe channel, recorder) are injected through interfaces.
 """
 import asyncio
@@ -174,6 +174,11 @@ class PosixProcessSupervisor(ProcessSupervisorInterface):
             else:
                 await wait_for_root_exit(process)
         except asyncio.CancelledError:
+            if not wait_task.done():
+                wait_task.cancel()
+            for drain_task in drain_tasks:
+                if not drain_task.done():
+                    drain_task.cancel()
             await asyncio.shield(self.terminate_process_group_tree(process_group_id, process, snapshot_by_pid))
             await asyncio.shield(self.recorder.record(request, PROCESS_STATE_REAPED, process_group_id, identity))
             probe.close()

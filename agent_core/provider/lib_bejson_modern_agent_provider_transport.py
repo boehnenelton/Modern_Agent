@@ -1,5 +1,5 @@
 """
-lib_bejson_modern_agent_provider_transport.py | Zero-SDK REST provider transport with header-only auth, query-leak guard, bounded streaming, retry/backoff, and circuit breaker | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+lib_bejson_modern_agent_provider_transport.py | Zero-SDK REST provider transport with header-only auth, query-leak guard, bounded streaming, retry/backoff, and circuit breaker | 10110 | 2026-12-18 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 15ab0e5f-1beb-4859-9309-24fd96335915
 """
 import asyncio
 import json
@@ -11,7 +11,6 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
-from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from agent_core.lib_bejson_modern_agent_errors import (
@@ -37,11 +36,11 @@ if VENDORED_AI_DIRECTORY_PATH.is_dir() and str(VENDORED_AI_DIRECTORY_PATH) not i
 
 import lib_bejson_AI_Core_models as ai_models_module  # noqa: E402
 
-VERSION = 10103
+VERSION = 10110
 LOGGER = logging.getLogger("modern_agent.provider")
 FORBIDDEN_QUERY_PARAM_NAMES = frozenset({"key", "api_key", "apikey", "token", "access_token", "auth", "secret", "password"})
 RETRYABLE_HTTP_STATUS_CODES = frozenset({408, 429, 500, 502, 503, 504})
-DEFAULT_MODEL_NAME = "Gemini_3_6_Flash"
+DEFAULT_MODEL_NAME = "Gemini_3_8_Flash"
 DEFAULT_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
 
 

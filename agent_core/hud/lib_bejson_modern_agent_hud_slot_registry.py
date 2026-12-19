@@ -1,5 +1,5 @@
 """
-lib_bejson_modern_agent_hud_slot_registry.py | Router-backed 9-slot panel registry with collision checks and GATED>STGD>live badges | 10109 | 2026-12-02 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+lib_bejson_modern_agent_hud_slot_registry.py | Router-backed 9-slot panel registry with collision checks and GATED>STGD>live badges | 10110 | 2026-12-18 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 3b6b3b25-03e8-4659-9c23-84fe3e7962d2
 """
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from agent_core.lib_bejson_modern_agent_errors import E_AGENT_HUD_SLOT_COLLISION, AgentError
-from agent_core.primitives.lib_bejson_modern_agent_core_bootstrap import PROJECT_ROOT_PATH
+from agent_core.primitives.lib_bejson_modern_agent_core_bootstrap import PROJECT_ROOT_PATH, core_get_field_map
 from agent_core.registry.lib_bejson_modern_agent_component_router import ComponentRouter
 from agent_core.spi.lib_bejson_modern_agent_hud_interfaces import (
     HudPanelSlotInterface,
@@ -17,8 +17,8 @@ from agent_core.spi.lib_bejson_modern_agent_hud_interfaces import (
     HudSnapshot,
 )
 
-VERSION = 10109
-DEFAULT_SLOTS_MANIFEST = PROJECT_ROOT_PATH / "config" / "hud_slots.104a.bejson"
+VERSION = 10110
+DEFAULT_SLOTS_MANIFEST = PROJECT_ROOT_PATH / "config" / "hud_slots.105a.bejson"
 
 
 @dataclass(frozen=True)
@@ -36,7 +36,7 @@ class SlotDescriptor:
 
 
 class HudSlotRegistry:
-    """Loads config/hud_slots.104a.bejson, validates uniqueness, resolves slots via ComponentRouter."""
+    """Loads config/hud_slots.105a.bejson, validates uniqueness, resolves slots via ComponentRouter."""
 
     def __init__(
         self,
@@ -56,7 +56,12 @@ class HudSlotRegistry:
         if not self.manifest_path.is_file():
             raise AgentError(f"hud slots manifest missing: {self.manifest_path}", E_AGENT_HUD_SLOT_COLLISION)
         doc = json.loads(self.manifest_path.read_text(encoding="utf-8"))
-        cols = {f["name"]: i for i, f in enumerate(doc["Fields"])}
+        if doc.get("Format") != "BEJSON" or doc.get("Format_Version") != "105a":
+            raise AgentError(
+                f"hud slots manifest must be strict BEJSON 105a: {self.manifest_path}",
+                E_AGENT_HUD_SLOT_COLLISION,
+            )
+        cols = core_get_field_map(doc)
         seen_ids = set()
         seen_hotkeys = set()
         descriptors: List[SlotDescriptor] = []

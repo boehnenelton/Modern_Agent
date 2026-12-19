@@ -13,7 +13,7 @@ PROJECT_ROOT_PATH = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT_PATH))
 sys.dont_write_bytecode = True
 
-from agent_core.engines.lib_bejson_modern_agent_ai_core_transport import AICoreProviderTransport, _load_ai_core  # noqa: E402
+from agent_core.provider.lib_bejson_modern_agent_ai_core_transport import AICoreProviderTransport, _load_ai_core  # noqa: E402
 from agent_core.spi.lib_bejson_modern_agent_interfaces import CredentialResolverInterface  # noqa: E402
 
 TEST_KEY = "AIzaSyMockTestKey1234567890"

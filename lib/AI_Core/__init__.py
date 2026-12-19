@@ -4,7 +4,7 @@ Family:          AI_Core
 Module Purpose:  Package entry point for BEJSON 105 Multi-AI Provider Gateway prototypes.
 Architecture:    3-Tier AI Gateway (Dispatcher/Translator -> Pre/Post Gates + Tooling/Parser/Extension Registries -> JIT Key/Rotator/Vault/Clients)
 Version:         2.2.1
-Release_Version: 311
+Release_Version: 320
 Date:            2026-12-04
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
@@ -26,6 +26,18 @@ from lib_bejson_AI_Core_errors import (  # noqa: F401
     ERR_AI_TOOLING_DISABLED,
     ERR_AI_TOOLING_SYSTEM_NOT_FOUND,
 )
+from lib_bejson_AI_Core_canvas_preview import (  # noqa: F401
+    Build_Canvas_Preview_Context,
+    CANVAS_CONTEXT_MARKER,
+    CANVAS_PREVIEW_CONFIG_KEY,
+    Extract_Canvas_Preview_Payload,
+    Inject_Canvas_Preview_Context,
+    Is_Canvas_Preview_Enabled,
+    build_canvas_preview_context,
+    extract_canvas_preview_payload,
+    inject_canvas_preview_context,
+    is_canvas_preview_enabled,
+)
 from lib_bejson_AI_Core_client_base import BaseAIClient  # noqa: F401
 from lib_bejson_AI_Core_client_geminiinteractions import (  # noqa: F401
     Gemini_Interactions_Client,
@@ -40,6 +52,7 @@ from lib_bejson_AI_Core_dispatcher import (  # noqa: F401
     AI_Dispatch,
     AI_Dispatch_Async,
     AI_Dispatcher,
+    Get_Canvas_Preview,
     Get_Interaction_ID,
     Get_Rendered_Output,
     Get_Response_JSON,

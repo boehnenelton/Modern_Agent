@@ -145,8 +145,9 @@ class TestHud03MobileTuiPrefCompliance(unittest.TestCase):
         models = {m.slot_id: m for m in reg.build_view_models(snap)}
         # slot.context_bubble is STGD AND parent subsystem.provider.enabled=False -> GATED wins
         self.assertEqual(models["slot.context_bubble"].telemetry_badge, "GATED")
-        # slot.job_runner is STGD with parent enabled -> STGD
-        self.assertEqual(models["slot.job_runner"].telemetry_badge, "STGD")
+        # slot.subagents is STGD with parent enabled -> STGD; slot.job_runner is promoted active
+        self.assertEqual(models["slot.subagents"].telemetry_badge, "STGD")
+        self.assertTrue(models["slot.job_runner"].telemetry_badge.startswith("J:"))
         # slot.config_gates is active (promoted) with parent enabled -> live badge READ
         self.assertEqual(models["slot.config_gates"].telemetry_badge, "READ")
 

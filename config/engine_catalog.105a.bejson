@@ -1,0 +1,558 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "Engine_Catalog_Entry"
+  ],
+  "Fields": [
+    {
+      "name": "engine_id",
+      "type": "string",
+      "field_uuid": "05e6e4b8-2bd1-4473-9941-d73464fc8763"
+    },
+    {
+      "name": "subsystem",
+      "type": "string",
+      "field_uuid": "8eb3557f-10e4-44e6-9b1d-c22a367817c6"
+    },
+    {
+      "name": "component",
+      "type": "string",
+      "field_uuid": "864ecb0a-d1e1-4eee-9a1b-6f2d436b2b61"
+    },
+    {
+      "name": "class_path",
+      "type": "string",
+      "field_uuid": "31229a10-07fb-4da0-a173-ea5727bbf257"
+    },
+    {
+      "name": "role",
+      "type": "string",
+      "field_uuid": "327b1ca2-1adf-4f07-9ad3-73f8eef3e03d"
+    },
+    {
+      "name": "supported_os",
+      "type": "string",
+      "field_uuid": "f6766bac-248d-4803-9255-fcbec5e73f16"
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "field_uuid": "6d1db17e-fa17-488e-bad1-0ce81b4935a2"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "field_uuid": "89fedb27-733b-4a0c-a39c-be888e3e2124"
+    }
+  ],
+  "Values": [
+    [
+      "3019e9e6-7585-420c-91c0-39e3cdff3d75",
+      "storage.sanitizer.boundary",
+      "storage",
+      "sanitizer",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_sanitizer_boundary.BejsonBoundarySanitizerEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "BEJSON boundary value and row sanitizer engine."
+    ],
+    [
+      "b0326b0c-ceaf-4d79-815f-5459d3498b1f",
+      "storage.digest.sha256",
+      "storage",
+      "row_digest",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_digest_sha256.Sha256RowDigestEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Deterministic SHA-256 row digest engine."
+    ],
+    [
+      "e62e555b-f117-4f8d-8ec9-6f7e9dbfa379",
+      "storage.writer.posix",
+      "storage",
+      "atomic_writer",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_writer_posix.PosixAtomicWriterEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Crash-safe temp-file + POSIX atomic replace writer engine."
+    ],
+    [
+      "a7afb5fb-7a02-4813-8209-4545d656bbf9",
+      "storage.lock.twotier",
+      "storage",
+      "path_lock",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_lock_twotier.TwoTierPidPathLockEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Two-tier async + resilient PID file lock engine."
+    ],
+    [
+      "9fb9547a-e5df-4e82-aa75-8a3e8168fea7",
+      "storage.registry.105a",
+      "storage",
+      "schema_registry",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_registry_105a.Bejson105aSchemaRegistryEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "BEJSON 105a schema registry engine."
+    ],
+    [
+      "ba76eece-7730-4781-b24a-ed7a59d78bd5",
+      "storage.entity.105",
+      "storage",
+      "entity_documents",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_entity_105.Bejson105EntityDocumentEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "BEJSON 105 entity document builder and verifier engine."
+    ],
+    [
+      "190dc58f-201b-448e-99cb-6ab667e67978",
+      "storage.shard.hashchain",
+      "storage",
+      "shard_store",
+      "agent_core.engines.storage.lib_bejson_modern_agent_engine_storage_shard_hashchain.HashChainedShardStoreEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "SHA-256 forward hash-chained multi-shard store engine."
+    ],
+    [
+      "2d492a06-53c7-45ea-ac83-67e80811b7fe",
+      "process.inspector.procfs",
+      "process",
+      "process_inspector",
+      "agent_core.engines.process.lib_bejson_modern_agent_engine_process_inspector_procfs.ProcfsProcessInspectorEngine",
+      "engine",
+      "linux,termux",
+      "active_baseline",
+      "Linux /proc process identity and descendant inspector engine."
+    ],
+    [
+      "ca601c80-3514-4988-97c9-323f375d0587",
+      "process.probe.fd3",
+      "process",
+      "probe_channel",
+      "agent_core.engines.process.lib_bejson_modern_agent_engine_process_probe_fd3.Fd3NullByteProbeChannelEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "fd-3 null-delimited sentinel probe channel engine."
+    ],
+    [
+      "7b5eddb1-6665-415a-9e76-ba46e7555e96",
+      "process.recorder.shard",
+      "process",
+      "process_recorder",
+      "agent_core.engines.process.lib_bejson_modern_agent_engine_process_recorder_shard.ShardProcessRecorderEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "BEJSON shard-backed active process metadata recorder engine."
+    ],
+    [
+      "92fabeda-43ac-4494-9b48-b55e56838918",
+      "process.supervisor.posix",
+      "process",
+      "process_supervisor",
+      "agent_core.engines.process.lib_bejson_modern_agent_engine_process_supervisor_posix.PosixGroupSupervisorEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "POSIX process-group (setsid/killpg) supervisor engine."
+    ],
+    [
+      "54184187-aca0-4e05-95f5-5b5390e27648",
+      "session.fsm.strict",
+      "session",
+      "state_machine",
+      "agent_core.engines.session.lib_bejson_modern_agent_engine_session_fsm_strict.StrictTurnStateMachineEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Strict turn transition and tool-loop bound FSM engine."
+    ],
+    [
+      "8e629bec-6279-4ed1-a0c7-e52735bf6514",
+      "session.audit.wal",
+      "session",
+      "audit_trail",
+      "agent_core.engines.session.lib_bejson_modern_agent_engine_session_audit_wal.WriteAheadShardAuditEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Write-ahead INTENT/COMPLETED audit trail and revert-lock engine."
+    ],
+    [
+      "a84dcda4-39fa-4057-88ff-e20b84ab7e48",
+      "session.manager.sharded",
+      "session",
+      "session_manager",
+      "agent_core.engines.session.lib_bejson_modern_agent_engine_session_manager_sharded.ShardedMultiSessionEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "CAS-protected multi-session BEJSON shard manager engine."
+    ],
+    [
+      "013bef96-8c7b-4e65-bd19-4bc52af6a8fb",
+      "session.reconciler.startup",
+      "session",
+      "reconciler",
+      "agent_core.engines.session.lib_bejson_modern_agent_engine_session_reconciler_startup.StartupIntegrityReconcilerEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Startup lock, INTENT, shard-chain, and orphan reconciler engine."
+    ],
+    [
+      "e50eb40e-26f0-4e71-8c11-41f465f77695",
+      "provider.cred.vault",
+      "provider",
+      "credential_resolver",
+      "agent_core.engines.provider.lib_bejson_modern_agent_engine_provider_cred_vault.SecureEnvVaultCredentialEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "secureenv_file.json vault credential resolver engine."
+    ],
+    [
+      "9490e51d-d7cf-4905-b1e0-f0bf70776b28",
+      "provider.aicore.geminirest",
+      "provider",
+      "provider_transport",
+      "agent_core.engines.provider.lib_bejson_modern_agent_engine_provider_aicore_rest.AiCoreGeminiRestTransportEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "AI_Core Gemini REST transport with key rotation and Context Bubble."
+    ],
+    [
+      "0507a629-5bf7-4b47-a31b-44aee79e74cf",
+      "action.tokens.hmac",
+      "action",
+      "capability_tokens",
+      "agent_core.engines.action.lib_bejson_modern_agent_engine_action_tokens_hmac.HmacSha256CapabilityTokenEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "HMAC-SHA256 single-use capability token minting and verification engine."
+    ],
+    [
+      "e549b390-553e-4d81-afcf-a30abc0a3a95",
+      "action.confirm.threshold",
+      "action",
+      "confirmation_dispatcher",
+      "agent_core.engines.action.lib_bejson_modern_agent_engine_action_confirm_threshold.ThresholdCallbackDispatcherEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Risk-threshold and async callback confirmation dispatcher engine."
+    ],
+    [
+      "b5733a8f-1bf6-4e69-b26c-bbe401559abf",
+      "action.gatekeeper.shlex",
+      "action",
+      "gatekeeper",
+      "agent_core.engines.action.lib_bejson_modern_agent_engine_action_gatekeeper_shlex.ShlexConfinementGatekeeperEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "shlex risk classifier and symlink path confinement gatekeeper engine."
+    ],
+    [
+      "58f40c28-7ed5-4718-83ca-51511fde18d4",
+      "action.containment.envscrub",
+      "action",
+      "containment",
+      "agent_core.engines.action.lib_bejson_modern_agent_engine_action_containment_envscrub.EnvScrubContainmentEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Environment-scrubbing subprocess containment engine."
+    ],
+    [
+      "898c645f-94c6-44db-83fe-915946d064b9",
+      "action.tools.builtin",
+      "action",
+      "tool_executor",
+      "agent_core.engines.action.lib_bejson_modern_agent_engine_action_tools_builtin.BuiltinToolExecutorEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Built-in 34-tool workspace, BEJSON 105/105a, syntax, and checklist executor."
+    ],
+    [
+      "c997abfc-18ce-4caf-bea4-f169dd07b6eb",
+      "event_loop.orchestrator.serial",
+      "event_loop",
+      "orchestrator",
+      "agent_core.engines.event_loop.lib_bejson_modern_agent_engine_event_loop_serial.SerialMultiSessionOrchestratorEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Serial multi-session turn lifecycle and tool-loop orchestrator engine."
+    ],
+    [
+      "08fe7893-91e3-477b-ada2-ae2cd3391370",
+      "provider.stdlib.geminirest",
+      "provider",
+      "provider_transport",
+      "agent_core.engines.provider.lib_bejson_modern_agent_engine_provider_stdlib_rest.StdlibGeminiRestTransportEngine",
+      "fallback",
+      "linux,termux,macos",
+      "standby_fallback",
+      "Zero-AI_Core stdlib urllib Gemini REST fallback transport engine."
+    ],
+    [
+      "e57390ae-4563-4148-9d2e-d048e96875e3",
+      "process.recorder.null",
+      "process",
+      "process_recorder",
+      "agent_core.engines.process.lib_bejson_modern_agent_engine_process_recorder_null.NullProcessRecorderEngine",
+      "fallback",
+      "linux,termux,macos",
+      "standby_fallback",
+      "No-op process recorder engine for disabled or ephemeral runs."
+    ],
+    [
+      "7687ba8f-8be5-4ef4-8abe-be184b3f4d05",
+      "action.tools.cognitive_wrapper",
+      "action",
+      "tool_executor",
+      "agent_core.engines.action.lib_bejson_modern_agent_engine_action_tools_cognitive_wrapper.CognitiveToolExecutorWrapper",
+      "wrapper",
+      "linux,termux,macos",
+      "opt_in_available",
+      "Gatekeeper-wrapped Format 105 Agentic_Cognitive_Core tool executor decorator (real reads/writes, zero stubs)."
+    ],
+    [
+      "9f8e4b02-9ea6-47fd-b109-704576d35951",
+      "provider.transport.aicore_interactions",
+      "provider",
+      "provider_transport",
+      "agent_core.engines.provider.lib_bejson_modern_agent_engine_provider_aicore_interactions.AiCoreInteractionsTransportEngine",
+      "alternate",
+      "linux,termux,macos",
+      "opt_in_available",
+      "AI_Core /v1beta/interactions transport with Modern_Agent session-store chain persistence (tool_loop_enabled=False)."
+    ],
+    [
+      "af244d04-6d78-4c57-a9a2-fc9218f53795",
+      "hud.bus.async_ring",
+      "hud",
+      "telemetry_bus",
+      "agent_core.engines.hud.lib_bejson_modern_agent_engine_hud_bus_async.AsyncRingTelemetryBusEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Bounded thread-safe async ring TelemetryBusEngine with redaction and drop accounting."
+    ],
+    [
+      "701d95bd-61b2-4945-8c99-8c634b73ee94",
+      "hud.renderer.headless_cli",
+      "hud",
+      "renderer_headless",
+      "agent_core.engines.hud.lib_bejson_modern_agent_engine_hud_headless_cli.HeadlessCliHudEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "49-col CLI and NDJSON headless HUD renderer."
+    ],
+    [
+      "164c3a8b-e8ed-4dbf-b422-191392c73436",
+      "hud.renderer.mobile_tuipref",
+      "hud",
+      "renderer_mobile",
+      "agent_core.engines.hud.lib_bejson_modern_agent_engine_hud_mobile_tuipref.MobileTuiPrefHudEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "57-col Mobile TUI-PREF 7-Laws HUD renderer with cbreak input buffer."
+    ],
+    [
+      "f5c4f494-4645-4cad-b290-6c8afdf262e4",
+      "hud.renderer.desktop_decstbm",
+      "hud",
+      "renderer_desktop",
+      "agent_core.engines.hud.lib_bejson_modern_agent_engine_hud_desktop_decstbm.DesktopDecstbmHudEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Stdlib DECSTBM Desktop HUD renderer (>=80 cols, >=12 rows)."
+    ],
+    [
+      "58cf9c28-13d7-4c18-923a-b5932bed4367",
+      "hud.renderer.desktop_textual",
+      "hud",
+      "renderer_desktop_textual",
+      "agent_core.engines.hud.lib_bejson_modern_agent_engine_hud_desktop_textual.DesktopTextualHudEngine",
+      "engine",
+      "linux,termux,macos",
+      "opt_in_available",
+      "Optional Textual Desktop HUD renderer (>=100 cols, textual>=8.0.0)."
+    ],
+    [
+      "b34ef407-26b8-4160-85bd-d3f423efa4de",
+      "hud.slot.placeholder",
+      "hud",
+      "slot_placeholder",
+      "agent_core.engines.hud.slots.lib_bejson_modern_agent_engine_hud_slot_placeholder.PlaceholderSlotEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "PlaceholderSlotEngine for staged or unbuilt HUD panel slots."
+    ],
+    [
+      "2c71d5b1-b075-456b-b3ef-185d3b8e275f",
+      "hud.slot.conversation",
+      "hud",
+      "slot_conversation",
+      "agent_core.engines.hud.slots.lib_bejson_modern_agent_engine_hud_slot_conversation.ConversationSlotEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Conversation slot: turn prompts, responses, and tool timeline."
+    ],
+    [
+      "1fdd3272-0f04-4085-bdcd-7854a0085743",
+      "hud.slot.sessions",
+      "hud",
+      "slot_sessions",
+      "agent_core.engines.hud.slots.lib_bejson_modern_agent_engine_hud_slot_sessions.SessionsSlotEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Sessions slot: in-process switching, TURNS hydration, compact detection."
+    ],
+    [
+      "a0841d16-e31a-4b16-9d45-3dbe6a60ab75",
+      "hud.slot.engine_router",
+      "hud",
+      "slot_engine_router",
+      "agent_core.engines.hud.slots.lib_bejson_modern_agent_engine_hud_slot_engine_router.EngineRouterSlotEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Engine Router slot: catalog health matrix and IDLE-only core swaps."
+    ],
+    [
+      "2e0149c6-9455-45ce-b412-1617dec5c44c",
+      "hud.slot.gatekeeper",
+      "hud",
+      "slot_gatekeeper",
+      "agent_core.engines.hud.slots.lib_bejson_modern_agent_engine_hud_slot_gatekeeper.GatekeeperSlotEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Gatekeeper slot: request-bound y <nonce> confirmation queue."
+    ],
+    [
+      "8969bb7d-56a2-4110-968e-7da158ca4acd",
+      "hud.slot.context_bubble",
+      "hud",
+      "slot_context_bubble",
+      "agent_core.engines.hud.slots.lib_bejson_modern_agent_engine_hud_slot_placeholder.PlaceholderSlotEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Staged Context Bubble slot: 7 allotments + bubble_state.json."
+    ],
+    [
+      "2eed7915-f4de-4c31-a87f-f5388ef07e41",
+      "hud.slot.job_runner",
+      "hud",
+      "slot_job_runner",
+      "agent_core.engines.hud.slots.lib_bejson_modern_agent_engine_hud_slot_placeholder.PlaceholderSlotEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Staged Jobs & Extensions slot."
+    ],
+    [
+      "f1f643c2-9528-46b4-bc37-3ed3e16ebe98",
+      "hud.slot.subagents",
+      "hud",
+      "slot_subagents",
+      "agent_core.engines.hud.slots.lib_bejson_modern_agent_engine_hud_slot_placeholder.PlaceholderSlotEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Staged Subagent Board slot."
+    ],
+    [
+      "90da2ace-d2dc-4cc0-af6b-de1066e903e7",
+      "hud.slot.mfdb_logs",
+      "hud",
+      "slot_mfdb_logs",
+      "agent_core.engines.hud.slots.lib_bejson_modern_agent_engine_hud_slot_placeholder.PlaceholderSlotEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Staged MFDB 1.40/1.31 Shards & Logs slot."
+    ],
+    [
+      "c5e4e758-a316-4ef8-81e7-d08ecbefbef4",
+      "hud.slot.config_gates",
+      "hud",
+      "slot_config_gates",
+      "agent_core.engines.hud.slots.lib_bejson_modern_agent_engine_hud_slot_config_gates.ConfigGatesSlotEngine",
+      "engine",
+      "linux,termux,macos",
+      "active_baseline",
+      "Config Gates slot: read-only redacted gate inspector."
+    ],
+    [
+      "d402550d-b783-42c0-bc3d-dd166e365976",
+      "hud.wrap.session",
+      "session",
+      "session_manager",
+      "agent_core.engines.hud.wrappers.lib_bejson_modern_agent_engine_hud_wrap_session.SessionTelemetryWrapper",
+      "wrapper",
+      "linux,termux,macos",
+      "opt_in_available",
+      "Failure-proof HUD telemetry wrapper for SessionManagerInterface."
+    ],
+    [
+      "283dd84a-a1b0-459a-a13d-5807302c902c",
+      "hud.wrap.provider",
+      "provider",
+      "provider_transport",
+      "agent_core.engines.hud.wrappers.lib_bejson_modern_agent_engine_hud_wrap_provider.ProviderTelemetryWrapper",
+      "wrapper",
+      "linux,termux,macos",
+      "opt_in_available",
+      "Failure-proof HUD telemetry wrapper for ProviderTransportInterface."
+    ],
+    [
+      "236c6748-cc7f-46a6-8a57-f608a344edf3",
+      "hud.wrap.tool",
+      "action",
+      "tool_executor",
+      "agent_core.engines.hud.wrappers.lib_bejson_modern_agent_engine_hud_wrap_tool.ToolTelemetryWrapper",
+      "wrapper",
+      "linux,termux,macos",
+      "opt_in_available",
+      "Failure-proof HUD telemetry wrapper for ToolExecutorInterface."
+    ],
+    [
+      "ed7f30f2-dc4d-483c-9204-257cb6d0c111",
+      "hud.wrap.orchestrator",
+      "event_loop",
+      "orchestrator",
+      "agent_core.engines.hud.wrappers.lib_bejson_modern_agent_engine_hud_wrap_orchestrator.OrchestratorTelemetryWrapper",
+      "wrapper",
+      "linux,termux,macos",
+      "opt_in_available",
+      "Failure-proof HUD telemetry wrapper for OrchestratorInterface."
+    ]
+  ]
+}

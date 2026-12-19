@@ -4,7 +4,7 @@ shard_writer.py | Per-session append shards: row cap, seal, hash chain, blob spi
 import hashlib
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import List, Optional
+from typing import List
 
 from agent_core.lib_bejson_modern_agent_errors import (
     E_AGENT_SHARD_CHAIN_BROKEN, E_AGENT_SHARD_SEAL_VIOLATION, AgentError,

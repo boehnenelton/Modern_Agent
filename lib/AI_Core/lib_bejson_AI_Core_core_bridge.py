@@ -6,7 +6,7 @@ Module Purpose:  The single point where AI_Core touches the main Core family. Co
                  map, add record). Nothing else in AI_Core opens a BEJSON file directly.
 Architecture:    AI_Core depends on Core for BEJSON data handling; Core never depends on AI_Core.
 Version:         3.0.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-11-22
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
@@ -212,8 +212,8 @@ def core_chunk_create(
     exclude_dirs: Optional[List[str]] = None,
     package_version: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """Generate a Chunked-104a document via Core chunking."""
-    return _chunking.bejson_core_chunking_create_chunked_104(
+    """Generate a Chunked-105a document via Core chunking."""
+    return _chunking.bejson_core_chunking_create_chunked_105a(
         str(target_dir),
         version=version,
         extensions=extensions,

@@ -38,14 +38,14 @@ class TestTaxonomyMigrationParity(unittest.TestCase):
                 f"{key} still points to legacy shim path: {path}",
             )
 
-    def test_engine_catalog_and_baseline_profile_exist_and_are_valid_104a(self) -> None:
-        catalog = json.loads((PROJECT_ROOT / "config" / "engine_catalog.104a.bejson").read_text(encoding="utf-8"))
+    def test_engine_catalog_and_baseline_profile_exist_and_are_valid_105a(self) -> None:
+        catalog = json.loads((PROJECT_ROOT / "config" / "engine_catalog.105a.bejson").read_text(encoding="utf-8"))
         self.assertEqual(catalog["Format"], "BEJSON")
-        self.assertEqual(catalog["Format_Version"], "104a")
+        self.assertEqual(catalog["Format_Version"], "105a")
         self.assertGreaterEqual(len(catalog["Values"]), 25)
 
-        profile = json.loads((PROJECT_ROOT / "config" / "profiles" / "baseline_v1.104a.bejson").read_text(encoding="utf-8"))
-        self.assertEqual(profile["Format_Version"], "104a")
+        profile = json.loads((PROJECT_ROOT / "config" / "profiles" / "baseline_v1.105a.bejson").read_text(encoding="utf-8"))
+        self.assertEqual(profile["Format_Version"], "105a")
         self.assertEqual(len(profile["Values"]), 23)
 
     def test_modular_config_engine_setting_legacy_alias_fallback(self) -> None:

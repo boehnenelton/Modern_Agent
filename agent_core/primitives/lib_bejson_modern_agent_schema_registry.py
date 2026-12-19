@@ -1,5 +1,5 @@
 """
-schema_registry.py | Loader for config/schema_registry.104a.bejson (single canonical entity/field registry) | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+schema_registry.py | Loader for config/schema_registry.105a.bejson (single canonical entity/field registry) | 10110 | 2026-12-18 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | b8813ab2-c94d-45b5-8ef4-9d291e7718cc
 """
 from pathlib import Path
 from typing import Dict, List
@@ -9,8 +9,8 @@ from agent_core.primitives.lib_bejson_modern_agent_core_bootstrap import (
     PROJECT_ROOT_PATH, core_get_field_map, core_load_file,
 )
 
-VERSION = 10102
-DEFAULT_REGISTRY_PATH = PROJECT_ROOT_PATH / "config" / "schema_registry.104a.bejson"
+VERSION = 10110
+DEFAULT_REGISTRY_PATH = PROJECT_ROOT_PATH / "config" / "schema_registry.105a.bejson"
 
 
 class SchemaRegistry:

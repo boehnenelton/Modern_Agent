@@ -4,7 +4,7 @@ Family:          AI_Extensions
 Module Purpose:  Native BEJSON 105 Agentic_Cognitive_Core MFDB adapter with UUIDAliasIndex, F14 object coercion,
                  ConnectionGraph orphan-edge cleanup, prompt-injection sanitization, and fail-closed gate loader.
 Version:         2.1.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-11-30
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
@@ -51,7 +51,7 @@ _SECRET_RE = re.compile(r"AIza[0-9A-Za-z_\-]{20,}")
 
 COGNITIVE_GATE_FILENAMES: Tuple[str, ...] = (
     "cognitive_core_gate.105a.bejson",
-    "cognitive_core_gate.104a.bejson",
+    "cognitive_core_gate.105a.bejson",
 )
 
 ENTITY_ALIAS_FIELDS: Dict[str, str] = {
@@ -69,7 +69,7 @@ ENTITY_ALIAS_FIELDS: Dict[str, str] = {
 
 COGNITIVE_GATE_DEFAULTS: Dict[str, Any] = {
     "enabled": False,
-    "manifest_path": "data/cognitive/104a.mfdb.bejson",
+    "manifest_path": "data/cognitive/105a.mfdb.bejson",
     "active_agent_id": "AGT-001",
     "strict_fk_writes": True,
     "strict_object_schema": True,

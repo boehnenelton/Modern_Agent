@@ -8,7 +8,7 @@ Module Purpose:  Dynamic System Instruction compiler and affective (temper) engi
                  (evaluate_temper_delta, step_temper, get_temper_descriptor) for ext_persona_depth
                  when Persona_Depth_Enabled is True. Stdlib only.
 Version:         2.0.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-12-04
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

@@ -4,7 +4,7 @@ Family:          AI_Extensions
 Module Purpose:  Post-stage plugin (priority 60, after post_think_stripper at 50): commits <cognitive_episode>
                  tags via mfdb_core_add_entity_record_105 and appends an AuditLog WRITE entry.
 Version:         1.0.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-11-30
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

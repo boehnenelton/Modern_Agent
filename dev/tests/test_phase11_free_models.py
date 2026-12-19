@@ -62,17 +62,17 @@ class FilterTests(unittest.TestCase):
 class PullTests(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
-        self.out = self.tmp / "sub" / "free.104a.bejson"
+        self.out = self.tmp / "sub" / "free.105a.bejson"
 
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
-    def test_writes_valid_104a_document(self):
+    def test_writes_valid_105a_document(self):
         result = pull_free_models(self.out, fetcher=serve(SAMPLE))
         self.assertEqual((result["free_count"], result["total_models"]), (2, 9))
         document = json.loads(self.out.read_text())
-        self.assertEqual((document["Format"], document["Format_Version"], document["Free_Count"]), ("BEJSON", "104a", 2))
-        self.assertTrue(all(len(row) == len(document["Fields"]) for row in document["Values"]))
+        self.assertEqual((document["Format"], document["Format_Version"], document["Free_Count"]), ("BEJSON", "105a", 2))
+        self.assertTrue(all(len(row) == len(document["Fields"]) + 1 for row in document["Values"]))
         self.assertEqual(list(self.out.parent.glob("*.tmp")), [])
 
     def test_bad_json_and_bad_shape_write_nothing(self):

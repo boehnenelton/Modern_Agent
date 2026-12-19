@@ -1,5 +1,5 @@
 """
-lib_bejson_modern_agent_engine_hud_desktop_textual.py | Optional Textual Desktop HUD renderer (>=100 cols, textual>=8.0.0 / pin 8.2.8, Policy 8.1 TCSS) | 10109 | 2026-12-03 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+lib_bejson_modern_agent_engine_hud_desktop_textual.py | Optional Textual Desktop HUD renderer (>=100 cols, textual>=8.0.0 / pin 8.2.8, Policy 8.1 TCSS) | 10109 | 2026-12-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 61e51a5b-aeca-4479-b137-559b418b58c0
 """
 from __future__ import annotations
 
@@ -15,8 +15,8 @@ from agent_core.lib_bejson_modern_agent_constants import (
     HUD_STATE_DISPLAY_MAP,
     HUD_TEXTUAL_MIN_VERSION,
     HUD_VIEWPORT_DESKTOP_TEXTUAL,
-    HUD_VIEWPORT_MOBILE,
 )
+from agent_core.hud.lib_bejson_modern_agent_slash_commands import parse_operator_slash_command
 from agent_core.spi.lib_bejson_modern_agent_hud_interfaces import (
     HudCommand,
     HudEngineInterface,
@@ -161,26 +161,7 @@ class DesktopTextualHudEngine(HudEngineInterface):
         if snap is not None and snap.pending_confirmation is not None and not text.startswith("/"):
             return HudCommand("confirm_decision", {"raw_input": text})
         if text.startswith("/"):
-            parts = text.split()
-            cmd = parts[0].lower()
-            if cmd == "/exit":
-                return HudCommand("quit", {})
-            if cmd == "/thinking":
-                return HudCommand("toggle_thinking", {})
-            if cmd == "/clear":
-                return HudCommand("clear_transcript", {})
-            if cmd == "/hud":
-                target = parts[1].lower() if len(parts) > 1 else HUD_VIEWPORT_MOBILE
-                return HudCommand("switch_viewport", {"target": target})
-            if cmd == "/engines":
-                return HudCommand("select_slot", {"slot_id": "slot.engine_router"})
-            if cmd == "/sessions":
-                return HudCommand("select_slot", {"slot_id": "slot.sessions"})
-            if cmd == "/config":
-                return HudCommand("select_slot", {"slot_id": "slot.config_gates"})
-            if cmd == "/slots":
-                return HudCommand("refresh", {})
-        sid = snap.active_session_uuid if snap is not None else ""
+            return parse_operator_slash_command(text, snap)
         return HudCommand("prompt", {"text": text, "session_uuid": sid})
 
     def _build_textual_app(self, initial_snapshot: HudSnapshot) -> Any:

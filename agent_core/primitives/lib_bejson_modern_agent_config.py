@@ -1,5 +1,5 @@
 """
-lib_bejson_modern_agent_config.py | Modular config loader: flat setting rows, subsystem/component enable booleans, implementation paths | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+lib_bejson_modern_agent_config.py | Strict BEJSON 105a modular config loader: typed primitive setting rows, subsystem/component enable booleans, implementation paths | 10110 | 2026-12-18 | Elton Boehnen - boehnenelton2024@gmail.com - boehnenelton2024.pages.dev - github.com/boehnenelton | 61e928c6-9d2e-49e5-a423-7e5b4d557e8f
 Setting names: subsystem.<subsystem>.enabled | component.<subsystem>.<component>.enabled | component.<subsystem>.<component>.implementation
 """
 import json
@@ -7,18 +7,20 @@ from pathlib import Path
 from typing import Any, Dict, Mapping, Optional
 
 from agent_core.lib_bejson_modern_agent_constants import (
-    GATE_DISCRIMINATOR_FIELD, KNOWN_DISCRIMINATORS, get_gate_descriptor,
+    get_gate_descriptor,
 )
 from agent_core.lib_bejson_modern_agent_errors import (
     E_AGENT_HUD_CAPABILITY_UNSUPPORTED, EXIT_SCHEMA_VALIDATION_FAILURE, AgentError,
 )
-from agent_core.primitives.lib_bejson_modern_agent_core_bootstrap import PROJECT_ROOT_PATH, core_get_field_map, core_load_file
+from agent_core.primitives.lib_bejson_modern_agent_core_bootstrap import (
+    PROJECT_ROOT_PATH, core_get_field_map, core_load_file,
+)
 
-VERSION = 10107
+VERSION = 10110
 DEFAULT_CONFIG_PATH = PROJECT_ROOT_PATH / "config" / "config.json"
 ALLOW_PREFIXES_SETTING = "component_import_allow_prefixes"
 
-LEGACY_KEY_ALIASES: Dict[str, str] = {
+ENGINE_SETTING_KEY_MAP: Dict[str, str] = {
     "engine.storage.shard_hashchain.row_cap": "shard_row_cap",
     "engine.session.manager_sharded.payload_inline_cap": "payload_inline_cap",
     "engine.session.fsm_strict.max_tool_iterations": "max_tool_iterations_per_turn",
@@ -46,6 +48,41 @@ LEGACY_KEY_ALIASES: Dict[str, str] = {
 }
 
 
+def decode_setting_value(raw_value: Any, value_type: str) -> Any:
+    """Decode a strict BEJSON 105a typed primitive setting value."""
+    if not isinstance(raw_value, str):
+        raise ValueError(f"105a setting_value must be string, got {type(raw_value).__name__}")
+    if value_type == "string":
+        return raw_value
+    if value_type == "integer":
+        return int(raw_value)
+    if value_type == "number":
+        return float(raw_value)
+    if value_type == "boolean":
+        lowered = raw_value.strip().lower()
+        if lowered == "true":
+            return True
+        if lowered == "false":
+            return False
+        raise ValueError(f"invalid boolean setting value: {raw_value!r}")
+    if value_type == "json":
+        return json.loads(raw_value)
+    raise ValueError(f"unsupported setting_value_type: {value_type!r}")
+
+
+def encode_setting_value(value: Any) -> tuple:
+    """Encode a Python value into (setting_value_type, setting_value_string) for BEJSON 105a."""
+    if isinstance(value, bool):
+        return ("boolean", "true" if value else "false")
+    if isinstance(value, int):
+        return ("integer", str(value))
+    if isinstance(value, float):
+        return ("number", str(value))
+    if isinstance(value, str):
+        return ("string", value)
+    return ("json", json.dumps(value, separators=(",", ":")))
+
+
 class ModularConfig:
     def __init__(self, settings: Mapping[str, Any],
                  discriminators: Optional[Mapping[str, str]] = None):
@@ -57,22 +94,36 @@ class ModularConfig:
         document = core_load_file(str(config_path))
         if document is None:
             raise AgentError(f"config unreadable: {config_path}", EXIT_SCHEMA_VALIDATION_FAILURE)
+        if document.get("Format") != "BEJSON" or document.get("Format_Version") != "105a":
+            raise AgentError(
+                f"config must be strict BEJSON 105a (got {document.get('Format_Version')!r}): {config_path}",
+                EXIT_SCHEMA_VALIDATION_FAILURE,
+            )
         field_map = core_get_field_map(document)
+        if "setting_value_type" not in field_map:
+            raise AgentError(
+                f"105a config missing required setting_value_type field: {config_path}",
+                EXIT_SCHEMA_VALIDATION_FAILURE,
+            )
         name_column = field_map["setting_name"]
+        type_column = field_map["setting_value_type"]
         value_column = field_map["setting_value"]
         discriminator_column = field_map.get("discriminator")
 
         settings: Dict[str, Any] = {}
         discriminators: Dict[str, str] = {}
-        for row in document["Values"]:
-            name = str(row[name_column])
-            settings[name] = row[value_column]
-            if discriminator_column is not None and len(row) > discriminator_column and row[discriminator_column]:
-                discriminators[name] = str(row[discriminator_column])
-            else:
-                desc = get_gate_descriptor(name)
-                if desc is not None:
-                    discriminators[name] = desc.discriminator
+        try:
+            for row in document["Values"]:
+                name = str(row[name_column])
+                settings[name] = decode_setting_value(row[value_column], str(row[type_column]))
+                if discriminator_column is not None and len(row) > discriminator_column and row[discriminator_column]:
+                    discriminators[name] = str(row[discriminator_column])
+                else:
+                    desc = get_gate_descriptor(name)
+                    if desc is not None:
+                        discriminators[name] = desc.discriminator
+        except (ValueError, TypeError, json.JSONDecodeError) as exc:
+            raise AgentError(f"config value decode failed: {exc}", EXIT_SCHEMA_VALIDATION_FAILURE) from exc
         return cls(settings, discriminators=discriminators)
 
     def get(self, setting_name: str, default: Optional[Any] = None) -> Any:
@@ -113,12 +164,11 @@ class ModularConfig:
     def component_implementation(self, subsystem_name: str, component_name: str) -> str:
         return str(self._settings.get(f"component.{subsystem_name}.{component_name}.implementation", ""))
 
-
     def get_engine_setting(self, canonical_key: str, default: Optional[Any] = None) -> Any:
         """Read canonical engine.<subsys>.<strategy>.<param> key with legacy flat-key fallback."""
         if canonical_key in self._settings:
             return self._settings[canonical_key]
-        legacy_key = LEGACY_KEY_ALIASES.get(canonical_key)
+        legacy_key = ENGINE_SETTING_KEY_MAP.get(canonical_key)
         if legacy_key and legacy_key in self._settings:
             return self._settings[legacy_key]
         return default
@@ -145,13 +195,28 @@ class ModularConfig:
         document = core_load_file(str(overlay_path))
         if document is None:
             raise AgentError(f"overlay unreadable: {overlay_path}", EXIT_SCHEMA_VALIDATION_FAILURE)
+        if document.get("Format") != "BEJSON" or document.get("Format_Version") != "105a":
+            raise AgentError(
+                f"overlay must be strict BEJSON 105a (got {document.get('Format_Version')!r}): {overlay_path}",
+                EXIT_SCHEMA_VALIDATION_FAILURE,
+            )
         field_map = core_get_field_map(document)
         name_col = field_map["setting_name"]
         val_col = field_map["setting_value"]
+        type_col = field_map.get("setting_value_type")
         merged = dict(self._settings)
         for row in document["Values"]:
             key = str(row[name_col])
-            merged[key] = self._coerce_overlay_value(key, merged.get(key), row[val_col])
+            raw_val = row[val_col]
+            if type_col is not None:
+                try:
+                    raw_val = decode_setting_value(raw_val, str(row[type_col]))
+                except (ValueError, TypeError, json.JSONDecodeError) as exc:
+                    raise AgentError(
+                        f"overlay value decode failed for {key!r}: {exc}",
+                        E_AGENT_HUD_CAPABILITY_UNSUPPORTED,
+                    ) from exc
+            merged[key] = self._coerce_overlay_value(key, merged.get(key), raw_val)
         return ModularConfig(merged, discriminators=self._discriminators)
 
     @staticmethod

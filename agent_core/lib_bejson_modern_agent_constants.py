@@ -1,10 +1,10 @@
 """
-lib_bejson_modern_agent_constants.py | Centralized constants, defaults, and configuration gate discriminators | 10107 | 2026-12-03 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 25d9086b-56e4-4690-aea8-663a27b9b3ae
+lib_bejson_modern_agent_constants.py | Centralized constants, defaults, and configuration gate discriminators | 10110 | 2026-12-18 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 9b273a74-5c39-4ee5-84aa-8a8a37cf8470
 """
 from dataclasses import dataclass
-from typing import Any, Dict, FrozenSet, Mapping, Optional, Tuple
+from typing import Dict, FrozenSet, Optional, Tuple
 
-VERSION = 10107
+VERSION = 10110
 RELATIONAL_ID = "e56e2ad2-b2ed-454f-ba2a-3517ea8bd850"
 
 # ==============================================================================
@@ -62,7 +62,7 @@ RETRYABLE_HTTP_STATUS_CODES: FrozenSet[int] = frozenset({408, 429, 500, 502, 503
 DEFAULT_PROVIDER_AUTH_HEADER_NAME = "x-goog-api-key"
 DEFAULT_PROVIDER_CREDENTIAL_KEY_REFERENCE = "GEMINI_KEY_1"
 DEFAULT_PROVIDER_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
-DEFAULT_PROVIDER_MODEL_NAME = "Gemini_3_6_Flash"
+DEFAULT_PROVIDER_MODEL_NAME = "Gemini_3_8_Flash"
 DEFAULT_PROVIDER_AI_CORE_PROVIDER = "geminirest"
 DEFAULT_PROVIDER_TOOL_CHANNEL = "native"
 
@@ -441,7 +441,7 @@ def get_gates_by_discriminator(discriminator: str) -> Dict[str, GateDescriptor]:
 # SECTION 7: TIER 7 HUD (Rev 4)
 # ==============================================================================
 
-PROJECT_VERSION = "10109"                  # single source for HUD version tag; repo sync PR 4 (D8)
+PROJECT_VERSION = "10110"                  # single source for HUD version tag; repo sync PR 4 (D8)
 
 HUD_MOBILE_MAX_COLS = 53
 HUD_SUBMENU_FRAME_COLS = 44                # D5: fixed outer frame within 30-46 law
