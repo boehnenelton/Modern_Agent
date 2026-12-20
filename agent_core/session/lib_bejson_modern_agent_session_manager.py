@@ -1,7 +1,8 @@
 """
-lib_bejson_modern_agent_session_manager.py | Multi-session concurrency, CAS context swaps, turn commits, and revert enforcement | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+lib_bejson_modern_agent_session_manager.py | Multi-session concurrency, CAS context swaps, turn commits, and revert enforcement | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 684cce77-0975-4290-a3cd-7fc7a9a04977
 """
 import asyncio
+import logging
 import os
 import uuid
 from datetime import datetime, timezone
@@ -21,12 +22,13 @@ from agent_core.primitives.lib_bejson_modern_agent_path_lock import TwoTierPathL
 from agent_core.session.lib_bejson_modern_agent_audit_trail import AuditTrailManager
 from agent_core.session.lib_bejson_modern_agent_state_machine import StateMachineValidator
 from agent_core.spi.lib_bejson_modern_agent_interfaces import (
-    AGENT_STATE_IDLE, AuditCompletionRequest, AuditIntentRequest,
+    AGENT_STATE_IDLE, AGENT_STATE_TERMINATED, AuditCompletionRequest, AuditIntentRequest,
     ProcessInspectorInterface, SchemaRegistryInterface,
     SessionManagerInterface, SessionStateContext, ShardStoreInterface,
     TurnRequest,
 )
 
+LOGGER = logging.getLogger("modern_agent.session")
 VERSION = 10102
 SESSION_REGISTRY_ENTITY = "session_registry"
 TURNS_SHARD_KIND = "TURNS"
@@ -168,13 +170,25 @@ class MultiSessionManager(SessionManagerInterface):
 
             self._session_contexts[session_uuid] = updated
 
+    def release_session(self, session_uuid: str) -> None:
+        """Evict cached in-memory locks/contexts/shard-pointers for a terminated session."""
+        self._session_contexts.pop(session_uuid, None)
+        self._session_locks.pop(session_uuid, None)
+        if hasattr(self.state_machine, "reset_session"):
+            self.state_machine.reset_session(session_uuid)
+        if hasattr(self.shard_store, "release_session"):
+            self.shard_store.release_session(session_uuid)
+
     async def transition_state(self, session_uuid: str, target_state: str) -> SessionStateContext:
         """Validates and applies a state transition."""
         current = self.get_session(session_uuid)
         self.state_machine.validate_transition(session_uuid, current.state_enum, target_state)
         new_ctx = current.with_updates(state_enum=target_state)
         await self.swap_context(current, new_ctx)
-        return self.get_session(session_uuid)
+        updated = self.get_session(session_uuid)
+        if target_state == AGENT_STATE_TERMINATED:
+            self.release_session(session_uuid)
+        return updated
 
     def _get_turn_ancestry_path(self, session_uuid: str, head_uuid: str, target_parent_uuid: str) -> List[str]:
         """Collect list of turn_uuids along the path from head backward to target_parent_uuid."""
@@ -288,6 +302,6 @@ class MultiSessionManager(SessionManagerInterface):
         for row in registry_doc.get("Values", []):
             try:
                 sessions.append(self.get_session(row[0]))
-            except AgentError:
-                pass
+            except AgentError as exc:
+                LOGGER.warning("skipping unreadable session %s in registry: %s", row[0], exc)
         return sessions

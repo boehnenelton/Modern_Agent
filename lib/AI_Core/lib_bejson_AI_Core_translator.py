@@ -20,7 +20,7 @@ import logging
 import json
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 _CURRENT_MODULE_DIR = Path(__file__).resolve().parent
 if str(_CURRENT_MODULE_DIR) not in sys.path:

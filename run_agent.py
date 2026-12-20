@@ -1,5 +1,5 @@
 """
-run_agent.py | Modern Agent launcher: --version --register --config --list-engines --reset --yes --pull-free-models --prompt --hud --hud-format --alt-screen --hud-replay --strict-hud | 10110 | 2026-12-19 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 9137b5d1-fab0-40fe-a5f3-e8acddaa58f8
+run_agent.py | Modern Agent launcher: --version --register --config --list-engines --reset --yes --pull-free-models --prompt --hud --hud-format --alt-screen --hud-replay --strict-hud | 10110 | 2026-12-19 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 9a14628d-bbbf-4654-91bc-00636c29b3a8
 Exit codes: 0 success, 10 path/picker failure, 20 environment (credentials/replay/strict-hud) failure, 30 schema/config validation failure.
 """
 import argparse
@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-from typing import Optional
+from typing import Sequence, Optional
 
 SCRIPT_PATH = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_PATH))
@@ -21,7 +21,7 @@ from agent_core import lib_bejson_modern_agent_errors as errors  # noqa: E402
 from agent_core.primitives.lib_bejson_modern_agent_config import ModularConfig  # noqa: E402
 
 PROJECT_VERSION = constants.PROJECT_VERSION
-PACKAGE_VERSION = "138"
+PACKAGE_VERSION = "142"
 COLUMNS = 49
 LOGGER = logging.getLogger("modern_agent.run")
 SECRET_MARKERS = ("key", "token", "secret", "password")
@@ -367,7 +367,7 @@ def show_engines(config: ModularConfig) -> int:
 converse = run_conversation
 
 
-def main(argv=None) -> int:
+def main(argv: Optional[Sequence[str]] = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s", stream=sys.stderr)
     parser = argparse.ArgumentParser(
         description="Modern Agent launcher",
@@ -434,6 +434,13 @@ def main(argv=None) -> int:
     except errors.AgentError as agent_error:
         print(f"Agent error {agent_error.code}: {agent_error}")
         return exit_code_for(agent_error, strict_hud=arguments.strict_hud)
+    except KeyboardInterrupt:
+        print("Interrupted.")
+        return 130
+    except Exception as unexpected_error:
+        LOGGER.exception("unhandled runtime error in run_agent.main")
+        print(f"Unexpected internal error ({type(unexpected_error).__name__}). Check logs for details.")
+        return errors.EXIT_ENVIRONMENT_FAILURE
 
 
 if __name__ == "__main__":

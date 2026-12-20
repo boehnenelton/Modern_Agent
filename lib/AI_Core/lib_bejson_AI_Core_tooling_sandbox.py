@@ -546,7 +546,8 @@ class SandboxToolingSystem(BaseToolingSystem):
         if not target.is_file():
             return {"ok": False, "error": f"File not found: {zone}/{rel_path}"}
         size = target.stat().st_size
-        raw_text = target.read_bytes()[: self.guard.max_read_bytes].decode("utf-8", errors="replace")
+        with target.open("rb") as _fh:
+            raw_text = _fh.read(self.guard.max_read_bytes).decode("utf-8", errors="replace")
         lines = raw_text.splitlines()
         start_line = max(1, int(args.get("start_line") or 1))
         end_line = int(args.get("end_line") or len(lines))
@@ -597,7 +598,8 @@ class SandboxToolingSystem(BaseToolingSystem):
         for entry in files:
             try:
                 target = self.guard.resolve_zone_path(entry["zone"], entry["path"], "read")
-                text = target.read_bytes()[: self.guard.max_read_bytes].decode("utf-8", errors="replace")
+                with target.open("rb") as _fh:
+                    text = _fh.read(self.guard.max_read_bytes).decode("utf-8", errors="replace")
                 for line_no, line in enumerate(text.splitlines(), 1):
                     if query in line.lower():
                         matches.append({

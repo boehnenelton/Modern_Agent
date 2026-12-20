@@ -5,6 +5,7 @@ Source is GET /api/v1/models (the data behind the website's model list); no key 
 """
 import json
 import logging
+import random
 import time
 import urllib.error
 import urllib.request
@@ -115,13 +116,19 @@ def pull_free_models(output_path: Path, url: str = OPENROUTER_MODELS_URL, fetche
             raise
         except urllib.error.HTTPError as http_error:
             last_error = http_error
-            if http_error.code not in (408, 429, 500, 502, 503, 504):
-                raise AgentError(f"models endpoint returned HTTP {http_error.code}", E_AGENT_FREE_MODELS_FETCH_FAILED) from http_error
+            status_code = http_error.code
+            try:
+                http_error.close()
+            except OSError:
+                pass
+            if status_code not in (408, 429, 500, 502, 503, 504):
+                raise AgentError(f"models endpoint returned HTTP {status_code}", E_AGENT_FREE_MODELS_FETCH_FAILED) from http_error
         except (urllib.error.URLError, TimeoutError, OSError) as network_error:
             last_error = network_error
         LOGGER.warning("model list fetch failed (attempt %s of %s): %s", attempt + 1, max_attempts, type(last_error).__name__)
         if attempt + 1 < max_attempts:
-            time.sleep(backoff_seconds * (2 ** attempt))
+            base_delay = backoff_seconds * (2 ** attempt)
+            time.sleep(base_delay + random.uniform(0.0, base_delay * 0.25))
     else:
         raise AgentError(f"could not fetch the model list: {type(last_error).__name__}", E_AGENT_FREE_MODELS_FETCH_FAILED) from last_error
     try:

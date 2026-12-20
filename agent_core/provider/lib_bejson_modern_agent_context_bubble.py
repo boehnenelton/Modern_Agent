@@ -6,6 +6,8 @@ from __future__ import annotations
 import logging
 import sys
 from pathlib import Path
+
+from agent_core.primitives.lib_bejson_modern_agent_atomic_writer import atomic_replace_file_content
 from typing import Any, Dict, Optional
 
 from agent_core.lib_bejson_modern_agent_errors import (
@@ -290,7 +292,7 @@ def setup_modern_agent_context_bubble(
     # 2. Materialize Core Necessity Instructions markdown if absent
     core_necessities_path = resolved_context_dir / CORE_NECESSITY_FILENAME
     if not core_necessities_path.is_file():
-        core_necessities_path.write_text(DEFAULT_CORE_NECESSITY_INSTRUCTIONS, encoding="utf-8")
+        atomic_replace_file_content(core_necessities_path, DEFAULT_CORE_NECESSITY_INSTRUCTIONS.encode("utf-8"))
 
     # 3. Register standard AI_Core allotments + Modern Agent core_necessity_instructions & built-in profile
     allotments_module.register_builtin_allotments()

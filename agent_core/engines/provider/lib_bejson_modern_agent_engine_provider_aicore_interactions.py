@@ -7,6 +7,8 @@ import asyncio
 import json
 import logging
 from pathlib import Path
+
+from agent_core.primitives.lib_bejson_modern_agent_atomic_writer import atomic_replace_file_content
 from typing import Any, Dict, List, Optional
 
 from agent_core.provider.lib_bejson_modern_agent_ai_core_transport import AICoreProviderTransport
@@ -57,22 +59,21 @@ class AiCoreInteractionsTransportEngine(EngineLifecycleMixin, AICoreProviderTran
         return target_dir / "interactions_chain_state.json"
 
     def load_chain_state(self, session_key: str) -> Dict[str, Any]:
-        p = self._chain_state_path(session_key)
-        if not p.is_file():
+        state_path = self._chain_state_path(session_key)
+        if not state_path.is_file():
             return {"previous_interaction_id": None, "effective_model": self.model_name, "turn_count": 0}
         try:
-            data = json.loads(p.read_text(encoding="utf-8"))
+            data = json.loads(state_path.read_text(encoding="utf-8"))
             if isinstance(data, dict):
                 return data
-        except Exception:
-            pass
+            LOGGER.warning("interactions chain state %s is not a JSON object; resetting", state_path.name)
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            LOGGER.warning("failed to read interactions chain state %s: %s", state_path.name, type(exc).__name__)
         return {"previous_interaction_id": None, "effective_model": self.model_name, "turn_count": 0}
 
     def save_chain_state(self, session_key: str, state: Dict[str, Any]) -> None:
-        p = self._chain_state_path(session_key)
-        tmp = p.with_suffix(".tmp")
-        tmp.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        tmp.replace(p)
+        state_path = self._chain_state_path(session_key)
+        atomic_replace_file_content(state_path, (json.dumps(state, indent=2, sort_keys=True) + "\n").encode("utf-8"))
 
     def clear_chain_state(self, session_key: str) -> None:
         self.save_chain_state(session_key, {"previous_interaction_id": None, "effective_model": self.model_name, "turn_count": 0})

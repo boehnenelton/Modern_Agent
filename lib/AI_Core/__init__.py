@@ -3,12 +3,12 @@ Library:         __init__.py
 Family:          AI_Core
 Module Purpose:  Package entry point for BEJSON 105 Multi-AI Provider Gateway prototypes.
 Architecture:    3-Tier AI Gateway (Dispatcher/Translator -> Pre/Post Gates + Tooling/Parser/Extension Registries -> JIT Key/Rotator/Vault/Clients)
-Version:         2.2.1
+Version:         2.2.2
 Release_Version: 320
-Date:            2026-12-04
+Date:            2026-12-18
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   96e6952e-8cdd-447f-8c5f-8cd0a0c57f21
+RELATIONAL_ID:   fdadd551-96bc-4834-8267-447fb36a0f92
 """
 from lib_bejson_AI_Core_errors import (  # noqa: F401
     AIException,
@@ -36,12 +36,25 @@ from lib_bejson_AI_Core_canvas_preview import (  # noqa: F401
     build_canvas_preview_context,
     extract_canvas_preview_payload,
     inject_canvas_preview_context,
+    Strip_Canvas_Directives,
     is_canvas_preview_enabled,
+    strip_canvas_directives,
 )
 from lib_bejson_AI_Core_client_base import BaseAIClient  # noqa: F401
 from lib_bejson_AI_Core_client_geminiinteractions import (  # noqa: F401
     Gemini_Interactions_Client,
     GeminiInteractionsClient,
+)
+from lib_bejson_AI_Core_client_geminiagents import (  # noqa: F401
+    AgentEventStream,
+    AgentStreamCancelledError,
+    Gemini_Agents_Client,
+    GeminiAgentsClient,
+    SandboxTimeoutError,
+    build_agent_payload,
+    collect_agent_run,
+    parse_agent_event,
+    parse_sse_stream,
 )
 from lib_bejson_AI_Core_client_geminirest import (  # noqa: F401
     Gemini_Rest_Client,

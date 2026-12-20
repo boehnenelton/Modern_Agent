@@ -1,9 +1,10 @@
 """
-lib_bejson_modern_agent_hud_controller.py | RenderScheduler (<=10 Hz, injectable clock) & HudController (hot-swap, rollback, logging bridge, confirmation degrade) | 10109 | 2026-12-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | df272ab3-2b7e-42b1-aff7-5a05c8891b69
+lib_bejson_modern_agent_hud_controller.py | RenderScheduler (<=10 Hz, injectable clock) & HudController (hot-swap, rollback, logging bridge, confirmation degrade) | 10109 | 2026-12-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 86011582-9dc3-4516-aeea-ac86c9c9901e
 """
 from __future__ import annotations
 
 import asyncio
+import logging
 import sys
 import time
 from dataclasses import replace
@@ -48,6 +49,7 @@ from agent_core.spi.lib_bejson_modern_agent_interfaces import (
     ToolExecutorInterface,
 )
 
+LOGGER = logging.getLogger("modern_agent.hud.controller")
 VERSION = 10109
 
 IMMEDIATE_FLUSH_EVENTS = frozenset({
@@ -147,12 +149,18 @@ class HudController:
         self._sub_id: Optional[str] = None
         self._running = False
         self._quit_requested = False
+        self._background_tasks: set = set()
+
+    def _spawn_background_task(self, coro) -> None:
+        task = asyncio.create_task(coro)
+        self._background_tasks.add(task)
+        task.add_done_callback(self._background_tasks.discard)
 
     def _schedule_interrupt_cancel(self) -> None:
         if self._loop is not None and not self._loop.is_closed():
             try:
                 self._loop.call_soon_threadsafe(
-                    lambda: asyncio.create_task(self.handle_command(HudCommand("cancel_turn", {})))
+                    lambda: self._spawn_background_task(self.handle_command(HudCommand("cancel_turn", {})))
                 )
             except RuntimeError:
                 pass
@@ -177,20 +185,29 @@ class HudController:
             return
         self._running = True
         try:
-            self._loop = asyncio.get_running_loop()
-        except RuntimeError:
-            self._loop = None
-        self._quit_event = asyncio.Event()
-        if capture_logging and self.renderer.engine_mode_id() != HUD_VIEWPORT_HEADLESS:
-            self.logging_bridge.install()
-        if install_terminal_guard and self.renderer.engine_mode_id() != HUD_VIEWPORT_HEADLESS:
-            self.terminal_guard.install(install_signals=True)
-        try:
-            self._sub_id = self.bus.subscribe(self._on_event, replay_pre_attach=True)
-        except TypeError:
-            self._sub_id = self.bus.subscribe(self._on_event)
-        await self.bus.drain()
-        await self.renderer.hud_start(self.snapshot, self.handle_command)
+            try:
+                self._loop = asyncio.get_running_loop()
+            except RuntimeError:
+                self._loop = None
+            self._quit_event = asyncio.Event()
+            if capture_logging and self.renderer.engine_mode_id() != HUD_VIEWPORT_HEADLESS:
+                self.logging_bridge.install()
+            if install_terminal_guard and self.renderer.engine_mode_id() != HUD_VIEWPORT_HEADLESS:
+                self.terminal_guard.install(install_signals=True)
+            try:
+                self._sub_id = self.bus.subscribe(self._on_event, replay_pre_attach=True)
+            except TypeError:
+                self._sub_id = self.bus.subscribe(self._on_event)
+            await self.bus.drain()
+            await self.renderer.hud_start(self.snapshot, self.handle_command)
+        except BaseException:
+            self._running = False
+            if self._sub_id is not None:
+                self.bus.unsubscribe(self._sub_id)
+                self._sub_id = None
+            self.logging_bridge.uninstall()
+            self.terminal_guard.uninstall()
+            raise
 
     async def stop(self) -> None:
         if not self._running:
@@ -199,6 +216,12 @@ class HudController:
         if self._sub_id is not None:
             self.bus.unsubscribe(self._sub_id)
             self._sub_id = None
+        pending = [t for t in list(self._background_tasks) if not t.done()]
+        for task in pending:
+            task.cancel()
+        if pending:
+            await asyncio.gather(*pending, return_exceptions=True)
+        self._background_tasks.clear()
         await self.renderer.hud_stop()
         self.logging_bridge.uninstall()
         self.terminal_guard.uninstall()
@@ -212,8 +235,8 @@ class HudController:
         if self.replay_ledger is not None:
             try:
                 self.replay_ledger.append_event(event, agent_state=self.snapshot.agent_state)
-            except Exception:
-                pass
+            except Exception as exc:
+                LOGGER.warning("hud replay ledger append failed: %s", exc)
         force = event.event_type in IMMEDIATE_FLUSH_EVENTS
         self.scheduler.maybe_render(self.renderer, self.snapshot, force=force)
 

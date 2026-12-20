@@ -4,9 +4,10 @@ Family:          AI_Core
 Module Purpose:  Tier 2 Web Preview Canvas context injector and outbound command/block extractor.
                  When canvas_preview_enabled is True in ai_global_config.105a.bejson (or per-request),
                  injects the Web Preview Canvas usage protocol into the AI system context and parses
-                 :::tool:render_canvas / :::tool:clear_canvas directives and HTML/SVG code blocks.
+                 <canvas_preview title="...">...</canvas_preview>, <canvas_clear />,
+                 :::tool:render_canvas / :::tool:clear_canvas directives, and HTML/SVG code blocks.
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 2: Model Features & Gates)
-Version:         1.0.0
+Version:         1.1.0
 Release_Version: 320
 Date:            2026-12-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
@@ -18,14 +19,26 @@ from __future__ import annotations
 import json
 import logging
 import re
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 _LOGGER = logging.getLogger("lib_bejson_AI_Core_canvas_preview")
 
 CANVAS_PREVIEW_CONFIG_KEY = "canvas_preview_enabled"
 CANVAS_CONTEXT_MARKER = "WEB PREVIEW CANVAS (LIVE PREVIEW)"
 
+_CANVAS_TAG_RE = re.compile(
+    r"<canvas_preview(?:\s+[^>]*)?>([\s\S]*?)</canvas_preview>",
+    re.IGNORECASE,
+)
+_CANVAS_ATTR_TITLE_RE = re.compile(
+    r"""(?:title|filename)\s*=\s*(?:"([^"]*)"|'([^']*)')""",
+    re.IGNORECASE,
+)
+_CANVAS_CLEAR_TAG_RE = re.compile(
+    r"<canvas_clear\s*/\s*>|<canvas_clear\s*>\s*</canvas_clear>",
+    re.IGNORECASE,
+)
 _TOOL_DIRECTIVE_RE = re.compile(
     r":::tool:(render_canvas|clear_canvas)\s*(\{[\s\S]*?\})\s*:::",
     re.IGNORECASE,
@@ -34,30 +47,32 @@ _FENCED_WEB_BLOCK_RE = re.compile(
     r"```(html|htm|svg)\s*\n([\s\S]*?)```",
     re.IGNORECASE,
 )
+_INNER_FENCE_RE = re.compile(
+    r"^\s*```(?:html|htm|svg)?\s*\n([\s\S]*?)\n?\s*```\s*$",
+    re.IGNORECASE,
+)
 
 
 def build_canvas_preview_context(include_fenced_hint: bool = True) -> str:
-    """Build the system-context instructions teaching the AI how to drive the Web Preview Canvas."""
+    """Build the system-context instructions teaching the AI how to wrap HTML files for the Web Preview Canvas."""
     lines = [
         f"{CANVAS_CONTEXT_MARKER}:",
         "The user's client has an interactive, sandboxed Web Preview Canvas tab enabled.",
-        "When the user asks for a web page, UI prototype, interactive widget, chart, SVG diagram, or live visual preview, "
-        "emit a self-contained HTML/CSS/JS document using this exact directive:",
-        ":::tool:render_canvas",
-        "{",
-        '  "title": "Short Preview Title",',
-        '  "html": "<!DOCTYPE html><html><head><meta charset=\\"utf-8\\"><style>...</style></head><body>...</body></html>"',
-        "}",
-        ":::",
-        "Additional canvas commands:",
-        "- :::tool:clear_canvas {}::: (clears and resets the Web Preview Canvas)",
+        "When the user asks for an HTML file, web page, UI prototype, interactive widget, chart, SVG diagram, or live visual preview, "
+        "wrap the complete self-contained HTML/CSS/JS/SVG document in <canvas_preview> tags (no JSON escaping required):",
+        '<canvas_preview title="Short Preview Title">',
+        "<!DOCTYPE html>",
+        '<html><head><meta charset="utf-8"><style>/* inline CSS */</style></head><body><!-- content --><script>/* inline JS */</script></body></html>',
+        "</canvas_preview>",
+        "To clear or reset the canvas, emit <canvas_clear />.",
         "Rules for canvas output:",
+        "- Put raw, valid HTML/CSS/JS/SVG directly inside <canvas_preview>...</canvas_preview> without wrapping it in markdown code fences.",
         "- Keep HTML self-contained (inline <style> and <script>; avoid external CDN dependencies when possible).",
-        "- Escape JSON strings properly inside :::tool:render_canvas { ... }::: so the payload parses cleanly.",
+        "- Legacy :::tool:render_canvas {\"title\": \"...\", \"html\": \"...\"}::: and :::tool:clear_canvas {}::: directives are also supported.",
     ]
     if include_fenced_hint:
         lines.append(
-            "- Standard fenced ```html or ```svg code blocks can also be sent to the canvas on demand by the user."
+            "- Standard fenced ```html or ```svg code blocks outside <canvas_preview> can also be sent to the canvas on demand by the user."
         )
     return "\n".join(lines)
 
@@ -105,8 +120,17 @@ def inject_canvas_preview_context(
     return out
 
 
+def _strip_accidental_fence(content: str) -> str:
+    """Unwrap a markdown code fence if the model nested one inside <canvas_preview>."""
+    stripped = content.strip()
+    fence_match = _INNER_FENCE_RE.match(stripped)
+    if fence_match:
+        return fence_match.group(1).strip()
+    return stripped
+
+
 def _parse_canvas_args(raw_json: str) -> Dict[str, Any]:
-    """Parse JSON arguments from a canvas tool directive with graceful fallback for malformed quotes."""
+    """Parse JSON arguments from a legacy :::tool:render_canvas::: directive with fallback."""
     try:
         parsed = json.loads(raw_json)
         if isinstance(parsed, dict):
@@ -133,10 +157,18 @@ def _parse_canvas_args(raw_json: str) -> Dict[str, Any]:
     return out
 
 
+def strip_canvas_directives(text: str) -> str:
+    """Remove <canvas_preview>, <canvas_clear>, and :::tool:(render|clear)_canvas::: blocks from prose."""
+    cleaned = _CANVAS_TAG_RE.sub("", str(text or ""))
+    cleaned = _CANVAS_CLEAR_TAG_RE.sub("", cleaned)
+    cleaned = _TOOL_DIRECTIVE_RE.sub("", cleaned)
+    return cleaned.strip()
+
+
 def extract_canvas_preview_payload(text: str, enabled: bool = True) -> Dict[str, Any]:
     """
-    Extract :::tool:render_canvas / :::tool:clear_canvas commands and fenced HTML/SVG blocks
-    from an AI response string.
+    Extract <canvas_preview>, <canvas_clear />, :::tool:render_canvas / :::tool:clear_canvas
+    commands, and fenced HTML/SVG blocks from an AI response string in document order.
     """
     raw_text = str(text or "")
     if not enabled:
@@ -151,39 +183,90 @@ def extract_canvas_preview_payload(text: str, enabled: bool = True) -> Dict[str,
             "clean_text": raw_text,
         }
 
-    commands: List[Dict[str, Any]] = []
-    latest_action = "none"
-    latest_html = ""
-    latest_title = ""
+    ordered_events: List[Tuple[int, Dict[str, Any]]] = []
 
+    # 1. Primary XML wrapper: <canvas_preview title="...">...</canvas_preview>
+    for match in _CANVAS_TAG_RE.finditer(raw_text):
+        open_tag = raw_text[match.start():raw_text.find(">", match.start()) + 1]
+        title_str = ""
+        t_match = _CANVAS_ATTR_TITLE_RE.search(open_tag)
+        if t_match:
+            title_str = (t_match.group(1) or t_match.group(2) or "").strip()
+        html_str = _strip_accidental_fence(match.group(1))
+        ordered_events.append((
+            match.start(),
+            {
+                "tool": "render_canvas",
+                "syntax": "canvas_preview_tag",
+                "title": title_str,
+                "html": html_str,
+                "bytes": len(html_str.encode("utf-8")),
+            },
+        ))
+
+    # 2. Primary XML clear tag: <canvas_clear />
+    for match in _CANVAS_CLEAR_TAG_RE.finditer(raw_text):
+        ordered_events.append((
+            match.start(),
+            {
+                "tool": "clear_canvas",
+                "syntax": "canvas_clear_tag",
+                "title": "",
+                "html": "",
+                "bytes": 0,
+            },
+        ))
+
+    # 3. Legacy CLI_AI directives: :::tool:render_canvas {...}::: / :::tool:clear_canvas {}:::
     for match in _TOOL_DIRECTIVE_RE.finditer(raw_text):
         tool_name = match.group(1).lower().strip()
         args = _parse_canvas_args(match.group(2))
         if tool_name == "render_canvas":
             html_str = str(args.get("html") or args.get("content") or "")
             title_str = str(args.get("title") or "").strip()
-            commands.append({
-                "tool": "render_canvas",
-                "title": title_str,
-                "html": html_str,
-                "bytes": len(html_str.encode("utf-8")),
-            })
-            latest_action = "render"
-            latest_html = html_str
-            latest_title = title_str
+            ordered_events.append((
+                match.start(),
+                {
+                    "tool": "render_canvas",
+                    "syntax": "tool_directive",
+                    "title": title_str,
+                    "html": html_str,
+                    "bytes": len(html_str.encode("utf-8")),
+                },
+            ))
         elif tool_name == "clear_canvas":
-            commands.append({
-                "tool": "clear_canvas",
-                "title": "",
-                "html": "",
-                "bytes": 0,
-            })
+            ordered_events.append((
+                match.start(),
+                {
+                    "tool": "clear_canvas",
+                    "syntax": "tool_directive",
+                    "title": "",
+                    "html": "",
+                    "bytes": 0,
+                },
+            ))
+
+    ordered_events.sort(key=lambda item: item[0])
+    commands: List[Dict[str, Any]] = [ev for _, ev in ordered_events]
+
+    latest_action = "none"
+    latest_html = ""
+    latest_title = ""
+    for cmd in commands:
+        if cmd["tool"] == "render_canvas":
+            latest_action = "render"
+            latest_html = cmd["html"]
+            latest_title = cmd["title"]
+        elif cmd["tool"] == "clear_canvas":
             latest_action = "clear"
             latest_html = ""
             latest_title = ""
 
+    clean_text = strip_canvas_directives(raw_text)
+
+    # Extract fenced HTML/SVG blocks outside of <canvas_preview> directives
     code_blocks: List[Dict[str, Any]] = []
-    for match in _FENCED_WEB_BLOCK_RE.finditer(raw_text):
+    for match in _FENCED_WEB_BLOCK_RE.finditer(clean_text):
         lang = match.group(1).lower().strip()
         code = match.group(2).strip()
         if code:
@@ -192,8 +275,6 @@ def extract_canvas_preview_payload(text: str, enabled: bool = True) -> Dict[str,
                 "html": code,
                 "bytes": len(code.encode("utf-8")),
             })
-
-    clean_text = _TOOL_DIRECTIVE_RE.sub("", raw_text).strip()
 
     return {
         "enabled": True,
@@ -212,3 +293,4 @@ Build_Canvas_Preview_Context = build_canvas_preview_context
 Is_Canvas_Preview_Enabled = is_canvas_preview_enabled
 Inject_Canvas_Preview_Context = inject_canvas_preview_context
 Extract_Canvas_Preview_Payload = extract_canvas_preview_payload
+Strip_Canvas_Directives = strip_canvas_directives

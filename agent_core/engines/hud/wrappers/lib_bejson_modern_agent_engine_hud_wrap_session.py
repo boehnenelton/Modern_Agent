@@ -90,13 +90,13 @@ class SessionTelemetryWrapper(EngineLifecycleMixin, SessionManagerInterface):
     async def compact_session(self, session_uuid: str, summary_text: str, kept_tail_turns: int = 4) -> str:
         return await self._inner.compact_session(session_uuid, summary_text, kept_tail_turns=kept_tail_turns)
 
-    def health_check(self):
+    def health_check(self) -> Any:
         return self._inner.health_check()
 
-    def capabilities(self):
+    def capabilities(self) -> Any:
         return self._inner.capabilities()
 
-    def close(self):
+    def close(self) -> Any:
         return self._inner.close()
 
     def __getattr__(self, item: str) -> Any:

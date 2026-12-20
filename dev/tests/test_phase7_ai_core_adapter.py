@@ -257,7 +257,7 @@ class FailClosedTests(AdapterTestBase):
     async def test_transient_status_retries_then_exhausts(self):
         adapter, transport = build_adapter([http_error(503)], self.tmp, max_retries=2, circuit_failure_threshold=99)
         await self.assertAgentError(errors.E_AGENT_PROVIDER_RETRY_EXHAUSTED, adapter.complete(make_request()))
-        self.assertEqual(len(transport.requests), 6)  # 3 outer attempts x 2 (AI_Core PKG165 503 failover)
+        self.assertEqual(len(transport.requests), 18)  # 3 outer attempts x 2 models x 3 inner retries (AI_Core PKG167)
 
     async def test_transient_status_recovers_within_budget(self):
         adapter, _ = build_adapter([http_error(503), text_response("back")], self.tmp, max_retries=2)

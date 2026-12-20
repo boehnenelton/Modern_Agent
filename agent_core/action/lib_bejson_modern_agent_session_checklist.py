@@ -138,7 +138,7 @@ def checklist_view(workspace_root: Path) -> str:
 
 def render_checklist_context(workspace_root: Path) -> str:
     """Return a compact Context Bubble snippet if incomplete checklist items exist."""
-    title, items = checklist_items(workspace_root)
+    _title, items = checklist_items(workspace_root)
     if not items or all(it["done"] for it in items):
         return ""
     return f"Active Checklist - {checklist_view(workspace_root)}"

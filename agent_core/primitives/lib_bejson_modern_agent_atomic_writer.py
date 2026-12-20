@@ -1,5 +1,5 @@
 """
-atomic_file_writer.py | Atomic replace: temp file in same dir, fsync, os.replace, directory fsync, mode preserved | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+atomic_file_writer.py | Atomic replace: temp file in same dir, fsync, os.replace, directory fsync, mode preserved | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 651afd2f-6f4a-4f6a-ab85-5cb2177dea0f
 """
 import contextlib
 import json
@@ -22,9 +22,12 @@ def atomic_replace_file_content(destination_file_path: Path, serialized_document
     file_descriptor, stage_name = tempfile.mkstemp(
         dir=parent_directory_path, prefix=f".{destination_file_path.name}.tmp_"
     )
+    fd_owned = True
     stage_file_path = Path(stage_name)
     try:
-        with os.fdopen(file_descriptor, "wb") as stage_file:
+        stage_file = os.fdopen(file_descriptor, "wb")
+        fd_owned = False
+        with stage_file:
             stage_file.write(serialized_document_bytes)
             stage_file.flush()
             os.fsync(stage_file.fileno())
@@ -37,6 +40,9 @@ def atomic_replace_file_content(destination_file_path: Path, serialized_document
         finally:
             os.close(directory_descriptor)
     except BaseException as caught_error:
+        if fd_owned:
+            with contextlib.suppress(OSError):
+                os.close(file_descriptor)
         with contextlib.suppress(FileNotFoundError):
             stage_file_path.unlink()
         if isinstance(caught_error, OSError):

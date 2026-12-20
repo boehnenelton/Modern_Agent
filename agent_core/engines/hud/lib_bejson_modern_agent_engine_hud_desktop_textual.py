@@ -179,7 +179,7 @@ class DesktopTextualHudEngine(HudEngineInterface):
         class _ModernAgentTextualApp(AppBase):
             CSS = POLICY_8_1_TCSS
 
-            def compose(self):
+            def compose(self) -> Any:
                 header, transcript, status = format_textual_snapshot_sections(initial_snapshot)
                 if StaticWidget is not None:
                     yield StaticWidget(header, id="header-bar")

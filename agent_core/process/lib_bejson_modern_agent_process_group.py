@@ -1,5 +1,5 @@
 """
-lib_bejson_modern_agent_process_group.py | POSIX process-group supervisor: spawn, single waiter, group termination, escapee sweep | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 2fba0e15-60e4-48e6-8598-ffc23998f269
+lib_bejson_modern_agent_process_group.py | POSIX process-group supervisor: spawn, single waiter, group termination, escapee sweep | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 007bcfbe-153d-48dc-a6cb-c4e7db75db39
 Collaborators (inspector, probe channel, recorder) are injected through interfaces.
 """
 import asyncio
@@ -131,31 +131,35 @@ class PosixProcessSupervisor(ProcessSupervisorInterface):
     async def run(self, request: ProcessRequest) -> ProcessResult:
         warning_codes: List[int] = []
         probe = self.probe_channel.open(request.command_text)
-        await self.recorder.record(request, PROCESS_STATE_SPAWNING, 0, None)
-        try:
-            process = await asyncio.create_subprocess_exec(
-                self.shell_executable, *probe.argv_tail,
-                stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE,
-                stderr=asyncio.subprocess.PIPE, cwd=str(request.working_directory_path),
-                env=dict(request.environment), start_new_session=True, pass_fds=probe.pass_fds,
-            )
-        except (OSError, ValueError) as spawn_error:
-            probe.close()
-            await self.recorder.record(request, PROCESS_STATE_FAILED, 0, None)
-            raise AgentError(f"spawn failed: {spawn_error}", E_AGENT_PROCESS_SPAWN_FAIL) from spawn_error
-        probe.close_child_end()
-        process_group_id = process.pid
-        identity = self.inspector.identity_of(process.pid)
-        await self.recorder.record(request, PROCESS_STATE_RUNNING, process_group_id, identity)
-
-        stdout_sink, stderr_sink = _CappedSink(request.capture_limit_bytes), _CappedSink(request.capture_limit_bytes)
-        drain_tasks = [asyncio.ensure_future(stdout_sink.drain(process.stdout)),
-                       asyncio.ensure_future(stderr_sink.drain(process.stderr))]
+        process = None
+        process_group_id = 0
+        identity = None
+        drain_tasks: List[asyncio.Future] = []
+        wait_task: Optional[asyncio.Future] = None
         snapshot_by_pid: Dict[int, ProcessIdentity] = {}
-        timed_out = False
-        sweep_verified = True
-        swept = 0
         try:
+            await self.recorder.record(request, PROCESS_STATE_SPAWNING, 0, None)
+            try:
+                process = await asyncio.create_subprocess_exec(
+                    self.shell_executable, *probe.argv_tail,
+                    stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE,
+                    stderr=asyncio.subprocess.PIPE, cwd=str(request.working_directory_path),
+                    env=dict(request.environment), start_new_session=True, pass_fds=probe.pass_fds,
+                )
+            except (OSError, ValueError) as spawn_error:
+                await self.recorder.record(request, PROCESS_STATE_FAILED, 0, None)
+                raise AgentError(f"spawn failed: {spawn_error}", E_AGENT_PROCESS_SPAWN_FAIL) from spawn_error
+            probe.close_child_end()
+            process_group_id = process.pid
+            identity = self.inspector.identity_of(process.pid)
+            await self.recorder.record(request, PROCESS_STATE_RUNNING, process_group_id, identity)
+
+            stdout_sink, stderr_sink = _CappedSink(request.capture_limit_bytes), _CappedSink(request.capture_limit_bytes)
+            drain_tasks = [asyncio.ensure_future(stdout_sink.drain(process.stdout)),
+                           asyncio.ensure_future(stderr_sink.drain(process.stderr))]
+            timed_out = False
+            sweep_verified = True
+            swept = 0
             wait_task = asyncio.ensure_future(wait_for_root_exit(process))
             deadline = time.monotonic() + request.timeout_seconds
             while not wait_task.done():
@@ -173,23 +177,30 @@ class PosixProcessSupervisor(ProcessSupervisorInterface):
                     await self.recorder.record(request, PROCESS_STATE_KILLING, process_group_id, identity)
             else:
                 await wait_for_root_exit(process)
-        except asyncio.CancelledError:
-            if not wait_task.done():
+
+            await asyncio.wait(drain_tasks, timeout=OUTPUT_DRAIN_SECONDS)
+            for drain_task in drain_tasks:
+                if not drain_task.done():
+                    drain_task.cancel()
+            probe_state = await probe.collect(0.5 if timed_out else OUTPUT_DRAIN_SECONDS)
+        except BaseException:
+            if wait_task is not None and not wait_task.done():
                 wait_task.cancel()
             for drain_task in drain_tasks:
                 if not drain_task.done():
                     drain_task.cancel()
-            await asyncio.shield(self.terminate_process_group_tree(process_group_id, process, snapshot_by_pid))
-            await asyncio.shield(self.recorder.record(request, PROCESS_STATE_REAPED, process_group_id, identity))
-            probe.close()
+            if process is not None and process.returncode is None:
+                try:
+                    await asyncio.shield(self.terminate_process_group_tree(process_group_id, process, snapshot_by_pid))
+                except Exception:
+                    pass
+                try:
+                    await asyncio.shield(self.recorder.record(request, PROCESS_STATE_REAPED, process_group_id, identity))
+                except Exception:
+                    pass
             raise
-
-        await asyncio.wait(drain_tasks, timeout=OUTPUT_DRAIN_SECONDS)
-        for drain_task in drain_tasks:
-            if not drain_task.done():
-                drain_task.cancel()
-        probe_state = await probe.collect(0.5 if timed_out else OUTPUT_DRAIN_SECONDS)
-        probe.close()
+        finally:
+            probe.close()
         if not sweep_verified:
             warning_codes.append(E_AGENT_ESCAPEE_UNVERIFIED)
         if not probe_state.captured:

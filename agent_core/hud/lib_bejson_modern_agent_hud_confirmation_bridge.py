@@ -104,7 +104,7 @@ class HudConfirmationBridge:
     def _feedback_error(self, message: str) -> None:
         self._emit(HUD_EVENT_FEEDBACK_SET, {"kind": FEEDBACK_KIND_ERROR, "raw_message": message})
 
-    async def decision_callback(self, action_request, assessment) -> str:
+    async def decision_callback(self, action_request: Any, assessment: Any) -> str:
         if not self._interactive_enabled:
             return HUD_CONFIRM_RESULT_DECLINED
 

@@ -1,5 +1,5 @@
 """
-lib_bejson_modern_agent_engine_hud_mobile_tuipref.py | 57-col Mobile TUI-PREF 7-Laws HUD renderer with cbreak MobileInputBuffer and 44-col submenus | 10109 | 2026-12-03 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 417e5360-1faa-4b68-bfa5-ce0a5d63bacf
+lib_bejson_modern_agent_engine_hud_mobile_tuipref.py | 57-col Mobile TUI-PREF 7-Laws HUD renderer with cbreak MobileInputBuffer and 44-col submenus | 10109 | 2026-12-03 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 6d07a05a-bca8-4ded-8dd8-41a0b09d55b9
 """
 from __future__ import annotations
 
@@ -117,6 +117,7 @@ class MobileTuiPrefHudEngine(HudEngineInterface):
         self._saved_termios = None
         self._stdin_fd: Optional[int] = None
         self._awaiting_canonical_line = False
+        self._command_tasks: set = set()
         self._active_submenu_title: Optional[str] = None
         self._active_submenu_lines: Tuple[str, ...] = ()
         self._last_snapshot: Optional[HudSnapshot] = None
@@ -333,8 +334,10 @@ class MobileTuiPrefHudEngine(HudEngineInterface):
             self.render_snapshot(self._last_snapshot)
             return
         cmd = self.parse_mobile_command(submitted, self._last_snapshot)
-        if cmd is not None and self._command_sink is not None and self._loop is not None:
-            self._loop.create_task(self._command_sink(cmd))
+        if cmd is not None and self._command_sink is not None and self._loop is not None and not self._loop.is_closed():
+            task = self._loop.create_task(self._command_sink(cmd))
+            self._command_tasks.add(task)
+            task.add_done_callback(self._command_tasks.discard)
         self.render_snapshot(self._last_snapshot)
 
     def render_snapshot(self, snapshot: HudSnapshot) -> None:
@@ -402,6 +405,12 @@ class MobileTuiPrefHudEngine(HudEngineInterface):
             except Exception:
                 pass
             self._reader_fd = None
+        pending = [t for t in list(self._command_tasks) if not t.done()]
+        for task in pending:
+            task.cancel()
+        if pending:
+            await asyncio.gather(*pending, return_exceptions=True)
+        self._command_tasks.clear()
         if termios is not None and self._saved_termios is not None and self._stdin_fd is not None:
             try:
                 termios.tcsetattr(self._stdin_fd, termios.TCSADRAIN, self._saved_termios)

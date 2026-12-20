@@ -1,5 +1,5 @@
 """
-lib_bejson_modern_agent_event_loop.py | Multi-session asynchronous event loop orchestrator, tool-cycle coordinator, shielded cancellation, and signal shutdown | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+lib_bejson_modern_agent_event_loop.py | Multi-session asynchronous event loop orchestrator, tool-cycle coordinator, shielded cancellation, and signal shutdown | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 2672f2c8-99da-4417-a995-d389037bb0af
 """
 import asyncio
 import contextlib
@@ -61,19 +61,52 @@ class MultiSessionOrchestrator(OrchestratorInterface):
         self._active_turn_tasks: Dict[str, asyncio.Task] = {}
         self._session_messages: Dict[str, List[ProviderMessage]] = {}
         self._session_workspaces: Dict[str, Path] = {}
+        self._registered_signals: List[int] = []
+        self._signal_loop: Optional[asyncio.AbstractEventLoop] = None
+        self._shutdown_task: Optional[asyncio.Task] = None
         self._shutting_down = False
         self._started = False
+
+    def _on_signal_shutdown(self) -> None:
+        if self._shutting_down or (self._shutdown_task is not None and not self._shutdown_task.done()):
+            return
+        try:
+            loop = asyncio.get_running_loop()
+            self._shutdown_task = loop.create_task(self.shutdown())
+        except RuntimeError:
+            pass
 
     def _register_signal_handlers(self) -> None:
         if not self.install_signal_handlers:
             return
         try:
             loop = asyncio.get_running_loop()
+            self._signal_loop = loop
             for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
                 with contextlib.suppress(NotImplementedError, RuntimeError, ValueError):
-                    loop.add_signal_handler(sig, lambda s=sig: asyncio.ensure_future(self.shutdown()))
+                    loop.add_signal_handler(sig, self._on_signal_shutdown)
+                    if sig not in self._registered_signals:
+                        self._registered_signals.append(sig)
         except RuntimeError:
             pass
+
+    def _unregister_signal_handlers(self) -> None:
+        loop = self._signal_loop
+        if loop is not None and not loop.is_closed():
+            for sig in list(self._registered_signals):
+                with contextlib.suppress(NotImplementedError, RuntimeError, ValueError):
+                    loop.remove_signal_handler(sig)
+        self._registered_signals.clear()
+        self._signal_loop = None
+
+    def release_session(self, session_uuid: str) -> None:
+        """Evict cached in-memory state for a terminated or closed session."""
+        self._session_messages.pop(session_uuid, None)
+        self._session_workspaces.pop(session_uuid, None)
+        self._active_turn_tasks.pop(session_uuid, None)
+        if hasattr(self.session_manager, "release_session"):
+            with contextlib.suppress(Exception):
+                self.session_manager.release_session(session_uuid)
 
     async def start(self) -> dict:
         self._register_signal_handlers()
@@ -106,7 +139,8 @@ class MultiSessionOrchestrator(OrchestratorInterface):
             return []
         try:
             shards = shard_store.load_shards(session_uuid, "TURNS")
-        except Exception:
+        except Exception as exc:
+            LOGGER.warning("failed to load TURNS shards for session %s: %s", session_uuid, exc)
             return []
         hydrated: List[ProviderMessage] = []
         for doc in shards:
@@ -401,6 +435,7 @@ class MultiSessionOrchestrator(OrchestratorInterface):
 
     async def shutdown(self) -> None:
         self._shutting_down = True
+        self._unregister_signal_handlers()
         running_session_uuids = list(self._active_turn_tasks.keys())
         for session_uuid in running_session_uuids:
             await self.cancel_turn(session_uuid)
@@ -409,3 +444,6 @@ class MultiSessionOrchestrator(OrchestratorInterface):
                 with contextlib.suppress(Exception):
                     await self.session_manager.transition_state(ctx.session_uuid, AGENT_STATE_TERMINATING)
                     await self.session_manager.transition_state(ctx.session_uuid, AGENT_STATE_TERMINATED)
+                    self.release_session(ctx.session_uuid)
+        for sid in list(self._session_messages.keys()):
+            self.release_session(sid)

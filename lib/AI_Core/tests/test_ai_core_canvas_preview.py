@@ -166,5 +166,43 @@ class TestAICoreCanvasPreview(unittest.TestCase):
         self.assertFalse(Get_Canvas_Preview(resp_override)["enabled"])
 
 
+    def test_canvas_preview_xml_wrapper_and_clear_tag(self) -> None:
+        raw_html = (
+            '<!DOCTYPE html><html><head><style>body{color:#000;}</style></head>'
+            '<body><h1 data-label="quote \"ok\"">Live Widget</h1>'
+            '<script>const msg = "no json escaping needed";</script></body></html>'
+        )
+        msg = (
+            "I built your page:\n"
+            f'<canvas_preview title="Live Dashboard">\n{raw_html}\n</canvas_preview>\n'
+            "Let me know if you want changes."
+        )
+        res = extract_canvas_preview_payload(msg, enabled=True)
+        self.assertTrue(res["enabled"])
+        self.assertEqual(res["action"], "render")
+        self.assertEqual(res["title"], "Live Dashboard")
+        self.assertEqual(res["html"], raw_html)
+        self.assertEqual(res["commands"][0]["syntax"], "canvas_preview_tag")
+        self.assertNotIn("<canvas_preview", res["clean_text"])
+        self.assertIn("I built your page:", res["clean_text"])
+
+        # Nested markdown fence inside <canvas_preview> is unwrapped cleanly
+        nested = '<canvas_preview filename="card.html">\n```html\n<div>Nested OK</div>\n```\n</canvas_preview>'
+        res_nested = extract_canvas_preview_payload(nested, enabled=True)
+        self.assertEqual(res_nested["title"], "card.html")
+        self.assertEqual(res_nested["html"], "<div>Nested OK</div>")
+
+        # <canvas_clear /> clears the canvas
+        res_clear = extract_canvas_preview_payload("Clearing now. <canvas_clear />", enabled=True)
+        self.assertEqual(res_clear["action"], "clear")
+        self.assertEqual(res_clear["html"], "")
+
+        # Context instructions teach <canvas_preview> wrapper
+        ctx = build_canvas_preview_context()
+        self.assertIn("<canvas_preview", ctx)
+        self.assertIn("</canvas_preview>", ctx)
+        self.assertIn("<canvas_clear />", ctx)
+
+
 if __name__ == "__main__":
     unittest.main()

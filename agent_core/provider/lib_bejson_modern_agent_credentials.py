@@ -3,6 +3,7 @@ lib_bejson_modern_agent_credentials.py | Credential resolver from secureenv_file
 Never logs or embeds raw secret values.
 """
 import json
+import logging
 import os
 from pathlib import Path
 from typing import Dict, Optional, Tuple
@@ -11,6 +12,7 @@ from agent_core.lib_bejson_modern_agent_errors import E_AGENT_AUTH_MISSING, Agen
 from agent_core.primitives.lib_bejson_modern_agent_core_bootstrap import core_get_field_map, core_load_file
 from agent_core.spi.lib_bejson_modern_agent_interfaces import CredentialResolverInterface
 
+LOGGER = logging.getLogger("modern_agent.provider.credentials")
 VERSION = 10102
 DEFAULT_DEFINITIONS_ENV_VAR = "DEFINITIONS_FILE"
 DEFAULT_HEADER_NAME = "x-goog-api-key"
@@ -91,7 +93,8 @@ class VaultCredentialResolver(CredentialResolverInterface):
                     secure_ptr = defs_map.get("SECUREENV_FILE", "")
                     if secure_ptr and Path(secure_ptr).expanduser().is_file():
                         return Path(secure_ptr).expanduser()
-                except Exception:
+                except Exception as exc:
+                    LOGGER.warning("skipping unreadable definitions candidate %s: %s", definitions_candidate.name, type(exc).__name__)
                     continue
         for env_root in _candidate_env_roots():
             direct_secure = env_root / "secure" / "secureenv_file.json"
@@ -117,8 +120,12 @@ class VaultCredentialResolver(CredentialResolverInterface):
                 secret_value = secret_map.get(self.key_reference, "").strip()
                 if secret_value:
                     return (self.header_name, secret_value)
-            except OSError as exc:
-                raise AgentError(f"unable to read secureenv store: {exc}", E_AGENT_AUTH_MISSING) from exc
+            except (OSError, json.JSONDecodeError, ValueError) as exc:
+                LOGGER.warning("failed to load secureenv store %s: %s", vault_path.name, type(exc).__name__)
+                raise AgentError(
+                    f"unable to read or parse secureenv store ({type(exc).__name__})",
+                    E_AGENT_AUTH_MISSING,
+                ) from exc
 
         env_val = os.environ.get(self.key_reference, "").strip()
         if env_val:

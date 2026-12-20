@@ -6,7 +6,7 @@ from __future__ import annotations
 import os
 import shutil
 import sys
-from typing import Mapping, Optional
+from typing import Any, Mapping, Optional
 
 from agent_core.lib_bejson_modern_agent_constants import (
     HUD_DESKTOP_MIN_COLS,
@@ -31,9 +31,12 @@ VALID_VIEWPORT_MODES = frozenset({
 })
 
 
+TERMUX_MOBILE_MAX_COLS = 70
+
+
 def detect_terminal_capabilities(
     env: Optional[Mapping[str, str]] = None,
-    stream=None,
+    stream: Any = None,
     fallback_cols: int = 80,
     fallback_rows: int = 24,
 ) -> TerminalCapabilities:
@@ -104,7 +107,7 @@ def resolve_viewport_mode(
         return requested
     if not caps.is_tty or has_prompt:
         return HUD_VIEWPORT_HEADLESS
-    if caps.cols < HUD_DESKTOP_MIN_COLS or (caps.is_termux and caps.cols <= 70) or caps.rows < HUD_DESKTOP_MIN_ROWS:
+    if caps.cols < HUD_DESKTOP_MIN_COLS or (caps.is_termux and caps.cols <= TERMUX_MOBILE_MAX_COLS) or caps.rows < HUD_DESKTOP_MIN_ROWS:
         return HUD_VIEWPORT_MOBILE
     if textual_available and caps.cols >= HUD_DESKTOP_TEXTUAL_MIN_COLS:
         return HUD_VIEWPORT_DESKTOP_TEXTUAL

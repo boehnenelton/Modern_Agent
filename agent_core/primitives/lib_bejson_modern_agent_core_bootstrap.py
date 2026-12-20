@@ -16,7 +16,6 @@ if str(VENDORED_CORE_DIRECTORY_PATH) not in sys.path:
     sys.path.insert(0, str(VENDORED_CORE_DIRECTORY_PATH))
 
 import lib_bejson_Core_bejson_core as core_module  # noqa: E402
-import lib_bejson_Core_bejson_errors as core_errors_module  # noqa: E402
 import lib_bejson_Core_bejson_validator as core_validator_module  # noqa: E402
 
 BEJSONCoreError = core_module.BEJSONCoreError

@@ -75,13 +75,13 @@ class OrchestratorTelemetryWrapper(EngineLifecycleMixin, OrchestratorInterface):
     async def steer_turn(self, session_uuid: str, prompt_text: str) -> bool:
         return await self._inner.steer_turn(session_uuid, prompt_text)
 
-    def health_check(self):
+    def health_check(self) -> Any:
         return self._inner.health_check()
 
-    def capabilities(self):
+    def capabilities(self) -> Any:
         return self._inner.capabilities()
 
-    def close(self):
+    def close(self) -> Any:
         return self._inner.close()
 
     def __getattr__(self, item: str) -> Any:

@@ -5,7 +5,7 @@ Single concern: build the wrapper, own the pipe, parse the record. Never spawns 
 import asyncio
 import os
 import secrets
-from typing import Dict, Optional
+from typing import Dict
 
 from agent_core.spi.lib_bejson_modern_agent_interfaces import (
     ProbeChannelInterface, ProbeHandleInterface, ProbeState,

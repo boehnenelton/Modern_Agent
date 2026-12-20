@@ -1,5 +1,5 @@
 """
-two_tier_path_lock.py | Async per-path asyncio.Lock + Core ResilientPIDLock (executor, shielded, cancel-safe) | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+two_tier_path_lock.py | Async per-path asyncio.Lock + Core ResilientPIDLock (executor, shielded, cancel-safe) | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | d21c4ce1-be43-43a2-81fa-5988cf9d4b80
 """
 import asyncio
 import weakref
@@ -10,19 +10,24 @@ import lib_bejson_Core_bejson_errors as core_errors
 
 VERSION = 10102
 
-_async_lock_registry_by_loop: "weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, dict]" = (
+_async_lock_registry_by_loop: "weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, weakref.WeakValueDictionary]" = (
     weakref.WeakKeyDictionary()
 )
 
 
 def path_async_lock_for(target_resource_path: Path) -> asyncio.Lock:
-    """Return the per-path asyncio.Lock bound to the running loop."""
+    """Return the per-path asyncio.Lock bound to the running loop (weak-valued so idle locks reclaim)."""
     running_loop = asyncio.get_running_loop()
-    lock_map = _async_lock_registry_by_loop.setdefault(running_loop, {})
+    lock_map = _async_lock_registry_by_loop.get(running_loop)
+    if lock_map is None:
+        lock_map = weakref.WeakValueDictionary()
+        _async_lock_registry_by_loop[running_loop] = lock_map
     canonical_key = str(Path(target_resource_path).resolve())
-    if canonical_key not in lock_map:
-        lock_map[canonical_key] = asyncio.Lock()
-    return lock_map[canonical_key]
+    lock = lock_map.get(canonical_key)
+    if lock is None:
+        lock = asyncio.Lock()
+        lock_map[canonical_key] = lock
+    return lock
 
 
 async def acquire_file_lock_shielded(file_lock: ResilientPIDLock) -> None:

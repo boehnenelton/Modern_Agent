@@ -398,3 +398,28 @@ Supported flags:
 - Tier 7 (`subsystem.hud`) is a router-native presentation microkernel (38 active SPI slots, 46 catalog entries, 4 core telemetry wrappers, 9 panel slots, and BEJSON 105a `hud_replay` ledger).
 - Context Bubble (`config/context_bubble.105a.bejson`) defines 7 allotments summing to 115% with `Normalize_Baselines: true`.
 - Verified baseline + HUD test suite: `python3 -m unittest discover -s dev/tests -p "test_*.py"` (219 tests passing).
+
+---
+
+## Release Update (`V10110-PKG142`, 2026-12-20)
+
+Current tracker state (`bejson_project.json`): **`V10110-PKG142`** (`Versioned_UUID`: `c979c031-d0ea-4e18-b90d-f1a6042428d8`).
+
+### Re-Vendored Libraries (`libraries_105 V5.9.25-PKG167`, Release 320)
+- Refreshed `lib/Core/`, `lib/AI_Core/`, `lib/AI_Extensions/`, and `lib/Job/` from `libraries_105 V5.9.25-PKG167`.
+- Added 4 files under `lib/AI_Core/`:
+  - `lib_bejson_AI_Core_client_geminiagents.py`
+  - `tests/test_ai_core_geminiagents.py`
+  - `tests/data/agent_sse_golden.json`
+  - `tests/data/regen_agent_sse_golden.mjs`
+- Updated 16 files in `lib/AI_Core/` and 6 files in `lib/Core/`.
+- Regenerated `lib/VENDOR_MANIFEST.105a.bejson` (`101` tracked files, source pinned to `PKG167`).
+
+### Verification & Additional Test Suites
+- Aligned `dev/tests/test_phase7_ai_core_adapter.py` with `PKG167` 3x inner `503` retries (`291/291` passing under `-W error::ResourceWarning`).
+- Added PKG139–141 audit & hygiene test suites under `dev/tests/`:
+  - `test_pkg139_resource_leaks.py`
+  - `test_pkg140_resilience_audit.py`
+  - `test_pkg141_static_hygiene.py`
+- Added roadmap document: `dev/Modern_Agent_PKG140_PKG145_Implementation_Plan.md`.
+

@@ -1,3 +1,26 @@
+## [V10110-PKG142] - 2026-12-20
+- Re-vendored `lib/{Core,AI_Core,AI_Extensions,Job}` from `libraries_105` `V5.9.25-PKG167` (Release 320): added 4 files under `lib/AI_Core/` (`lib_bejson_AI_Core_client_geminiagents.py`, `tests/test_ai_core_geminiagents.py`, `tests/data/agent_sse_golden.json`, `tests/data/regen_agent_sse_golden.mjs`), updated 16 files in `lib/AI_Core/`, and updated 6 files in `lib/Core/`.
+- Regenerated `lib/VENDOR_MANIFEST.105a.bejson` (`101` tracked files, source pinned to `PKG167`).
+- Aligned `dev/tests/test_phase7_ai_core_adapter.py` for `PKG167` 3x inner `503` retries (`291/291` passing under `-W error::ResourceWarning`).
+- Added PKG139–141 test suites (`test_pkg139_resource_leaks.py`, `test_pkg140_resilience_audit.py`, `test_pkg141_static_hygiene.py`) and `dev/Modern_Agent_PKG140_PKG145_Implementation_Plan.md`.
+- Tracker updated: `Versioned_UUID` `c979c031-d0ea-4e18-b90d-f1a6042428d8`.
+- Appended matching `V10110-PKG142` release update section to `README.md` (no existing content removed).
+
+## [V10110-PKG141] - 2026-12-20 *(backfilled from `test_pkg141_static_hygiene.py`)*
+- Code Quality & Static Hygiene Audit: enforced public type annotations, removed dead `ctx.*` local assignments in `tool_handlers.py`, ensured zero `print()` calls in `agent_core/` production modules, and exported named constants for HUD formatting, context meter thresholds, and Termux width.
+
+## [V10110-PKG140] - 2026-12-20 *(backfilled from `test_pkg140_resilience_audit.py`)*
+- Error Handling & Resilience Audit (7 remediations): atomic writes + corrupt-JSON warnings for interactions chain state and context bubble core necessities; sanitized `AgentError` in `VaultCredentialResolver`; top-level `KeyboardInterrupt` (130) and sanitized `Exception` handler (exit `20`) in `run_agent.main()`; corrupt-shard/session warnings in orchestrator/session manager; replay ledger append failure warning in `HudController._on_event()`; `HTTPError.close()` + bounded jittered retry backoff in `pull_free_models()`.
+
+## [V10110-PKG139] - 2026-12-20 *(backfilled from `test_pkg139_resource_leaks.py`)*
+- Memory & resource leak remediations (`#1`–`#8`) with regression coverage in `dev/tests/test_pkg139_resource_leaks.py`.
+
+## [V10110-PKG138] - 2026-12-19 *(backfilled from git commit `5072954`)*
+- Synced tested `Modern_Agent-nightv2` (hardening, slash features, Termux/Python 3.14 compatibility; `272/272` tests passing).
+
+## [PKG132–PKG137] *(consolidated)*
+- No individual changelog or git commit records exist between `PKG131` and commit `5072954` (`V10110-PKG138`).
+
 ## [V10109-PKG131] - 2026-12-18
 - Added full BEJSON 105a CRUD tools (`bejson_create`, `bejson_add_field`, `bejson_delete_row` at `RISK_LEVEL_HIGH`) with overwrite protection, primitive-only type enforcement, automatic row null-padding, pre-snapshot validation, symlink guards, dry-run simulation, and `.modern_agent_backups/` denial.
 - Added pure-stdlib `fuzzy_find` ranked path matcher (`BUILTIN_TOOL_DECLARATIONS` now 34 tools).
@@ -158,3 +181,32 @@
 
 ## V10110-PKG138 (2026-12-19)
 - V10110-PKG138 (2026-12-19): Android Termux / Python 3.14 compatibility hardening: (1) unset LD_PRELOAD/LD_LIBRARY_PATH/DYLD_* inside NullByteProbeChannel EXIT trap before pwd/tr/env so Bionic linker aborts cannot blind post-command probes; (2) exact-case os.listdir() check for AGENTS.md vs agents.md on case-insensitive FUSE/sdcardfs; (3) Python 3.12+/3.14 ast.parse null-byte SyntaxError compatibility in test_phase16 (272/272 passing).
+
+## V10110-PKG139 (2026-12-20)
+- V10110-PKG139 (2026-12-20): Memory and resource leak remediation across all 8 agent_core/ audit findings: (1) PosixProcessSupervisor.run() closes probe pipe FDs and reaps subprocesses on any BaseException; (2) MultiSessionOrchestrator tracks/unregisters signal handlers in shutdown() and deduplicates _on_signal_shutdown(); (3) DesktopDecstbmHudEngine, MobileTuiPrefHudEngine, and HudController track and cancel spawned asyncio tasks on stop; (4) HudController.start() rolls back bus subscription, logging bridge, and terminal guard on partial startup failure; (5) release_session() evicts per-session contexts, locks, state machine counters, shard pointers, and message buffers on TERMINATED/shutdown; (6) path_async_lock_for() uses WeakValueDictionary for automatic idle lock reclamation; (7) DesktopDecstbmHudEngine caps _line_buf at 65536 chars and clears on hud_stop(); (8) atomic_replace_file_content() closes raw mkstemp FD if os.fdopen() fails. Added 8 regression tests in dev/tests/test_pkg139_resource_leaks.py (280/280 passing under -W error::ResourceWarning).
+
+## V10110-PKG140 (2026-12-20)
+- Added `dev/Modern_Agent_PKG140_PKG145_Implementation_Plan.md` (Rev 2 architectural roadmap synthesizing Claude Code & Gemini CLI 2026 findings).
+- Completed `# 07. Error Handling & Resilience Audit` with 7 surgical remediations across `agent_core/` and `run_agent.py`:
+  1. `agent_core/engines/provider/lib_bejson_modern_agent_engine_provider_aicore_interactions.py`: Replaced fixed-`.tmp` write in `save_chain_state()` with `atomic_replace_file_content()`; replaced silent `except Exception: pass` in `load_chain_state()` with `LOGGER.warning(...)` on corrupt or non-dict JSON.
+  2. `agent_core/provider/lib_bejson_modern_agent_context_bubble.py`: Replaced direct `core_necessities_path.write_text(...)` with `atomic_replace_file_content(...)`.
+  3. `agent_core/provider/lib_bejson_modern_agent_credentials.py`: Caught `(OSError, json.JSONDecodeError, ValueError)` when parsing `secureenv_file.json`, raising sanitized `AgentError(..., E_AGENT_AUTH_MISSING)` without leaking vault contents; added `LOGGER.warning(...)` when skipping unreadable `definitions.json` candidates.
+  4. `run_agent.py`: Added top-level `KeyboardInterrupt` (exit `130`) and `Exception` handlers logging full tracebacks via `LOGGER.exception(...)` while printing sanitized errors and returning `EXIT_ENVIRONMENT_FAILURE` (`20`).
+  5. `agent_core/event_loop/lib_bejson_modern_agent_event_loop.py` & `agent_core/session/lib_bejson_modern_agent_session_manager.py`: Added `LOGGER.warning(...)` when `TURNS` shard loading fails or a session registry row raises `AgentError`.
+  6. `agent_core/hud/lib_bejson_modern_agent_hud_controller.py`: Replaced silent `except Exception: pass` on replay ledger append with `LOGGER.warning(...)`.
+  7. `agent_core/provider/lib_bejson_modern_agent_free_models.py`: Closed `urllib.error.HTTPError` cleanly on failure and added bounded retry jitter (`0..25%`) to exponential backoff.
+- Added `dev/tests/test_pkg140_resilience_audit.py` (`7/7 PASS`); full suite verified at `287/287 PASS` under `-W error::ResourceWarning`.
+
+## V10110-PKG141 (2026-12-20)
+- Completed `# 04. Code Quality & Static Hygiene Audit` surgical cleanup across `agent_core/` and `run_agent.py`:
+  - Removed `104` dead `ctx.*` local variable assignments across `_handle_*` functions in `agent_core/action/lib_bejson_modern_agent_tool_handlers.py` and prefixed unused `_title` in `agent_core/action/lib_bejson_modern_agent_session_checklist.py`.
+  - Removed `7` verified zero-reference unused imports across `containment.py`, `tool_handlers.py`, `core_bootstrap.py`, `probe_channel.py`, and `reconciliation.py`.
+  - Added all `18` missing public type annotations (`4` parameter annotations in `run_agent.py`, `hud_capabilities.py`, and `hud_confirmation_bridge.py`; `14` return annotations across the 4 HUD telemetry wrappers, `hud_desktop_textual.py`, and `storage_lock_twotier.py`).
+  - Promoted bare HUD magic numbers to named constants (`TRUECOLOR_DEPTH_THRESHOLD`, `TERMUX_MOBILE_MAX_COLS`, `CONTEXT_METER_CRITICAL_PCT`, `CONTEXT_METER_WARNING_PCT`) and renamed cryptic `p` locals to `state_path` in `aicore_interactions.py`.
+- Added `dev/tests/test_pkg141_static_hygiene.py` (`4/4 PASS`); full suite verified at `291/291 PASS` under `-W error::ResourceWarning`.
+
+## V10110-PKG142 (2026-12-20)
+- Revendored `lib/Core` (`36` files, `6` updated), `lib/AI_Core` (`69` files, `+4` added including `lib_bejson_AI_Core_client_geminiagents.py`, `16` updated), `lib/AI_Extensions` (`38` files, unchanged), and `lib/Job` (`7` files, unchanged) from `libraries_105 V5.9.25-PKG167` (`Versioned_UUID: b0e19d8a-98bd-4425-bd66-029560c832d1`).
+- Updated `dev/tools/make_vendor_manifest.py` source metadata to `libraries_105 V5.9.25 PKG167 (Release 320)` and regenerated `lib/VENDOR_MANIFEST.105a.bejson` (`101` hashed runtime files, BEJSON `105a` validated).
+- Updated `dev/tests/test_phase7_ai_core_adapter.py:260` retry-count expectation (`6` -> `18`) to match `AI_Core PKG167` 3x inner `geminirest` 503 retry behavior.
+- Full test suite verified at `291/291 PASS` under `-W error::ResourceWarning`.

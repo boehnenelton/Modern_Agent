@@ -1,5 +1,5 @@
 """
-shard_writer.py | Per-session append shards: row cap, seal, hash chain, blob spill, bounded commit cost | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+shard_writer.py | Per-session append shards: row cap, seal, hash chain, blob spill, bounded commit cost | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | bf649137-6ad3-407f-9149-6af2d81dfa8f
 """
 import hashlib
 from datetime import datetime, timezone
@@ -42,6 +42,12 @@ class ShardWriter:
         self.shard_row_cap = shard_row_cap
         self.shard_index_path = self.database_root_path / "entities" / "shard_index.105.bejson"
         self._active_shard_by_key: dict = {}
+
+    def release_session(self, session_uuid: str) -> None:
+        """Evict active-shard cache entries belonging to a terminated session."""
+        stale_keys = [k for k in self._active_shard_by_key if isinstance(k, tuple) and k and k[0] == session_uuid]
+        for k in stale_keys:
+            self._active_shard_by_key.pop(k, None)
 
     # ---- paths -------------------------------------------------------------
     def session_directory_path(self, session_uuid: str) -> Path:

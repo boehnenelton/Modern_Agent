@@ -72,10 +72,13 @@ def pad_visible(text: str, width: int, align: str = "left") -> str:
     return clipped + (" " * pad)
 
 
+TRUECOLOR_DEPTH_THRESHOLD = 16777216
+
+
 def accent_ansi(color_depth: int, force_16: bool = False) -> str:
     if color_depth <= 0:
         return ""
-    if not force_16 and color_depth >= 16777216:
+    if not force_16 and color_depth >= TRUECOLOR_DEPTH_THRESHOLD:
         return RED_TRUECOLOR
     return RED_FALLBACK
 

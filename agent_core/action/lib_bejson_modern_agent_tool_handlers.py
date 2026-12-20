@@ -49,7 +49,7 @@ from agent_core.lib_bejson_modern_agent_errors import E_AGENT_UNKNOWN_TOOL, Agen
 from agent_core.spi.lib_bejson_modern_agent_interfaces import (
     ActionRequest, AtomicWriterInterface, AuthorizationDecision,
     ContainmentInterface, GatekeeperInterface, ProcessRequest,
-    ProcessSupervisorInterface, ToolDeclaration, ToolExecutionResult,
+    ProcessSupervisorInterface, ToolExecutionResult,
     ToolExecutorInterface,
 )
 
@@ -307,9 +307,6 @@ def _handle_read_file(ctx: ToolExecutionContext) -> ToolExecutionResult:
     args = ctx.args
     ws_root = ctx.ws_root
     cwd_path = ctx.cwd_path
-    action_request = ctx.action_request
-    decision = ctx.decision
-    environment = ctx.environment
     target = resolve_confined_path(ws_root, cwd_path, str(args.get("path", "")))
     if not target.is_file():
         return ToolExecutionResult(output_text=f"error: file not found: {target.name}", exit_code=1, duration_ms=ctx.elapsed_ms())
@@ -356,9 +353,6 @@ def _handle_read_tail(ctx: ToolExecutionContext) -> ToolExecutionResult:
     args = ctx.args
     ws_root = ctx.ws_root
     cwd_path = ctx.cwd_path
-    action_request = ctx.action_request
-    decision = ctx.decision
-    environment = ctx.environment
     target = resolve_confined_path(ws_root, cwd_path, str(args.get("path", "")))
     if not target.is_file():
         return ToolExecutionResult(output_text=f"error: file not found: {target.name}", exit_code=1, duration_ms=ctx.elapsed_ms())
@@ -403,9 +397,6 @@ def _handle_file_info(ctx: ToolExecutionContext) -> ToolExecutionResult:
     args = ctx.args
     ws_root = ctx.ws_root
     cwd_path = ctx.cwd_path
-    action_request = ctx.action_request
-    decision = ctx.decision
-    environment = ctx.environment
     raw_path_arg = str(args.get("path", "."))
     raw_cand = _raw_candidate_path(cwd_path, raw_path_arg)
     is_sym = raw_cand.is_symlink()
@@ -440,9 +431,6 @@ def _handle_write_file(ctx: ToolExecutionContext) -> ToolExecutionResult:
     args = ctx.args
     ws_root = ctx.ws_root
     cwd_path = ctx.cwd_path
-    action_request = ctx.action_request
-    decision = ctx.decision
-    environment = ctx.environment
     raw_path_arg = str(args.get("path", ""))
     if _raw_candidate_path(cwd_path, raw_path_arg).is_symlink():
         return ToolExecutionResult(output_text="error: refusing to write to symlink target directly", exit_code=1, duration_ms=ctx.elapsed_ms())
@@ -465,9 +453,6 @@ def _handle_append_file(ctx: ToolExecutionContext) -> ToolExecutionResult:
     args = ctx.args
     ws_root = ctx.ws_root
     cwd_path = ctx.cwd_path
-    action_request = ctx.action_request
-    decision = ctx.decision
-    environment = ctx.environment
     raw_path_arg = str(args.get("path", ""))
     if _raw_candidate_path(cwd_path, raw_path_arg).is_symlink():
         return ToolExecutionResult(output_text="error: refusing to append to symlink target directly", exit_code=1, duration_ms=ctx.elapsed_ms())
@@ -514,9 +499,6 @@ def _handle_edit_file(ctx: ToolExecutionContext) -> ToolExecutionResult:
     args = ctx.args
     ws_root = ctx.ws_root
     cwd_path = ctx.cwd_path
-    action_request = ctx.action_request
-    decision = ctx.decision
-    environment = ctx.environment
     raw_path_arg = str(args.get("path", ""))
     if _raw_candidate_path(cwd_path, raw_path_arg).is_symlink():
         return ToolExecutionResult(output_text="error: refusing to edit symlink target directly", exit_code=1, duration_ms=ctx.elapsed_ms())
@@ -563,9 +545,6 @@ def _handle_copy_file(ctx: ToolExecutionContext) -> ToolExecutionResult:
     args = ctx.args
     ws_root = ctx.ws_root
     cwd_path = ctx.cwd_path
-    action_request = ctx.action_request
-    decision = ctx.decision
-    environment = ctx.environment
     raw_src = str(args.get("source", ""))
     raw_dst = str(args.get("destination", ""))
     if _raw_candidate_path(cwd_path, raw_src).is_symlink() or _raw_candidate_path(cwd_path, raw_dst).is_symlink():
@@ -603,9 +582,6 @@ def _handle_move_file(ctx: ToolExecutionContext) -> ToolExecutionResult:
     args = ctx.args
     ws_root = ctx.ws_root
     cwd_path = ctx.cwd_path
-    action_request = ctx.action_request
-    decision = ctx.decision
-    environment = ctx.environment
     raw_src = str(args.get("source", ""))
     raw_dst = str(args.get("destination", ""))
     if _raw_candidate_path(cwd_path, raw_src).is_symlink() or _raw_candidate_path(cwd_path, raw_dst).is_symlink():
@@ -638,9 +614,6 @@ def _handle_list_directory(ctx: ToolExecutionContext) -> ToolExecutionResult:
     args = ctx.args
     ws_root = ctx.ws_root
     cwd_path = ctx.cwd_path
-    action_request = ctx.action_request
-    decision = ctx.decision
-    environment = ctx.environment
     target = resolve_confined_path(ws_root, cwd_path, str(args.get("path", ".") or "."))
     if not target.is_dir():
         return ToolExecutionResult(output_text=f"error: directory not found: {target.name}", exit_code=1, duration_ms=ctx.elapsed_ms())
@@ -651,9 +624,6 @@ def _handle_tree_view(ctx: ToolExecutionContext) -> ToolExecutionResult:
     args = ctx.args
     ws_root = ctx.ws_root
     cwd_path = ctx.cwd_path
-    action_request = ctx.action_request
-    decision = ctx.decision
-    environment = ctx.environment
     target = resolve_confined_path(ws_root, cwd_path, str(args.get("path", ".") or "."))
     if not target.is_dir():
         return ToolExecutionResult(output_text=f"error: directory not found: {target.name}", exit_code=1, duration_ms=ctx.elapsed_ms())
@@ -686,9 +656,6 @@ def _handle_find_files(ctx: ToolExecutionContext) -> ToolExecutionResult:
     args = ctx.args
     ws_root = ctx.ws_root
     cwd_path = ctx.cwd_path
-    action_request = ctx.action_request
-    decision = ctx.decision
-    environment = ctx.environment
     pattern = str(args.get("pattern", "*")).strip() or "*"
     base = resolve_confined_path(ws_root, cwd_path, str(args.get("path", ".") or "."))
     if not base.is_dir():
@@ -715,9 +682,6 @@ def _handle_fuzzy_find(ctx: ToolExecutionContext) -> ToolExecutionResult:
     args = ctx.args
     ws_root = ctx.ws_root
     cwd_path = ctx.cwd_path
-    action_request = ctx.action_request
-    decision = ctx.decision
-    environment = ctx.environment
     query = str(args.get("query", "")).strip()
     if not query:
         return ToolExecutionResult(output_text="error: fuzzy_find query cannot be empty", exit_code=1, duration_ms=ctx.elapsed_ms())
@@ -821,9 +785,6 @@ def _handle_count_matches(ctx: ToolExecutionContext) -> ToolExecutionResult:
     args = ctx.args
     ws_root = ctx.ws_root
     cwd_path = ctx.cwd_path
-    action_request = ctx.action_request
-    decision = ctx.decision
-    environment = ctx.environment
     pattern = str(args.get("pattern", ""))
     if not pattern:
         return ToolExecutionResult(output_text="error: count_matches pattern cannot be empty", exit_code=1, duration_ms=ctx.elapsed_ms())
@@ -876,9 +837,6 @@ def _handle_make_dir(ctx: ToolExecutionContext) -> ToolExecutionResult:
     args = ctx.args
     ws_root = ctx.ws_root
     cwd_path = ctx.cwd_path
-    action_request = ctx.action_request
-    decision = ctx.decision
-    environment = ctx.environment
     target = resolve_confined_path(ws_root, cwd_path, str(args.get("path", "")))
     if ctx.is_dry_run:
         return ToolExecutionResult(output_text=f"[DRY-RUN] make_dir: {target.name}", exit_code=0, duration_ms=ctx.elapsed_ms())
@@ -889,9 +847,6 @@ def _handle_delete_file(ctx: ToolExecutionContext) -> ToolExecutionResult:
     args = ctx.args
     ws_root = ctx.ws_root
     cwd_path = ctx.cwd_path
-    action_request = ctx.action_request
-    decision = ctx.decision
-    environment = ctx.environment
     raw_path_arg = str(args.get("path", ""))
     raw_candidate = _raw_candidate_path(cwd_path, raw_path_arg)
     if raw_candidate.is_symlink():
@@ -909,9 +864,6 @@ def _handle_diff_file(ctx: ToolExecutionContext) -> ToolExecutionResult:
     args = ctx.args
     ws_root = ctx.ws_root
     cwd_path = ctx.cwd_path
-    action_request = ctx.action_request
-    decision = ctx.decision
-    environment = ctx.environment
     target = resolve_confined_path(ws_root, cwd_path, str(args.get("path", "")))
     ok, diff_text = compute_diff_against_latest_backup(ws_root, target)
     return ToolExecutionResult(output_text=diff_text, exit_code=0 if ok else 1, duration_ms=ctx.elapsed_ms())
@@ -919,10 +871,6 @@ def _handle_diff_file(ctx: ToolExecutionContext) -> ToolExecutionResult:
 def _handle_list_backups(ctx: ToolExecutionContext) -> ToolExecutionResult:
     args = ctx.args
     ws_root = ctx.ws_root
-    cwd_path = ctx.cwd_path
-    action_request = ctx.action_request
-    decision = ctx.decision
-    environment = ctx.environment
     ok_l, l_val, err_l = _parse_int_arg(args, "limit", 20)
     if not ok_l or l_val is None:
         return ToolExecutionResult(output_text=err_l, exit_code=1, duration_ms=ctx.elapsed_ms())
@@ -940,10 +888,6 @@ def _handle_list_backups(ctx: ToolExecutionContext) -> ToolExecutionResult:
 def _handle_checkpoint(ctx: ToolExecutionContext) -> ToolExecutionResult:
     args = ctx.args
     ws_root = ctx.ws_root
-    cwd_path = ctx.cwd_path
-    action_request = ctx.action_request
-    decision = ctx.decision
-    environment = ctx.environment
     label = str(args.get("label", ""))
     if ctx.is_dry_run:
         return ToolExecutionResult(output_text=f"[DRY-RUN] checkpoint: {label}", exit_code=0, duration_ms=ctx.elapsed_ms())
@@ -953,10 +897,6 @@ def _handle_checkpoint(ctx: ToolExecutionContext) -> ToolExecutionResult:
 def _handle_restore_file(ctx: ToolExecutionContext) -> ToolExecutionResult:
     args = ctx.args
     ws_root = ctx.ws_root
-    cwd_path = ctx.cwd_path
-    action_request = ctx.action_request
-    decision = ctx.decision
-    environment = ctx.environment
     target_id = str(args.get("target", ""))
     if ctx.is_dry_run:
         return ToolExecutionResult(output_text=f"[DRY-RUN] restore_file: {target_id or 'latest'}", exit_code=0, duration_ms=ctx.elapsed_ms())
@@ -967,9 +907,6 @@ def _handle_bejson_create(ctx: ToolExecutionContext) -> ToolExecutionResult:
     args = ctx.args
     ws_root = ctx.ws_root
     cwd_path = ctx.cwd_path
-    action_request = ctx.action_request
-    decision = ctx.decision
-    environment = ctx.environment
     raw_path_arg = str(args.get("path", ""))
     if _raw_candidate_path(cwd_path, raw_path_arg).is_symlink():
         return ToolExecutionResult(output_text="error: refusing to create BEJSON at symlink target", exit_code=1, duration_ms=ctx.elapsed_ms())
@@ -992,9 +929,6 @@ def _handle_bejson_fields(ctx: ToolExecutionContext) -> ToolExecutionResult:
     args = ctx.args
     ws_root = ctx.ws_root
     cwd_path = ctx.cwd_path
-    action_request = ctx.action_request
-    decision = ctx.decision
-    environment = ctx.environment
     target = resolve_confined_path(ws_root, cwd_path, str(args.get("path", "")))
     ok, msg = inspect_bejson_fields(target)
     return ToolExecutionResult(output_text=msg, exit_code=0 if ok else 1, duration_ms=ctx.elapsed_ms())
@@ -1003,9 +937,6 @@ def _handle_bejson_validate(ctx: ToolExecutionContext) -> ToolExecutionResult:
     args = ctx.args
     ws_root = ctx.ws_root
     cwd_path = ctx.cwd_path
-    action_request = ctx.action_request
-    decision = ctx.decision
-    environment = ctx.environment
     target = resolve_confined_path(ws_root, cwd_path, str(args.get("path", "")))
     ok, msg = validate_bejson_file(target)
     return ToolExecutionResult(output_text=msg, exit_code=0 if ok else 1, duration_ms=ctx.elapsed_ms())
@@ -1014,9 +945,6 @@ def _handle_bejson_columns(ctx: ToolExecutionContext) -> ToolExecutionResult:
     args = ctx.args
     ws_root = ctx.ws_root
     cwd_path = ctx.cwd_path
-    action_request = ctx.action_request
-    decision = ctx.decision
-    environment = ctx.environment
     target = resolve_confined_path(ws_root, cwd_path, str(args.get("path", "")))
     raw_cols = str(args.get("columns", ""))
     cols = [c.strip() for c in raw_cols.split(",") if c.strip()] if raw_cols else []
@@ -1038,9 +966,6 @@ def _handle_bejson_add_field(ctx: ToolExecutionContext) -> ToolExecutionResult:
     args = ctx.args
     ws_root = ctx.ws_root
     cwd_path = ctx.cwd_path
-    action_request = ctx.action_request
-    decision = ctx.decision
-    environment = ctx.environment
     raw_path_arg = str(args.get("path", ""))
     if _raw_candidate_path(cwd_path, raw_path_arg).is_symlink():
         return ToolExecutionResult(output_text="error: refusing to mutate symlink BEJSON target directly", exit_code=1, duration_ms=ctx.elapsed_ms())
@@ -1065,9 +990,6 @@ def _handle_bejson_set_value(ctx: ToolExecutionContext) -> ToolExecutionResult:
     args = ctx.args
     ws_root = ctx.ws_root
     cwd_path = ctx.cwd_path
-    action_request = ctx.action_request
-    decision = ctx.decision
-    environment = ctx.environment
     raw_path_arg = str(args.get("path", ""))
     if _raw_candidate_path(cwd_path, raw_path_arg).is_symlink():
         return ToolExecutionResult(output_text="error: refusing to mutate symlink BEJSON target directly", exit_code=1, duration_ms=ctx.elapsed_ms())
@@ -1094,9 +1016,6 @@ def _handle_bejson_add_row(ctx: ToolExecutionContext) -> ToolExecutionResult:
     args = ctx.args
     ws_root = ctx.ws_root
     cwd_path = ctx.cwd_path
-    action_request = ctx.action_request
-    decision = ctx.decision
-    environment = ctx.environment
     raw_path_arg = str(args.get("path", ""))
     if _raw_candidate_path(cwd_path, raw_path_arg).is_symlink():
         return ToolExecutionResult(output_text="error: refusing to mutate symlink BEJSON target directly", exit_code=1, duration_ms=ctx.elapsed_ms())
@@ -1120,9 +1039,6 @@ def _handle_bejson_delete_row(ctx: ToolExecutionContext) -> ToolExecutionResult:
     args = ctx.args
     ws_root = ctx.ws_root
     cwd_path = ctx.cwd_path
-    action_request = ctx.action_request
-    decision = ctx.decision
-    environment = ctx.environment
     raw_path_arg = str(args.get("path", ""))
     if _raw_candidate_path(cwd_path, raw_path_arg).is_symlink():
         return ToolExecutionResult(output_text="error: refusing to mutate symlink BEJSON target directly", exit_code=1, duration_ms=ctx.elapsed_ms())
@@ -1148,9 +1064,6 @@ def _handle_verify_python_syntax(ctx: ToolExecutionContext) -> ToolExecutionResu
     args = ctx.args
     ws_root = ctx.ws_root
     cwd_path = ctx.cwd_path
-    action_request = ctx.action_request
-    decision = ctx.decision
-    environment = ctx.environment
     base = resolve_confined_path(ws_root, cwd_path, str(args.get("path", ".") or "."))
     ok, msg = verify_python_syntax_path(ws_root, base)
     return ToolExecutionResult(output_text=msg, exit_code=0 if ok else 1, duration_ms=ctx.elapsed_ms())
@@ -1158,10 +1071,6 @@ def _handle_verify_python_syntax(ctx: ToolExecutionContext) -> ToolExecutionResu
 def _handle_checklist_create(ctx: ToolExecutionContext) -> ToolExecutionResult:
     args = ctx.args
     ws_root = ctx.ws_root
-    cwd_path = ctx.cwd_path
-    action_request = ctx.action_request
-    decision = ctx.decision
-    environment = ctx.environment
     title = str(args.get("title", "Session Checklist"))
     raw_tasks = str(args.get("tasks", ""))
     parts = [p.strip() for p in re.split(r"[;\n]+", raw_tasks) if p.strip()]
@@ -1173,10 +1082,6 @@ def _handle_checklist_create(ctx: ToolExecutionContext) -> ToolExecutionResult:
 def _handle_checklist_add(ctx: ToolExecutionContext) -> ToolExecutionResult:
     args = ctx.args
     ws_root = ctx.ws_root
-    cwd_path = ctx.cwd_path
-    action_request = ctx.action_request
-    decision = ctx.decision
-    environment = ctx.environment
     task_text = str(args.get("task", ""))
     if ctx.is_dry_run:
         return ToolExecutionResult(output_text=f"[DRY-RUN] checklist_add: {task_text}", exit_code=0, duration_ms=ctx.elapsed_ms())
@@ -1186,10 +1091,6 @@ def _handle_checklist_add(ctx: ToolExecutionContext) -> ToolExecutionResult:
 def _handle_checklist_check(ctx: ToolExecutionContext) -> ToolExecutionResult:
     args = ctx.args
     ws_root = ctx.ws_root
-    cwd_path = ctx.cwd_path
-    action_request = ctx.action_request
-    decision = ctx.decision
-    environment = ctx.environment
     ok_tid, tid, err_tid = _parse_int_arg(args, "task_id", 0)
     if not ok_tid or tid is None:
         return ToolExecutionResult(output_text=err_tid, exit_code=1, duration_ms=ctx.elapsed_ms())
@@ -1200,12 +1101,7 @@ def _handle_checklist_check(ctx: ToolExecutionContext) -> ToolExecutionResult:
     return ToolExecutionResult(output_text=msg, exit_code=0 if ok else 1, duration_ms=ctx.elapsed_ms())
 
 def _handle_checklist_view(ctx: ToolExecutionContext) -> ToolExecutionResult:
-    args = ctx.args
     ws_root = ctx.ws_root
-    cwd_path = ctx.cwd_path
-    action_request = ctx.action_request
-    decision = ctx.decision
-    environment = ctx.environment
     return ToolExecutionResult(output_text=checklist_view(ws_root), exit_code=0, duration_ms=ctx.elapsed_ms())
 
 

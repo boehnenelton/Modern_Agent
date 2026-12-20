@@ -7,9 +7,7 @@ from agent_core.lib_bejson_modern_agent_errors import E_AGENT_CONTAINMENT_UNAVAI
 from agent_core.spi.lib_bejson_modern_agent_interfaces import ContainmentInterface, ProcessRequest
 
 VERSION = 10102
-from agent_core.action.lib_bejson_modern_agent_env_scrub import (  # noqa: E402
-    SAFE_ENV_ALLOWLIST, SENSITIVE_ENV_SUBSTRINGS, scrub_environment,
-)
+from agent_core.action.lib_bejson_modern_agent_env_scrub import scrub_environment  # noqa: E402
 
 
 class DefaultContainment(ContainmentInterface):

@@ -1,5 +1,5 @@
 """
-lib_bejson_modern_agent_engine_hud_desktop_decstbm.py | Stdlib DECSTBM Desktop HUD renderer (>=80 cols, rows>=12, 15-cell context meter, slash commands, 50ms ESC/Alt disambiguation) | 10109 | 2026-12-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 24cde0f7-633a-4a76-a209-5a5690104d40
+lib_bejson_modern_agent_engine_hud_desktop_decstbm.py | Stdlib DECSTBM Desktop HUD renderer (>=80 cols, rows>=12, 15-cell context meter, slash commands, 50ms ESC/Alt disambiguation) | 10109 | 2026-12-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 21dc76b5-045e-4f41-b359-00ac0b733021
 """
 from __future__ import annotations
 
@@ -42,6 +42,10 @@ VERSION = 10109
 METER_BLOCKS = ("█", "▓", "▒", "░", "·")
 
 
+CONTEXT_METER_CRITICAL_PCT = 90.0
+CONTEXT_METER_WARNING_PCT = 60.0
+
+
 def build_context_meter(used_percentage: float, segments: int = HUD_CONTEXT_BAR_SEGMENTS, color_depth: int = 16777216, force_16: bool = False) -> str:
     """Build 15-cell context meter (█▓▒░·; RED >=90%, YELLOW >=60%, WHITE <60%)."""
     pct = min(100.0, max(0.0, float(used_percentage)))
@@ -66,9 +70,9 @@ def build_context_meter(used_percentage: float, segments: int = HUD_CONTEXT_BAR_
     bar = "".join(chars)
     if color_depth <= 0:
         return f"[{bar}] {int(round(pct)):3d}%"
-    if pct >= 90.0:
+    if pct >= CONTEXT_METER_CRITICAL_PCT:
         color = accent_ansi(color_depth, force_16)
-    elif pct >= 60.0:
+    elif pct >= CONTEXT_METER_WARNING_PCT:
         color = YELLOW
     else:
         color = BOLD_WHITE
@@ -107,6 +111,15 @@ class DesktopDecstbmHudEngine(HudEngineInterface):
         self._loop: Optional[asyncio.AbstractEventLoop] = None
         self._reader_fd: Optional[int] = None
         self._line_buf: str = ""
+        self._max_line_buf_chars: int = 65536
+        self._command_tasks: set = set()
+
+    def _spawn_command_task(self, cmd: HudCommand) -> None:
+        if self._command_sink is None or self._loop is None or self._loop.is_closed():
+            return
+        task = self._loop.create_task(self._command_sink(cmd))
+        self._command_tasks.add(task)
+        task.add_done_callback(self._command_tasks.discard)
 
     def engine_mode_id(self) -> str:
         return HUD_VIEWPORT_DESKTOP
@@ -205,15 +218,17 @@ class DesktopDecstbmHudEngine(HudEngineInterface):
             return
         if chunk.startswith(b'\x1b') and len(chunk) >= 2:
             kind = disambiguate_escape_sequence(chunk[:1], chunk[1:2], 0.0)
-            if kind == 'alt_m' and self._command_sink is not None and self._loop is not None:
-                self._loop.create_task(self._command_sink(HudCommand('switch_viewport', {'target': HUD_VIEWPORT_MOBILE})))
+            if kind == 'alt_m':
+                self._spawn_command_task(HudCommand('switch_viewport', {'target': HUD_VIEWPORT_MOBILE}))
                 return
         self._line_buf += chunk.decode('utf-8', errors='ignore')
+        if len(self._line_buf) > self._max_line_buf_chars:
+            self._line_buf = self._line_buf[-self._max_line_buf_chars:]
         while '\n' in self._line_buf:
             line, self._line_buf = self._line_buf.split('\n', 1)
             cmd = self.parse_slash_command(line, self._last_snapshot)
-            if cmd is not None and self._command_sink is not None and self._loop is not None:
-                self._loop.create_task(self._command_sink(cmd))
+            if cmd is not None:
+                self._spawn_command_task(cmd)
 
     def render_snapshot(self, snapshot: HudSnapshot) -> None:
         self._last_snapshot = snapshot
@@ -256,6 +271,13 @@ class DesktopDecstbmHudEngine(HudEngineInterface):
             except Exception:
                 pass
             self._reader_fd = None
+        pending = [t for t in list(self._command_tasks) if not t.done()]
+        for task in pending:
+            task.cancel()
+        if pending:
+            await asyncio.gather(*pending, return_exceptions=True)
+        self._command_tasks.clear()
+        self._line_buf = ""
         self._stdout.write("\033[r\033[?25h\033[0m")
         self._stdout.flush()
 

@@ -13,5 +13,5 @@ class TwoTierPidPathLockEngine(EngineLifecycleMixin, PathLockInterface):
     def __init__(self, **_ignored_options: Any):
         pass
 
-    def lock(self, target_resource_path: Path, timeout_seconds: int = 10):
+    def lock(self, target_resource_path: Path, timeout_seconds: int = 10) -> TwoTierPathLock:
         return TwoTierPathLock(target_resource_path, timeout_seconds)
