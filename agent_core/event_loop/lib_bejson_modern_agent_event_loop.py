@@ -1,3 +1,4 @@
+# Domains: [global, python, data_bejson, libraries_105]
 """
 lib_bejson_modern_agent_event_loop.py | Multi-session asynchronous event loop orchestrator, tool-cycle coordinator, shielded cancellation, and signal shutdown | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 2672f2c8-99da-4417-a995-d389037bb0af
 """

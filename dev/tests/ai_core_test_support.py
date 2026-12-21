@@ -1,3 +1,4 @@
+# Domains: [global, python, data_bejson, libraries_105]
 """
 ai_core_test_support.py | Shared offline helpers for AI_Core adapter tests (scripted Gemini REST transport, dispatcher and adapter builders) | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 3a7e91d2-6c40-4f58-8b1d-2e9f0a4c7b65
 """

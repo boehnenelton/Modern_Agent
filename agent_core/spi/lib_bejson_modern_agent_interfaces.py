@@ -1,3 +1,4 @@
+# Domains: [global, python, data_bejson, libraries_105]
 """
 lib_bejson_modern_agent_interfaces.py | Abstract interfaces for every Phase 1 storage component; callers depend on these, never on concrete classes | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """

@@ -1,3 +1,4 @@
+# Domains: [global, python, data_bejson, libraries_105]
 """
 lib_bejson_modern_agent_env_scrub.py | Shared pure Tier 5 subprocess environment scrubbing helpers (imported by any containment engine) | 10110 | 2026-12-19 | Elton Boehnen - boehnenelton2024@gmail.com - boehnenelton2024.pages.dev - github.com/boehnenelton | db830e7c-efba-4f7a-bb10-071edb1ca619
 """

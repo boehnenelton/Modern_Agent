@@ -1,3 +1,4 @@
+# Domains: [global, python, data_bejson, libraries_105]
 """
 lib_bejson_modern_agent_gatekeeper.py | Unified security gatekeeper: shlex risk classifier, symlink-resolved path confinement, dual-path confinement, confirmation dispatch, capability token enforcement, live dry-run/gate controls, and single-use bypass guard | 10109 | 2026-12-19 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 61eda2e4-a02b-4f68-8f85-30b37e41eb2b
 """

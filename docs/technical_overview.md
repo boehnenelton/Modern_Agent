@@ -1,4 +1,5 @@
 # Technical Overview
+- **Domains**: `[global, document, python, data_bejson, libraries_105]`
 agent_core/engines/lib_bejson_modern_agent_ai_core_transport / AICoreProviderTransport (credential_resolver, ai_core_dispatcher, tool_channel, action_tags_enabled)
 agent_core/engines/lib_bejson_modern_agent_ai_core_transport / build_ai_core_payload (request)
 agent_core/engines/lib_bejson_modern_agent_ai_core_transport / map_envelope (envelope, request)

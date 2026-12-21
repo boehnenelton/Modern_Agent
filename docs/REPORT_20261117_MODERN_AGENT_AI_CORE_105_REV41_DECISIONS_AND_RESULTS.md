@@ -1,3 +1,4 @@
+- **Domains**: `[global, document, python, data_bejson, libraries_105]`
 Modern_Agent_Design — Tier 7 HUD Full-Spectrum Integration Plan (Consolidated Rev 4)
 Document:        Modern_Agent_HUD_Integration_Plan_Rev4_Consolidated.md
 Role:            Single-document plan — Architecture, Decisions, Roadmap (Part 1) +

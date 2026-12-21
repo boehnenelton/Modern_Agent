@@ -1,3 +1,4 @@
+- **Domains**: `[global, document, python, data_bejson, libraries_105]`
 ## [V10110-PKG142] - 2026-12-20
 - Re-vendored `lib/{Core,AI_Core,AI_Extensions,Job}` from `libraries_105` `V5.9.25-PKG167` (Release 320): added 4 files under `lib/AI_Core/` (`lib_bejson_AI_Core_client_geminiagents.py`, `tests/test_ai_core_geminiagents.py`, `tests/data/agent_sse_golden.json`, `tests/data/regen_agent_sse_golden.mjs`), updated 16 files in `lib/AI_Core/`, and updated 6 files in `lib/Core/`.
 - Regenerated `lib/VENDOR_MANIFEST.105a.bejson` (`101` tracked files, source pinned to `PKG167`).

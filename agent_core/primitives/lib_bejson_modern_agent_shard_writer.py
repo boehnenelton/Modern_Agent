@@ -1,3 +1,4 @@
+# Domains: [global, python, data_bejson, libraries_105]
 """
 shard_writer.py | Per-session append shards: row cap, seal, hash chain, blob spill, bounded commit cost | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | bf649137-6ad3-407f-9149-6af2d81dfa8f
 """

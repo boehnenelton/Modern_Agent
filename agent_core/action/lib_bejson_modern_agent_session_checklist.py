@@ -1,3 +1,4 @@
+# Domains: [global, python, data_bejson, libraries_105]
 """
 lib_bejson_modern_agent_session_checklist.py | Persistent BEJSON 105a session checklist for multi-step task tracking and Context Bubble hydration | 10109 | 2026-12-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 91a3f5c8-4b2d-4e7a-9c1f-6d8e2b4a7c31
 """

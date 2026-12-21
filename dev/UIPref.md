@@ -1,4 +1,5 @@
 # UI Preferences — Modern_Agent_Design (Policy §10.7)
+- **Domains**: `[global, document, python, data_bejson, libraries_105]`
 
 - **Color Palette (Policy 8.1)**: Pure black background `#000000`, crisp white primary text `#FFFFFF`, accent red `#DE2626` (`RGB(222, 38, 38)`) for headers, active borders, hotkeys, and critical alerts; 16-color ANSI fallback (`\033[1;31m`) via `hud.color.force_16_color`.
 - **Mobile TUI-PREF (Portrait / Termux)**: Maximum 57 visible columns; 7 Laws compliance; 2-row authoritative telemetry strip (54 cols: `STATE/ENG/CTX/LOOP/JOBS/SUB/GATE/SHARD`); 3-column decoupled action grid (`1–9`, `R/M/Q`); fixed 44-column drill-down submenu frame (<=46 visible cols per line); `tty.setcbreak` + `MobileInputBuffer` preserved across full-screen redraws.

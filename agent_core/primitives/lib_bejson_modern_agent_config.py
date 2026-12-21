@@ -1,3 +1,4 @@
+# Domains: [global, python, data_bejson, libraries_105]
 """
 lib_bejson_modern_agent_config.py | Strict BEJSON 105a modular config loader: typed primitive setting rows, subsystem/component enable booleans, implementation paths | 10110 | 2026-12-18 | Elton Boehnen - boehnenelton2024@gmail.com - boehnenelton2024.pages.dev - github.com/boehnenelton | 61e928c6-9d2e-49e5-a423-7e5b4d557e8f
 Setting names: subsystem.<subsystem>.enabled | component.<subsystem>.<component>.enabled | component.<subsystem>.<component>.implementation

@@ -1,4 +1,5 @@
 # Modern_Agent PKG140 to PKG145 Engineering Implementation Plan (Rev 2 - Claude Code + Gemini CLI Synthesis)
+- **Domains**: `[global, document, python, data_bejson, libraries_105]`
 
 **Baseline:** `Modern_Agent_Design` `V10110-PKG139` (`15,686` runtime LOC across `127` `agent_core/` files + `run_agent.py`, `280/280` unit tests passing under `-W error::ResourceWarning`, `34` built-in tools, `27` slash commands, `46` cataloged engines, `8/9` active Tier 7 HUD slots)  
 **Target State:** `V10110-PKG145` (`~17,840` runtime LOC, `334/334` unit tests passing, `9/9` active HUD slots, zero external runtime dependencies)  

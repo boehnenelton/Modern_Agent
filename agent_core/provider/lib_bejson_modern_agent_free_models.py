@@ -1,3 +1,4 @@
+# Domains: [global, python, data_bejson, libraries_105]
 """
 lib_bejson_modern_agent_free_models.py | Pull every free OpenRouter model from the public models API into a BEJSON 105a file (atomic write, fail loudly) | 10110 | 2026-12-18 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | fbcb6e89-9a0f-4e8b-8052-bb56d89bc518
 Source is GET /api/v1/models (the data behind the website's model list); no key needed. Free means an id ending in

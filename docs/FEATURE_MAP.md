@@ -1,4 +1,5 @@
 # Modern_Agent — Architecture & Feature Map
+- **Domains**: `[global, document, python, data_bejson, libraries_105]`
 
 - **Project:** `Modern_Agent_Design` (`bejson_project.json`: `V10109-PKG113`, `run_agent.py`: `V10106-PKG106`)
 - **Date Mapped:** `2026-11-29`

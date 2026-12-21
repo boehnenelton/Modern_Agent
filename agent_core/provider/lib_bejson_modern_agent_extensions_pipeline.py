@@ -1,3 +1,4 @@
+# Domains: [global, python, data_bejson, libraries_105]
 """
 lib_bejson_modern_agent_extensions_pipeline.py | Bridge wiring vendored lib/AI_Extensions plugins (pre_whitespace_normalizer, post_think_stripper, render_plain_text) into provider I/O | 10109 | 2026-12-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 2a8c6e41-5f3b-4d90-b71e-8c4f2a9d1e63
 """

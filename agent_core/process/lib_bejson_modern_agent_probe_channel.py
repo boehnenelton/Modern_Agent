@@ -1,3 +1,4 @@
+# Domains: [global, python, data_bejson, libraries_105]
 """
 lib_bejson_modern_agent_probe_channel.py | Null-delimited shell state probe on a dedicated pipe fd (not stdout) | 10102 | 2026-12-19 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 5dcfb550-7e6d-4f99-8443-863b6f32cab9
 Single concern: build the wrapper, own the pipe, parse the record. Never spawns the process.

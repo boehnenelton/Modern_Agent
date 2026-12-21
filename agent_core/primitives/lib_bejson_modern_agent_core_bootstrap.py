@@ -1,3 +1,4 @@
+# Domains: [global, python, data_bejson, libraries_105]
 """
 core_bootstrap.py | Locates the vendored libraries_105 Core (Release 320) relative to this file and exposes its strict BEJSON 105 public API | 10110 | 2026-12-18 | Elton Boehnen - boehnenelton2024@gmail.com - boehnenelton2024.pages.dev - github.com/boehnenelton | 636c01f2-a1fd-45e4-a8ea-8c69d53ffd17
 """

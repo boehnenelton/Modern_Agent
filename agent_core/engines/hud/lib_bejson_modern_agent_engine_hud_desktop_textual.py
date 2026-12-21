@@ -1,3 +1,4 @@
+# Domains: [global, python, data_bejson, libraries_105]
 """
 lib_bejson_modern_agent_engine_hud_desktop_textual.py | Optional Textual Desktop HUD renderer (>=100 cols, textual>=8.0.0 / pin 8.2.8, Policy 8.1 TCSS) | 10109 | 2026-12-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 61e51a5b-aeca-4479-b137-559b418b58c0
 """

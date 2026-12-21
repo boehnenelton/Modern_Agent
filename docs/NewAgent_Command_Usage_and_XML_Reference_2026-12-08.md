@@ -1,4 +1,5 @@
 # NewAgent Command Usage Summary Report & Complete XML Command Reference
+- **Domains**: `[global, document, python, data_bejson, libraries_105]`
 
 **Report ID:** `NEWAGENT-CMD-XML-REF-2026-12-08`  
 **Target Repository:** `/storage/emulated/0/Admin/Dev/Repos/NewAgent` (`V4.1.0-PKG143`, restored `2026-12-08`)  

@@ -1,3 +1,4 @@
+# Domains: [global, python, data_bejson, libraries_105]
 """
 lib_bejson_modern_agent_workspace_backup.py | Hardened pre-write workspace backups, unified diffs, named checkpoints, checkpoint listing, and SHA-256 verified atomic rollback backed by BEJSON 105a ledgers | 10109 | 2026-12-18 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 7c4a1e83-5d29-4b60-8f12-9a3e6c5b1d40
 """

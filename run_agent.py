@@ -1,3 +1,4 @@
+# Domains: [global, python, data_bejson, libraries_105]
 """
 run_agent.py | Modern Agent launcher: --version --register --config --list-engines --reset --yes --pull-free-models --prompt --hud --hud-format --alt-screen --hud-replay --strict-hud | 10110 | 2026-12-19 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 9a14628d-bbbf-4654-91bc-00636c29b3a8
 Exit codes: 0 success, 10 path/picker failure, 20 environment (credentials/replay/strict-hud) failure, 30 schema/config validation failure.

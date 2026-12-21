@@ -1,3 +1,4 @@
+# Domains: [global, python, data_bejson, libraries_105]
 """
 lib_bejson_modern_agent_engine_hud_bus_async.py | Thread-safe bounded ring TelemetryBusEngine with HudRedactor, MappingProxyType payloads, and drop-accounted gap markers (I14/H7) | 10109 | 2026-12-03 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | a53884b7-3efd-4270-8dd0-0f8d78950002
 """

@@ -1,4 +1,5 @@
 # Modern Agent Design: Hardened Asynchronous Terminal Core Architecture
+- **Domains**: `[global, document, python, data_bejson, libraries_105]`
 **Name:** Modern Agent Design & Hardened Asynchronous Terminal Core  
 **Description:** Authoritative architectural specification, complete BEJSON Format 105 MFDB database schemas, exhaustive taxonomy composites, and multi-session concurrency blueprints for a hardened terminal agent core.  
 **Version:** 10100 (v1.0.0, Release 300)  

@@ -1,3 +1,4 @@
+# Domains: [global, python, data_bejson, libraries_105]
 """
 lib_bejson_modern_agent_slash_commands.py | Unified /slash command parser and operator command handler for Desktop HUD, Textual HUD, and Headless CLI | 10109 | 2026-12-19 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | a6d3a384-a814-4a6e-aaa7-0de914bef8b6
 """

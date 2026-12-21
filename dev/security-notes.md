@@ -1,4 +1,5 @@
 # Security Notes
+- **Domains**: `[global, document, python, data_bejson, libraries_105]`
 - AI_Core's internal tool loop would execute a tool returned by geminirest once Release 301 lets geminirest return calls (verified with a negative control). The adapter always passes tool_loop_enabled=False and refuses a dispatcher without that switch.
 - Unknown tool names from a model abort the turn (568); nothing is silently dropped. Unsupported action tags (delete_file, make_dir, search_text, exec_bg, request_continue, bejson_*) are rejected (577).
 - Turns that end for any reason other than STOP are never acted on.

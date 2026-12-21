@@ -1,3 +1,4 @@
+# Domains: [global, python, data_bejson, libraries_105]
 """
 lib_bejson_modern_agent_hud_composer.py | Tier 7 HUD stack composer — resolves bus, slots, and active renderer through ComponentRouter (I3/I6) | 10109 | 2026-12-03 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 83898e03-131a-47c9-998b-8221bb272129
 """

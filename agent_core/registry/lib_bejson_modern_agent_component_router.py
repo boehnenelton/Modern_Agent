@@ -1,3 +1,4 @@
+# Domains: [global, python, data_bejson, libraries_105]
 """
 lib_bejson_modern_agent_component_router.py | Single router: resolves each component from config booleans, strict allow-listed import, interface check, optional decorator wrappers, and resilient health-checked fallback chains | 10110 | 2026-12-19 | Elton Boehnen - boehnenelton2024@gmail.com - boehnenelton2024.pages.dev - github.com/boehnenelton | 6d7d875d-d4e4-4d9c-82cd-ee9abdd97cdb
 """

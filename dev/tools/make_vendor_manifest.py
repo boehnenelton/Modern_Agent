@@ -1,3 +1,4 @@
+# Domains: [global, python, data_bejson, libraries_105]
 """
 make_vendor_manifest.py | Writes lib/VENDOR_MANIFEST.105a.bejson (SHA-256 of every vendored library file) so drift from libraries_105 is detectable | 10104 | 2026-11-19 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 3e6ea783-bc66-400c-853b-d2570297055e
 """

@@ -1,3 +1,4 @@
+# Domains: [global, python, data_bejson, libraries_105]
 """
 lib_bejson_modern_agent_tool_executor.py | Unified tool executor: consumes single-use Gatekeeper decision and dispatches to TOOL_HANDLERS | 10110 | 2026-12-18 | Elton Boehnen - boehnenelton2024@gmail.com - boehnenelton2024.pages.dev - github.com/boehnenelton | 79989598-a9d6-45db-88ad-bb3076004ca4
 """

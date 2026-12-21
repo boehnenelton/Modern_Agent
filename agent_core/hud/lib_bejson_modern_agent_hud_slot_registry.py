@@ -1,3 +1,4 @@
+# Domains: [global, python, data_bejson, libraries_105]
 """
 lib_bejson_modern_agent_hud_slot_registry.py | Router-backed 9-slot panel registry with collision checks and GATED>STGD>live badges | 10110 | 2026-12-18 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 3b6b3b25-03e8-4659-9c23-84fe3e7962d2
 """

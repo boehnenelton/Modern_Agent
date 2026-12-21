@@ -1,3 +1,4 @@
+# Domains: [global, python, data_bejson, libraries_105]
 """
 lib_bejson_modern_agent_hud_interfaces.py | Tier 7 HUD SPI (Rev 4) — imports base SPI only, zero engine/registry imports | 10110 | 2026-12-18 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | abf210a8-f65a-4694-9aa6-39ae7721e737
 """

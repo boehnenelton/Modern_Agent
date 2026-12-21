@@ -1,4 +1,5 @@
 # Modern Agent Design — Build Checklist (detailed)
+- **Domains**: `[global, document, python, data_bejson, libraries_105]`
 VERSION = 10109 | Package: Modern_Agent_Design-V10109-PKG117 | RELATIONAL_ID: e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 

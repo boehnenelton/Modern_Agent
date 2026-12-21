@@ -1,4 +1,5 @@
 # Modern Agent Design (V10109-PKG113)
+- **Domains**: `[global, document, python, data_bejson, libraries_105]`
 
 Modern Agent is a modular, config-routed, security-hardened terminal execution runtime. It integrates HMAC-authenticated capability tokens, a fail-closed Gatekeeper, supervised subprocess containment, content-addressed multi-shard storage with cryptographic hash chaining, swappable provider transports, and a BEJSON 105 Context Bubble engine with built-in profiles.
 

@@ -1,4 +1,5 @@
 # Tier 7 HUD — PR 0 Owner Decisions & Baseline Gate (Rev 4)
+- **Domains**: `[global, document, python, data_bejson, libraries_105]`
 Status: SIGNED_OFF (Rev 4 Build Execution) | Target: Modern_Agent_Design V10109-PKG114
 
 | ID | Decision | Locked Default | Sign-Off |

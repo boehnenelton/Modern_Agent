@@ -1,4 +1,5 @@
 # Modern_Agent_Design Technical Documentation (V10110-PKG132)
+- **Domains**: `[global, document, python, data_bejson, libraries_105]`
 
 This manual is the complete architectural, protocol, schema, configuration, and API reference for **Modern_Agent_Design (`V10110-PKG132`)**. Every module path, class name, function signature, BEJSON schema, configuration key, error code, and test count in this document is verified directly against the repository source tree and live test execution (`248/248` passing).
 

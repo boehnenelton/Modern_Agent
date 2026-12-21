@@ -1,4 +1,5 @@
 # Modern Agent Core Necessity Instructions
+- **Domains**: `[global, document, python, data_bejson, libraries_105]`
 
 1. **Workspace Confinement**: Read, write, and execute only inside the declared workspace root. Reject any path traversal, symlink escape, or host root modification.
 2. **Gatekeeper & HMAC Authorization**: Every tool call must pass schema validation and single-use HMAC capability token verification before dispatch to ToolExecutor.
