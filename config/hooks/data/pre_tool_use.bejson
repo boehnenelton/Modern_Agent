@@ -1,0 +1,82 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105",
+  "Format_Creator": "Elton Boehnen",
+  "Parent_Hierarchy": "../105a.mfdb.bejson",
+  "Records_Type": [
+    "PreToolUseHook"
+  ],
+  "Fields": [
+    {
+      "name": "hook_id",
+      "type": "string",
+      "field_uuid": "9d6da9d0-d682-4cb6-8932-3a21983363cf"
+    },
+    {
+      "name": "matcher",
+      "type": "string",
+      "field_uuid": "08ca40ef-1565-48f5-a350-0bbbd3e509eb"
+    },
+    {
+      "name": "command",
+      "type": "string",
+      "field_uuid": "f965a648-8828-427b-8085-bdbde88d8e32"
+    },
+    {
+      "name": "timeout_seconds",
+      "type": "number",
+      "field_uuid": "9c4c3b14-5a40-426d-8298-c9d440513be9"
+    },
+    {
+      "name": "enabled",
+      "type": "boolean",
+      "field_uuid": "a8e3d37c-a35e-452d-ab68-0736a0c0f1d8"
+    },
+    {
+      "name": "fail_mode",
+      "type": "string",
+      "field_uuid": "e4d0f6c1-5fbb-406f-a9bc-d6f1376758c0"
+    },
+    {
+      "name": "block_on_timeout",
+      "type": "boolean",
+      "field_uuid": "a6b74e5e-d2be-4a88-8d2a-84e5db814040"
+    },
+    {
+      "name": "domain_scope",
+      "type": "string",
+      "field_uuid": "5afdc769-3f65-43eb-85d4-ae3344d5a1d4"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "field_uuid": "34051e03-cd8d-49cd-8f0e-06d72f8bfed3"
+    }
+  ],
+  "Values": [
+    [
+      "6a8ea66e-ede0-4397-a2ff-07c9ad939636",
+      "hook_pre_tool_guard",
+      "write_file,edit_file,append_file,delete_file",
+      "true",
+      5.0,
+      false,
+      "block",
+      true,
+      "global",
+      "Global PreToolUse policy gate (enable and replace command to block disallowed edits)."
+    ],
+    [
+      "a655e644-a772-4512-b513-948316f8f009",
+      "hook_pre_guid_protection",
+      "write_file,edit_file,append_file",
+      "case \"$MODERN_AGENT_TARGET_PATH\" in bejson_project.json|*/bejson_project.json) if [ -f \"$MODERN_AGENT_TARGET_PATH\" ]; then grep -q -- '\"Project_GUID\": \"GUID_PLACEHOLDER\"' \"$MODERN_AGENT_TARGET_PATH\"; fi ;; *) true ;; esac",
+      5.0,
+      false,
+      "block",
+      true,
+      "packaging",
+      "Prevent accidental removal of GUID_PLACEHOLDER inside bejson_project.json."
+    ]
+  ]
+}

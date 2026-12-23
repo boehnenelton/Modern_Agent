@@ -1,0 +1,112 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "process_shard"
+  ],
+  "Session_Identifier": "56322620-4b93-4241-b601-edf216583b99",
+  "Shard_Kind": "PROCESS",
+  "Shard_Sequence_Index": 1,
+  "Shard_Previous_SHA256": "",
+  "Shard_Sealed": false,
+  "Fields": [
+    {
+      "name": "proc_intent_uuid",
+      "type": "string",
+      "field_uuid": "45c6eb8b-ebdc-4f34-b716-d717f8a8b20a"
+    },
+    {
+      "name": "proc_pgid",
+      "type": "integer",
+      "field_uuid": "ee3e50b3-c945-4303-86cc-29c9f03c9061"
+    },
+    {
+      "name": "proc_root_pid",
+      "type": "integer",
+      "field_uuid": "22754403-08f9-439f-a8c6-87d990bbb910"
+    },
+    {
+      "name": "proc_root_start_ticks",
+      "type": "integer",
+      "field_uuid": "3317516d-16f4-442a-9499-fda62c1e7cef"
+    },
+    {
+      "name": "proc_command_line_truncated",
+      "type": "string",
+      "field_uuid": "324d6b32-f4ef-468a-8144-be1495c44d67"
+    },
+    {
+      "name": "proc_lifecycle_state_enum",
+      "type": "string",
+      "field_uuid": "a2611355-457b-4a67-b3d4-bf7d2da26788"
+    },
+    {
+      "name": "proc_created_at",
+      "type": "string",
+      "field_uuid": "63e36aa4-e475-4a15-a1b5-018ee3ab0749"
+    },
+    {
+      "name": "proc_row_sha256_digest",
+      "type": "string",
+      "field_uuid": "ce4b5866-7ab2-411f-9d24-8b7f14f40cf8"
+    }
+  ],
+  "Values": [
+    [
+      "06ac338d-738f-48bd-9207-83544d1ba7a4",
+      "dec_272b6067355811ca685c43a4",
+      0,
+      0,
+      0,
+      "ls -la",
+      "SPAWNING",
+      "2026-12-01T00:43:49.390288+00:00",
+      "10bbb46ed05792fd9bdd9b44c184c55aadcaf7ee9caaf7b3af23266a86846d32"
+    ],
+    [
+      "0ad77534-675b-4ea3-87b4-da0d5a3927a7",
+      "dec_272b6067355811ca685c43a4",
+      10170,
+      10170,
+      2157443,
+      "ls -la",
+      "RUNNING",
+      "2026-12-01T00:43:49.564637+00:00",
+      "40b07fcee92befce83ca2963f4fc68c687f0fd20cc6ea071c93cb960ea2e242a"
+    ],
+    [
+      "7be9e7f8-b1cd-42e7-80fb-5a69d42132c7",
+      "dec_272b6067355811ca685c43a4",
+      10170,
+      10170,
+      2157443,
+      "ls -la",
+      "TERMINATING",
+      "2026-12-01T00:43:49.660974+00:00",
+      "6515e14ce071d4231058cfab9725a0ce238cdc4a9536241cc7862beb3b933fe9"
+    ],
+    [
+      "cfb63743-8ee7-491f-b5a1-826091023c2b",
+      "dec_272b6067355811ca685c43a4",
+      10170,
+      10170,
+      2157443,
+      "ls -la",
+      "REAPED",
+      "2026-12-01T00:43:49.730358+00:00",
+      "9d19d8b2125f1dd95cb29455aa490441c1478fd054104fdc9fe275633dd63c63"
+    ],
+    [
+      "b7316227-2d5f-4f25-af0a-222801392877",
+      "dec_272b6067355811ca685c43a4",
+      0,
+      0,
+      0,
+      "ls -la",
+      "UNKNOWN_AFTER_CRASH",
+      "2026-12-03T01:22:25.673998+00:00",
+      "aaa72cd759fd6b53cc24a383852925db0b9044c05fe3f2a954c2ef7ab5146ed9"
+    ]
+  ]
+}

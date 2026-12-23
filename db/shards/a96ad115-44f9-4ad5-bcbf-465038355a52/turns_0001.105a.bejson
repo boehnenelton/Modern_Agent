@@ -1,0 +1,62 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "turns_shard"
+  ],
+  "Session_Identifier": "a96ad115-44f9-4ad5-bcbf-465038355a52",
+  "Shard_Kind": "TURNS",
+  "Shard_Sequence_Index": 1,
+  "Shard_Previous_SHA256": "",
+  "Shard_Sealed": false,
+  "Fields": [
+    {
+      "name": "turn_parent_uuid",
+      "type": "string",
+      "field_uuid": "44dcac78-f699-44aa-97a0-ed319d5942df"
+    },
+    {
+      "name": "turn_actor_role_enum",
+      "type": "string",
+      "field_uuid": "e512748c-bf0b-4657-b391-6adc7d9c2fb7"
+    },
+    {
+      "name": "turn_payload_content_text",
+      "type": "string",
+      "field_uuid": "121263da-a15c-4466-8d1c-28e99bdea0bc"
+    },
+    {
+      "name": "turn_payload_blob_sha256",
+      "type": "string",
+      "field_uuid": "2d30b54e-99a8-4565-b394-7f7cc48b23b1"
+    },
+    {
+      "name": "turn_token_count_metric",
+      "type": "integer",
+      "field_uuid": "0538c4b5-5027-4a57-b4c0-be537d128fc1"
+    },
+    {
+      "name": "turn_created_at",
+      "type": "string",
+      "field_uuid": "59168c7c-16e7-41d1-9447-0b5089fe0ab9"
+    },
+    {
+      "name": "turn_row_sha256_digest",
+      "type": "string",
+      "field_uuid": "bebef78c-7f92-4571-9007-b48f1eea6e48"
+    }
+  ],
+  "Values": [
+    [
+      "aba3d573-5f17-474f-983f-47094d6fe6ed",
+      "",
+      "USER",
+      "Use your list_dir tool to list the files in the current directory, then reply with just the count of entries.",
+      "",
+      0,
+      "2026-11-19T09:22:43.709872+00:00",
+      "5d84d30b398e5ec80786db7c28b934f97f0a13c588004cb3b9d98c8c950a0972"
+    ]
+  ]
+}

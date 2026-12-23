@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Domains: [global, python, data_bejson, libraries_105]
+# Domains: [global, python, bejson105, libraries_105]
 """
 sync_to_libraries_105.py | Deterministic mirror sync from Modern_Agent/agent_core to Libraries_105/Lib_PY/Modern_Agent
 with casing transform (lib_bejson_modern_agent_* -> lib_bejson_Modern_Agent_*) and Option B +180 error-code offset

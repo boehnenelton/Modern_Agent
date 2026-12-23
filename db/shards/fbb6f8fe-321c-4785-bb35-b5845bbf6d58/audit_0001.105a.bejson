@@ -1,0 +1,146 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "audit_shard"
+  ],
+  "Session_Identifier": "fbb6f8fe-321c-4785-bb35-b5845bbf6d58",
+  "Shard_Kind": "AUDIT",
+  "Shard_Sequence_Index": 1,
+  "Shard_Previous_SHA256": "",
+  "Shard_Sealed": false,
+  "Fields": [
+    {
+      "name": "audit_turn_uuid",
+      "type": "string",
+      "field_uuid": "0a25d826-27e1-43e8-b191-64be3005cec7"
+    },
+    {
+      "name": "audit_intent_uuid",
+      "type": "string",
+      "field_uuid": "20066018-a38d-41d6-9a14-78e2d9ce0ed6"
+    },
+    {
+      "name": "audit_phase_enum",
+      "type": "string",
+      "field_uuid": "eb8c2a42-3c6a-4e95-bf85-0171459f1d12"
+    },
+    {
+      "name": "audit_tool_name",
+      "type": "string",
+      "field_uuid": "f09477ce-8e84-4bab-b85e-4d462869614c"
+    },
+    {
+      "name": "audit_surface_enum",
+      "type": "string",
+      "field_uuid": "ed60e21e-7723-4a10-bc0e-fdbaefff10f0"
+    },
+    {
+      "name": "audit_sanitized_arguments_json",
+      "type": "string",
+      "field_uuid": "167173a7-500b-4310-8316-a09dea256fbd"
+    },
+    {
+      "name": "audit_risk_level_enum",
+      "type": "string",
+      "field_uuid": "8e43f410-714f-4554-b37b-324a24c9148e"
+    },
+    {
+      "name": "audit_confirmation_status_enum",
+      "type": "string",
+      "field_uuid": "f6936a0d-e80b-4aff-a7a7-e20c56d576d3"
+    },
+    {
+      "name": "audit_side_effect_class_enum",
+      "type": "string",
+      "field_uuid": "d2954bee-fd99-407b-af1a-fb9b2dbfe26c"
+    },
+    {
+      "name": "audit_exit_code",
+      "type": "integer",
+      "field_uuid": "a45bf2ff-51ec-4134-831b-103dd5e9d04d"
+    },
+    {
+      "name": "audit_duration_ms",
+      "type": "integer",
+      "field_uuid": "7f5a31fb-6c7a-446a-8421-12972a83d059"
+    },
+    {
+      "name": "audit_created_at",
+      "type": "string",
+      "field_uuid": "ed6653a7-f943-4894-b564-79c4bfc07a13"
+    },
+    {
+      "name": "audit_row_sha256_digest",
+      "type": "string",
+      "field_uuid": "1df8df3e-cf39-485d-bec0-ec2453cb9450"
+    }
+  ],
+  "Values": [
+    [
+      "9703967b-11fc-4c27-bff5-9d364815f82c",
+      "ba3a49bc-fbdb-421f-a16d-de90f59c8d55",
+      "",
+      "INTENT",
+      "write_file",
+      "FILE_SYSTEM",
+      "{\"content\": \"hello-turn-1\", \"path\": \"step1.txt\"}",
+      "MEDIUM",
+      "NOT_REQUIRED",
+      "MUTATING",
+      0,
+      0,
+      "2026-11-22T03:43:27.077888+00:00",
+      "bf51e8eb2535be05aa52a7db51c089f601a17f6c32ac3572176668795efa7ba8"
+    ],
+    [
+      "6ff14afe-97d0-483c-bf47-74ec0d2df5fd",
+      "",
+      "9703967b-11fc-4c27-bff5-9d364815f82c",
+      "COMPLETED",
+      "",
+      "",
+      "{}",
+      "LOW",
+      "NOT_REQUIRED",
+      "NONE",
+      0,
+      21,
+      "2026-11-22T03:43:27.300548+00:00",
+      "7f69fbf6ae9fa339b081d38f7c61cd4dc15d8448b5bd8cf233147f0f5f263277"
+    ],
+    [
+      "29da6961-ebb3-4f86-b516-1d0a5caaaf65",
+      "3101d20c-cc23-4509-8418-247074fe8da0",
+      "",
+      "INTENT",
+      "read_file",
+      "FILE_SYSTEM",
+      "{\"path\": \"step1.txt\"}",
+      "READ_ONLY",
+      "NOT_REQUIRED",
+      "READ_ONLY",
+      0,
+      0,
+      "2026-11-22T03:43:28.611652+00:00",
+      "3b391c709f79d00eb2d1bbb1e230aa0f407a128a1c006985314e259bdfc1fced"
+    ],
+    [
+      "3bae53f7-4c58-4b7e-97b4-e3dffeda10bb",
+      "",
+      "29da6961-ebb3-4f86-b516-1d0a5caaaf65",
+      "COMPLETED",
+      "",
+      "",
+      "{}",
+      "LOW",
+      "NOT_REQUIRED",
+      "NONE",
+      0,
+      0,
+      "2026-11-22T03:43:28.706908+00:00",
+      "a93758141d80d9ed3ea78ff042eaac23d2d95a0c938456cc34edaae30720d5b4"
+    ]
+  ]
+}

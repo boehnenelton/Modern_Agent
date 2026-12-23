@@ -1,0 +1,92 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "turns_shard"
+  ],
+  "Session_Identifier": "d80713e8-9fc7-427d-9338-671b5d3abc34",
+  "Shard_Kind": "TURNS",
+  "Shard_Sequence_Index": 1,
+  "Shard_Previous_SHA256": "",
+  "Shard_Sealed": false,
+  "Fields": [
+    {
+      "name": "turn_parent_uuid",
+      "type": "string",
+      "field_uuid": "8a81e587-d95e-4458-9f37-13967b040e03"
+    },
+    {
+      "name": "turn_actor_role_enum",
+      "type": "string",
+      "field_uuid": "3448b133-3095-441e-99dd-603ed8433e4b"
+    },
+    {
+      "name": "turn_payload_content_text",
+      "type": "string",
+      "field_uuid": "6ed56827-361f-41d5-b353-2898eab39b45"
+    },
+    {
+      "name": "turn_payload_blob_sha256",
+      "type": "string",
+      "field_uuid": "69a7b884-7cb2-41cb-a380-1e0681346f9f"
+    },
+    {
+      "name": "turn_token_count_metric",
+      "type": "integer",
+      "field_uuid": "ec23ede2-bd67-4d90-a46f-e1d21a8d0a79"
+    },
+    {
+      "name": "turn_created_at",
+      "type": "string",
+      "field_uuid": "baa16f56-a11d-49a2-ac6a-00770d44e717"
+    },
+    {
+      "name": "turn_row_sha256_digest",
+      "type": "string",
+      "field_uuid": "14010432-70d9-4ba5-a07b-54a24bcef700"
+    }
+  ],
+  "Values": [
+    [
+      "91d8c498-a6bb-46a5-ad5b-415b88246aa5",
+      "",
+      "USER",
+      "list the files here",
+      "",
+      0,
+      "2026-11-22T03:35:08.934002+00:00",
+      "24ca8370483a001407d9fd7dc285df155799c65749a7a8cc120222a872d6d0ef"
+    ],
+    [
+      "9a05156a-952f-44e5-a071-7d82e52a456a",
+      "91d8c498-a6bb-46a5-ad5b-415b88246aa5",
+      "TOOL",
+      "[{\"call_id\": \"call_122489ee94d5481b\", \"tool\": \"list_directory\", \"exit_code\": 0, \"output\": \"\"}]",
+      "",
+      286,
+      "2026-11-22T03:35:11.227294+00:00",
+      "4355254726271835b9e664f9c220c5ccce415dd83946bfd6e904ad6888984da9"
+    ],
+    [
+      "b67b0d25-6a66-4396-803b-2ce37a676d16",
+      "9a05156a-952f-44e5-a071-7d82e52a456a",
+      "TOOL",
+      "[{\"call_id\": \"call_0c7be1b1c1cd4fff\", \"tool\": \"bash\", \"exit_code\": 0, \"output\": \"total 0\\n\"}]",
+      "",
+      406,
+      "2026-11-22T03:35:13.648409+00:00",
+      "a21d87c81abaf4dbb9c7462b9583698fa2db0b93d5d845e9387fdf01683f89af"
+    ],
+    [
+      "06c4adef-610e-43b7-9d10-88e72d8cec14",
+      "b67b0d25-6a66-4396-803b-2ce37a676d16",
+      "MODEL",
+      "The current directory is empty.",
+      "",
+      481,
+      "2026-11-22T03:35:15.080564+00:00",
+      "02a6d3b73abf5bcb1e2c23a9b74b5eb59b49da67196d76e29ab821e073948eb2"
+    ]
+  ]
+}

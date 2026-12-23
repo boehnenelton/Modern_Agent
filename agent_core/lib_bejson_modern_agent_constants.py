@@ -1,4 +1,4 @@
-# Domains: [global, python, data_bejson, libraries_105]
+# Domains: [global, python, bejson105, libraries_105]
 """
 lib_bejson_modern_agent_constants.py | Centralized constants, defaults, and configuration gate discriminators | 10110 | 2026-12-18 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 9b273a74-5c39-4ee5-84aa-8a8a37cf8470
 """

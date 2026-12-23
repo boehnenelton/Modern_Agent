@@ -1,6 +1,6 @@
-# Domains: [global, python, data_bejson, libraries_105]
+# Domains: [global, python, bejson105, libraries_105]
 """
-lib_bejson_modern_agent_interfaces.py | Abstract interfaces for every Phase 1 storage component; callers depend on these, never on concrete classes | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+lib_bejson_modern_agent_interfaces.py | Abstract interfaces for every Phase 1 storage component; callers depend on these, never on concrete classes | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | b1af475a-9da4-49e6-8991-9037523c1dd5
 """
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
@@ -422,6 +422,7 @@ class ToolDeclaration:
     tool_name: str
     description_text: str
     parameters_schema: Mapping[str, Any]
+    is_read_only: bool = False
 
 
 @dataclass(frozen=True)

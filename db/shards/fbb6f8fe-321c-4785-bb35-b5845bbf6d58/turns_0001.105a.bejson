@@ -1,0 +1,92 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "turns_shard"
+  ],
+  "Session_Identifier": "fbb6f8fe-321c-4785-bb35-b5845bbf6d58",
+  "Shard_Kind": "TURNS",
+  "Shard_Sequence_Index": 1,
+  "Shard_Previous_SHA256": "",
+  "Shard_Sealed": false,
+  "Fields": [
+    {
+      "name": "turn_parent_uuid",
+      "type": "string",
+      "field_uuid": "f8b233e3-be57-4ec4-bafb-8aecb559ed15"
+    },
+    {
+      "name": "turn_actor_role_enum",
+      "type": "string",
+      "field_uuid": "80d86f5f-474d-467d-8ec5-787040ca5ef5"
+    },
+    {
+      "name": "turn_payload_content_text",
+      "type": "string",
+      "field_uuid": "62b25fe9-9063-4c10-b771-6873fca3e997"
+    },
+    {
+      "name": "turn_payload_blob_sha256",
+      "type": "string",
+      "field_uuid": "31c6d30b-d74a-4e44-965b-e6bf0539bfcc"
+    },
+    {
+      "name": "turn_token_count_metric",
+      "type": "integer",
+      "field_uuid": "d5a6fdbc-fa07-4f47-bc34-4358a16b91b6"
+    },
+    {
+      "name": "turn_created_at",
+      "type": "string",
+      "field_uuid": "fd6810d8-573b-4d73-bc83-74cdb0d7f460"
+    },
+    {
+      "name": "turn_row_sha256_digest",
+      "type": "string",
+      "field_uuid": "6f80dc55-d0e2-46ea-bcfb-902dab2bf62c"
+    }
+  ],
+  "Values": [
+    [
+      "ba3a49bc-fbdb-421f-a16d-de90f59c8d55",
+      "",
+      "USER",
+      "Call write_file to write 'hello-turn-1' to step1.txt, then in a second tool call read step1.txt with read_file and report its contents.",
+      "",
+      0,
+      "2026-11-22T03:43:25.577292+00:00",
+      "56040894650716790f380023ee27956b25dcbc57cd0a7862523b6cdab1066484"
+    ],
+    [
+      "3101d20c-cc23-4509-8418-247074fe8da0",
+      "ba3a49bc-fbdb-421f-a16d-de90f59c8d55",
+      "TOOL",
+      "[{\"call_id\": \"call_a356c93e3ffd4217\", \"tool\": \"write_file\", \"exit_code\": 0, \"output\": \"wrote 12 bytes to step1.txt\"}]",
+      "",
+      336,
+      "2026-11-22T03:43:27.461947+00:00",
+      "4213e358c0cab5ceaeed14f70ccfeae3c8387bb14dcbfc6e7ae25fd473f16334"
+    ],
+    [
+      "54f0ecdf-ec4e-41ff-9e9c-26405ef34a9b",
+      "3101d20c-cc23-4509-8418-247074fe8da0",
+      "TOOL",
+      "[{\"call_id\": \"call_6bdc986c01d74d9d\", \"tool\": \"read_file\", \"exit_code\": 0, \"output\": \"hello-turn-1\"}]",
+      "",
+      416,
+      "2026-11-22T03:43:28.838760+00:00",
+      "1db510d7f4b086bb42a3665c628cc1eceff0e4af503e168f2eb9e41532bfab70"
+    ],
+    [
+      "7916b86d-4a73-4c2f-83b5-3823e64f1a12",
+      "54f0ecdf-ec4e-41ff-9e9c-26405ef34a9b",
+      "MODEL",
+      "The contents of `step1.txt` are:\n\n```\nhello-turn-1\n```",
+      "",
+      487,
+      "2026-11-22T03:43:40.014899+00:00",
+      "ae7afbd110ba01242da39da8ef2d55c331897035b6d9701ce8118483467a4ffd"
+    ]
+  ]
+}

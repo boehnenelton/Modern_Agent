@@ -1,3 +1,4 @@
+# Domains: [global, python, testing]
 """
 test_pkg139_resource_leaks.py | Regression tests for PKG139 memory and resource leak remediations (#1-#8) | 10110 | 2026-12-20 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 872fbee1-504f-49ed-8fbe-f6fc8774d5a0
 """

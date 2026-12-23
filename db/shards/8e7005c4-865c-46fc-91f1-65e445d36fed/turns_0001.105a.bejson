@@ -1,0 +1,72 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "turns_shard"
+  ],
+  "Session_Identifier": "8e7005c4-865c-46fc-91f1-65e445d36fed",
+  "Shard_Kind": "TURNS",
+  "Shard_Sequence_Index": 1,
+  "Shard_Previous_SHA256": "",
+  "Shard_Sealed": false,
+  "Fields": [
+    {
+      "name": "turn_parent_uuid",
+      "type": "string",
+      "field_uuid": "f6c0c2dc-e6e2-4992-90bb-6507ace57b2a"
+    },
+    {
+      "name": "turn_actor_role_enum",
+      "type": "string",
+      "field_uuid": "a3043c7e-5e6b-4336-9aee-8167b117ddab"
+    },
+    {
+      "name": "turn_payload_content_text",
+      "type": "string",
+      "field_uuid": "2dd03402-1ded-4fed-912a-96fda2878169"
+    },
+    {
+      "name": "turn_payload_blob_sha256",
+      "type": "string",
+      "field_uuid": "cc8c4a01-d050-4091-8ec0-2e2729f7ca5c"
+    },
+    {
+      "name": "turn_token_count_metric",
+      "type": "integer",
+      "field_uuid": "8349c021-042f-4834-a307-cb324da86ad2"
+    },
+    {
+      "name": "turn_created_at",
+      "type": "string",
+      "field_uuid": "df64d809-6112-4870-ad69-89d142e663f2"
+    },
+    {
+      "name": "turn_row_sha256_digest",
+      "type": "string",
+      "field_uuid": "1389fa66-17fa-4485-ab5d-562aac45fecf"
+    }
+  ],
+  "Values": [
+    [
+      "ec6a5656-99d1-45aa-b2fe-96eb3bb5c104",
+      "",
+      "USER",
+      "What is 2+2? Reply with just the number.",
+      "",
+      0,
+      "2026-11-23T08:21:02.495462+00:00",
+      "cb6972f04604258beddb279b50b1ce0aa81d77a327a67eebfb23917a648dbdd5"
+    ],
+    [
+      "c5a57110-4e21-47c4-8486-0c663907c8e2",
+      "ec6a5656-99d1-45aa-b2fe-96eb3bb5c104",
+      "MODEL",
+      "4",
+      "",
+      259,
+      "2026-11-23T08:21:08.635960+00:00",
+      "2f467811b5517388e2a50648e1aa36166e91db4f015621a8baf23d282ba41fff"
+    ]
+  ]
+}

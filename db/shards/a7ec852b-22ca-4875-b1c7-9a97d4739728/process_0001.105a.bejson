@@ -1,0 +1,156 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "process_shard"
+  ],
+  "Session_Identifier": "a7ec852b-22ca-4875-b1c7-9a97d4739728",
+  "Shard_Kind": "PROCESS",
+  "Shard_Sequence_Index": 1,
+  "Shard_Previous_SHA256": "",
+  "Shard_Sealed": false,
+  "Fields": [
+    {
+      "name": "proc_intent_uuid",
+      "type": "string",
+      "field_uuid": "58d63a2f-4ef8-4bea-bd93-04c53ed2f797"
+    },
+    {
+      "name": "proc_pgid",
+      "type": "integer",
+      "field_uuid": "23d0a287-00b6-426f-92c8-b09f6620f37a"
+    },
+    {
+      "name": "proc_root_pid",
+      "type": "integer",
+      "field_uuid": "83d79cf6-5c84-4d2b-9563-4315ed6d7793"
+    },
+    {
+      "name": "proc_root_start_ticks",
+      "type": "integer",
+      "field_uuid": "8a898a3a-db10-4249-a584-34a1fdaf9957"
+    },
+    {
+      "name": "proc_command_line_truncated",
+      "type": "string",
+      "field_uuid": "60d4d792-f99f-4182-9a2c-ba6415278ee1"
+    },
+    {
+      "name": "proc_lifecycle_state_enum",
+      "type": "string",
+      "field_uuid": "ad8a32c6-dcc7-41d2-b246-5028c77f065f"
+    },
+    {
+      "name": "proc_created_at",
+      "type": "string",
+      "field_uuid": "f1461729-6f9d-43eb-8105-163a7760e6b5"
+    },
+    {
+      "name": "proc_row_sha256_digest",
+      "type": "string",
+      "field_uuid": "4549408e-77f4-45db-a059-4023093dfa62"
+    }
+  ],
+  "Values": [
+    [
+      "fc1de73b-02ad-4472-81a1-2bef96110042",
+      "dec_8182b7bd138751ad7f0c1703",
+      0,
+      0,
+      0,
+      "ls -la",
+      "SPAWNING",
+      "2026-11-19T09:25:28.191371+00:00",
+      "fd6ec98b941bdb9765bfcba017bfdda9da8237aa3ac1c127d06705e3ef7f2f8a"
+    ],
+    [
+      "275f4913-856c-4929-9ea0-f065dcf3ad5a",
+      "dec_8182b7bd138751ad7f0c1703",
+      15815,
+      15815,
+      2372246,
+      "ls -la",
+      "RUNNING",
+      "2026-11-19T09:25:28.332412+00:00",
+      "df292b7fd12f916b523dca470e112eb9bd23cc8178171a16754235a3ce92c145"
+    ],
+    [
+      "59c3ea81-31cb-4796-a399-0b5f99277101",
+      "dec_8182b7bd138751ad7f0c1703",
+      15815,
+      15815,
+      2372246,
+      "ls -la",
+      "TERMINATING",
+      "2026-11-19T09:25:28.417054+00:00",
+      "b8c06901175f3b1bc0b0cc2b45470e9f701b2c25000b0a1c93df9a36f81679b5"
+    ],
+    [
+      "40d8d50c-557d-4ed2-886b-3f48531f2cef",
+      "dec_8182b7bd138751ad7f0c1703",
+      15815,
+      15815,
+      2372246,
+      "ls -la",
+      "REAPED",
+      "2026-11-19T09:25:28.466337+00:00",
+      "0e7d8e456cf073303e7645a19dffae4c85b8c78c17b77cebea116c3f9879dee4"
+    ],
+    [
+      "e90a57c1-a153-4b11-95c4-24347e50e224",
+      "dec_45bbeef36aae359d514d999c",
+      0,
+      0,
+      0,
+      "find . -maxdepth 1 | wc -l",
+      "SPAWNING",
+      "2026-11-19T09:25:32.510124+00:00",
+      "6f366fb6ddebc4f055c981222c532d99ff4ea91b57a07c195ffbe19b38dd0c90"
+    ],
+    [
+      "92198796-e64f-44d1-8a95-a2f2a4d12329",
+      "dec_45bbeef36aae359d514d999c",
+      15834,
+      15834,
+      2372671,
+      "find . -maxdepth 1 | wc -l",
+      "RUNNING",
+      "2026-11-19T09:25:32.570648+00:00",
+      "e634b9063614ce35bdffc8eee0087d11133e9716b31a1e219d5049297595b851"
+    ],
+    [
+      "8ee9f3b9-0ca7-479e-af5d-a04f69a12e02",
+      "dec_45bbeef36aae359d514d999c",
+      15834,
+      15834,
+      2372671,
+      "find . -maxdepth 1 | wc -l",
+      "TERMINATING",
+      "2026-11-19T09:25:32.667468+00:00",
+      "5831384f03777442a0e9938dff37a35af3a5d065039d211f92234857f5cafc32"
+    ],
+    [
+      "57568799-24a3-4b29-926e-a45a767fb288",
+      "dec_45bbeef36aae359d514d999c",
+      15834,
+      15834,
+      2372671,
+      "find . -maxdepth 1 | wc -l",
+      "REAPED",
+      "2026-11-19T09:25:32.722182+00:00",
+      "dd29d66cc3a27fc9ca4e239e8c139a90608b0307aa208b540c088f4b892d719b"
+    ],
+    [
+      "008a0909-bfb5-4d4a-9a98-88c3a90b83c8",
+      "dec_45bbeef36aae359d514d999c",
+      0,
+      0,
+      0,
+      "find . -maxdepth 1 | wc -l",
+      "UNKNOWN_AFTER_CRASH",
+      "2026-11-19T09:26:19.128497+00:00",
+      "7b70c8d82ddf3a5a55cca1b3e81a49db603a22e176f8e6feb91a532a8557e87b"
+    ]
+  ]
+}

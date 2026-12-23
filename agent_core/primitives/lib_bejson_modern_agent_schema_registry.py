@@ -1,4 +1,4 @@
-# Domains: [global, python, data_bejson, libraries_105]
+# Domains: [global, python, bejson105, libraries_105]
 """
 schema_registry.py | Loader for config/schema_registry.105a.bejson (single canonical entity/field registry) | 10110 | 2026-12-18 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | b8813ab2-c94d-45b5-8ef4-9d291e7718cc
 """

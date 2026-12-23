@@ -1,0 +1,18 @@
+{
+  "turn": 46,
+  "turns_since_rebuild": 0,
+  "rebuild_count": 10,
+  "package_version": "10",
+  "stable": {
+    "persistent_policy": "c722927d95a8714a4877e466c9186f5bda267a49a131a86956ffb151c5817be0",
+    "profile": "4aa962c9cea1d52421c95b76f48b1cf1caf6f80cf277717d2efd14924084090b",
+    "attachments": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "context": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "url_context": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "core_necessity_instructions": "a9d12d07f025947aabb7a9ca8521c52e0bf593f0c9341ffd3615cd08bd98b840"
+  },
+  "volatile": {
+    "chat_history": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "config_sig": "e1136587f7d22a8c868b2cf83b78a2ec07e12173d42e9fbcb9364262a1415f83"
+}

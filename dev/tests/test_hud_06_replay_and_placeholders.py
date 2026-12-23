@@ -1,3 +1,4 @@
+# Domains: [global, python, testing]
 """
 test_hud_06_replay_and_placeholders.py | Deterministic replay via virtual clock, E585 tamper & unmarked gap detection, marker-covered gaps, staged slots [5]-[8], resume_session & duplicate-UUID guard (D13/D14) | 10109 | 2026-12-02
 """

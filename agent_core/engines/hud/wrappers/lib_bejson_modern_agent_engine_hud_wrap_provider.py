@@ -1,6 +1,6 @@
-# Domains: [global, python, data_bejson, libraries_105]
+# Domains: [global, python, bejson105, libraries_105]
 """
-lib_bejson_modern_agent_engine_hud_wrap_provider.py | Failure-proof HUD telemetry decorator for ProviderTransportInterface (D11/I5) | 10109 | 2026-12-02 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+lib_bejson_modern_agent_engine_hud_wrap_provider.py | Failure-proof HUD telemetry decorator for ProviderTransportInterface (D11/I5) | 10109 | 2026-12-02 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | cafae66a-4113-46af-b303-903c1a26a8aa
 """
 from __future__ import annotations
 
@@ -28,6 +28,10 @@ class ProviderTelemetryWrapper(EngineLifecycleMixin, ProviderTransportInterface)
         self._inner = inner
         self._config = config
         self._bus = telemetry_bus
+
+    @property
+    def inner_transport(self) -> ProviderTransportInterface:
+        return self._inner
 
     def _emit(self, event_type: str, payload: Mapping[str, Any], session_uuid: str) -> None:
         if self._bus is None:

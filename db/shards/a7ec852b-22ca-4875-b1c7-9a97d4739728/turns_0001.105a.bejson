@@ -1,0 +1,102 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "turns_shard"
+  ],
+  "Session_Identifier": "a7ec852b-22ca-4875-b1c7-9a97d4739728",
+  "Shard_Kind": "TURNS",
+  "Shard_Sequence_Index": 1,
+  "Shard_Previous_SHA256": "",
+  "Shard_Sealed": false,
+  "Fields": [
+    {
+      "name": "turn_parent_uuid",
+      "type": "string",
+      "field_uuid": "6a703096-5d85-40c4-a535-2041657f74b3"
+    },
+    {
+      "name": "turn_actor_role_enum",
+      "type": "string",
+      "field_uuid": "48107954-7aaa-4d79-8aea-f0f96777e744"
+    },
+    {
+      "name": "turn_payload_content_text",
+      "type": "string",
+      "field_uuid": "3b3d3e3e-1973-4d00-8dd8-7d7d9238024e"
+    },
+    {
+      "name": "turn_payload_blob_sha256",
+      "type": "string",
+      "field_uuid": "2374fc0e-9e57-49e8-abbf-e04592091695"
+    },
+    {
+      "name": "turn_token_count_metric",
+      "type": "integer",
+      "field_uuid": "2430970f-df80-4069-b5b2-2e6f00f28101"
+    },
+    {
+      "name": "turn_created_at",
+      "type": "string",
+      "field_uuid": "05a54199-8d9b-4c3d-9dae-24a01f0e4c0b"
+    },
+    {
+      "name": "turn_row_sha256_digest",
+      "type": "string",
+      "field_uuid": "051fa34e-aadb-4589-89c6-d4ba4ee2beb8"
+    }
+  ],
+  "Values": [
+    [
+      "4d98545e-2ec8-40c1-8d9a-2563d89eddec",
+      "",
+      "USER",
+      "Use your list_dir tool to list the files in the current directory, then reply with just the count of entries.",
+      "",
+      0,
+      "2026-11-19T09:25:21.216925+00:00",
+      "126f982b9a5868d73458dfe715de347265ae7a9b19374eff55213f2e99386a44"
+    ],
+    [
+      "2e82df82-0be6-4c3e-9828-90d71477eef9",
+      "4d98545e-2ec8-40c1-8d9a-2563d89eddec",
+      "TOOL",
+      "[{\"call_id\": \"call_6614735004002355325\", \"tool\": \"list_directory\", \"exit_code\": 0, \"output\": \"\"}]",
+      "",
+      242,
+      "2026-11-19T09:25:22.971316+00:00",
+      "611245acb5fe4555f0c1a4b1ce772ca9136651fc613c32bb88530e73f5e78e1c"
+    ],
+    [
+      "b6cfbb12-c667-4a54-b7ae-6d8e3053f6a2",
+      "2e82df82-0be6-4c3e-9828-90d71477eef9",
+      "TOOL",
+      "[{\"call_id\": \"call_6911021715640022105\", \"tool\": \"bash\", \"exit_code\": 0, \"output\": \"total 0\\n\"}]",
+      "",
+      299,
+      "2026-11-19T09:25:28.767582+00:00",
+      "957a873918a7e061e12aff71d0829818e6d1fb0718a1a3cbb55c2259c6e666fd"
+    ],
+    [
+      "f157aa90-293f-4794-9cae-adf1a3f9c4a8",
+      "b6cfbb12-c667-4a54-b7ae-6d8e3053f6a2",
+      "TOOL",
+      "[{\"call_id\": \"call_1463004411297499776\", \"tool\": \"bash\", \"exit_code\": 0, \"output\": \"1\\n\"}]",
+      "",
+      366,
+      "2026-11-19T09:25:32.980156+00:00",
+      "ab2802ce2e5e7af4400045ce4dbc718340f2bfaef987a8d8972d860efd4063bc"
+    ],
+    [
+      "3ac85982-8d23-4b6a-ab94-0f57fde68c37",
+      "f157aa90-293f-4794-9cae-adf1a3f9c4a8",
+      "MODEL",
+      "1",
+      "",
+      408,
+      "2026-11-19T09:25:37.613481+00:00",
+      "1c9cf218df852b09d0dbf0a68ce9a17f9ce8fa4be945095881fcaf57d124ed39"
+    ]
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "turns_shard"
+  ],
+  "Session_Identifier": "c87f3211-e883-48e3-a514-d26eb3964a1c",
+  "Shard_Kind": "TURNS",
+  "Shard_Sequence_Index": 1,
+  "Shard_Previous_SHA256": "",
+  "Shard_Sealed": false,
+  "Fields": [
+    {
+      "name": "turn_parent_uuid",
+      "type": "string",
+      "field_uuid": "092070f0-81d2-47cc-a582-ffc1758241c1"
+    },
+    {
+      "name": "turn_actor_role_enum",
+      "type": "string",
+      "field_uuid": "62cfe348-7594-4e0f-bb54-b5617e2fb453"
+    },
+    {
+      "name": "turn_payload_content_text",
+      "type": "string",
+      "field_uuid": "335cdfa2-0c14-4e2f-be3b-99b40e44ca02"
+    },
+    {
+      "name": "turn_payload_blob_sha256",
+      "type": "string",
+      "field_uuid": "a78d0f24-0bdc-430e-930c-4f6ce9e08739"
+    },
+    {
+      "name": "turn_token_count_metric",
+      "type": "integer",
+      "field_uuid": "465c7f96-b250-4297-a186-70a4cb06e741"
+    },
+    {
+      "name": "turn_created_at",
+      "type": "string",
+      "field_uuid": "2221003c-3cb4-436e-b620-a927d613c8d9"
+    },
+    {
+      "name": "turn_row_sha256_digest",
+      "type": "string",
+      "field_uuid": "f820e8a4-a6e6-4d8c-8a46-b8e855377340"
+    }
+  ],
+  "Values": [
+    [
+      "57193ab6-8b19-4be9-a93a-42f67c29c3b5",
+      "",
+      "USER",
+      "Run the bash tool with the command 'echo HELLO_MODERN_AGENT' and tell me what it output.",
+      "",
+      0,
+      "2026-11-23T08:21:15.047392+00:00",
+      "ce173fb308a5f8e97bb032957ebaadab2519fd7b5aefc0b09beedf365ad8d115"
+    ],
+    [
+      "d0808707-3a95-403a-8971-6029ba464cb9",
+      "57193ab6-8b19-4be9-a93a-42f67c29c3b5",
+      "TOOL",
+      "[{\"call_id\": \"call_463f8bfb1d38404d\", \"tool\": \"bash\", \"exit_code\": 0, \"output\": \"HELLO_MODERN_AGENT\\n\"}]",
+      "",
+      295,
+      "2026-11-23T08:21:23.974294+00:00",
+      "0099ede9865a88c9bc5af32d33e9965cfe3f04b8e3ef60faf2602e3d42b62283"
+    ],
+    [
+      "39b2a8c0-aeb4-49af-8dc1-d314cb51b3ca",
+      "d0808707-3a95-403a-8971-6029ba464cb9",
+      "MODEL",
+      "The bash tool output:\n\n```\nHELLO_MODERN_AGENT\n```",
+      "",
+      377,
+      "2026-11-23T08:21:35.551149+00:00",
+      "502cd5b6654a891f991be29dab8aa1e825ad7d5dbcd13e047f6d75a030a424e0"
+    ]
+  ]
+}

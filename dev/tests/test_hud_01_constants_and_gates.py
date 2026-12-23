@@ -1,3 +1,4 @@
+# Domains: [global, python, testing]
 """
 test_hud_01_constants_and_gates.py | Tier 7 HUD constants, error codes, config patcher C1/C3c, overlay coercion M3c, kill-switch & swap re-wrap (I5/H11) | 10109 | 2026-12-02
 """

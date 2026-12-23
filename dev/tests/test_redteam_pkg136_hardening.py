@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Domains: [global, python, testing]
 """Red-team regression tests for V10110-PKG136 hardening.
 
 Covers the three weakest points identified and hardened in the hostile audit:

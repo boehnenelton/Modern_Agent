@@ -1,4 +1,4 @@
-# Domains: [global, python, data_bejson, libraries_105]
+# Domains: [global, python, bejson105, libraries_105]
 """
 lib_bejson_modern_agent_ai_core_transport.py | ProviderTransportInterface adapter that calls AI_Core (geminirest, Release 301) as the provider call site; native tools first, strict XML action tags as an opt-in fallback; fail-closed | 10110 | 2026-12-18 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 9434c603-c8ae-45a5-aedf-23bb2beeeef6
 Tool execution never happens in AI_Core: every dispatch passes tool_loop_enabled=False and a startup self-check

@@ -1,3 +1,4 @@
+# Domains: [global, python, testing]
 """
 test_hud_03_mobile_tuipref_compliance.py | Mobile TUI-PREF 7-Laws compliance, D15 strip geometry, 44-col submenu, MobileInputBuffer, TerminalGuard, Unicode widths, badge precedence | 10109 | 2026-12-02
 """

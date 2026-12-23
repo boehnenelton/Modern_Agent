@@ -1,3 +1,4 @@
+# Domains: [global, python, testing]
 """
 test_phase13_context_bubble_and_profile.py | Verifies Modern Agent Context Bubble setup, Core Necessity Instructions allotment, and built-in temper-disabled Format 105 AI_Profile_v2 profile | 10108 | 2026-11-23 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 4f8c1d2e-9a7b-4e3f-8c1a-2b5d6e7f8a90
 """

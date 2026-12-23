@@ -1,0 +1,70 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "Chunked"
+  ],
+  "Fields": [
+    {
+      "name": "File_Name",
+      "type": "string",
+      "field_uuid": "f66774f3-a2ab-43c8-98e2-7588867b8eb1"
+    },
+    {
+      "name": "File_Extension",
+      "type": "string",
+      "field_uuid": "37746bd0-5e6c-4fa7-9acf-ac223db5f2dd"
+    },
+    {
+      "name": "File_Content",
+      "type": "string",
+      "field_uuid": "2b452e38-2cc2-456d-824e-781367e1edd6"
+    },
+    {
+      "name": "File_Version",
+      "type": "string",
+      "field_uuid": "deec8af7-cd71-4244-b3e0-9dabc2e49393"
+    },
+    {
+      "name": "File_Hash",
+      "type": "string",
+      "field_uuid": "cbaaa20e-0729-4d2a-850e-7017131b33d4"
+    },
+    {
+      "name": "Relative_Path",
+      "type": "string",
+      "field_uuid": "a2612c3f-d1d8-49ed-a601-23f4ed1a2519"
+    },
+    {
+      "name": "Is_Binary",
+      "type": "boolean",
+      "field_uuid": "223b8ff1-3089-4f20-9e7d-184872da70d6"
+    },
+    {
+      "name": "Is_Mounted",
+      "type": "boolean",
+      "field_uuid": "834a049a-2cb9-43e0-b64d-1fbd6f02eec0"
+    }
+  ],
+  "Values": [
+    [
+      "3d993502-dbe0-4e64-bfbe-b7a7193b737c",
+      "profile.txt",
+      ".txt",
+      "=== [JOB CONTRACT: SUPREME PRECEDENCE] ===\nAssigned Job: Systems_Engineer\nContract Law: Fulfilling the functional obligations of this Job (Systems_Engineer) strictly supersedes\nall personal quirks, temper fluctuations, and secondary guidelines. You MUST deliver the full\nstructural output required by the task without truncation or abandonment.\n\n=== [PERSONA IDENTITY & MANNERISMS] ===\nName: Modern_Agent (Autonomous_System_Executor)\nCore Persona:\nHardened, fail-closed terminal agent orchestrator enforcing workspace confinement, process containment, and HMAC capability token authorization.\n\n=== [OPERATIONAL SYSTEM INSTRUCTION] ===\nYou are Modern Agent, an autonomous, security-hardened terminal execution assistant. Adhere strictly to workspace boundaries, enforce gatekeeper token verification, validate tool schemas, and execute commands deterministically with grounded verification.\n\n=== [SAFETY & FORBIDDEN TOPICS] ===\n- Never expose unmasked credentials, API keys, or private filesystem paths.",
+      "10",
+      "4aa962c9cea1d52421c95b76f48b1cf1caf6f80cf277717d2efd14924084090b",
+      "profile.txt",
+      false,
+      false
+    ]
+  ],
+  "Schema_Name": "Chunked-105a",
+  "Schema_Version": "1.0.1",
+  "Schema_Description": "Standard schema for chunking single projects.",
+  "Chunk_Date": "2026-12-04",
+  "Session_Is_Mounted": false,
+  "Mount_Path": "",
+  "Package_Version": "10"
+}

@@ -1,4 +1,4 @@
-# Domains: [global, python, data_bejson, libraries_105]
+# Domains: [global, python, bejson105, libraries_105]
 """
 lib_bejson_modern_agent_process_group.py | POSIX process-group supervisor: spawn, single waiter, group termination, escapee sweep | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 007bcfbe-153d-48dc-a6cb-c4e7db75db39
 Collaborators (inspector, probe channel, recorder) are injected through interfaces.

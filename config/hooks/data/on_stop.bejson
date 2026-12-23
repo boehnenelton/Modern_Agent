@@ -1,0 +1,70 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105",
+  "Format_Creator": "Elton Boehnen",
+  "Parent_Hierarchy": "../105a.mfdb.bejson",
+  "Records_Type": [
+    "OnStopHook"
+  ],
+  "Fields": [
+    {
+      "name": "hook_id",
+      "type": "string",
+      "field_uuid": "3c5c7915-4698-44bd-8192-b8e60db96442"
+    },
+    {
+      "name": "command",
+      "type": "string",
+      "field_uuid": "a59c43b4-0079-4b70-beb5-115ec8953c24"
+    },
+    {
+      "name": "timeout_seconds",
+      "type": "number",
+      "field_uuid": "6f5c048b-bb5f-4b4d-ab61-02f917ab7589"
+    },
+    {
+      "name": "enabled",
+      "type": "boolean",
+      "field_uuid": "041c0bb9-0570-47e5-be8b-96bf3cb7b5d4"
+    },
+    {
+      "name": "fail_mode",
+      "type": "string",
+      "field_uuid": "547d4873-6213-4b8a-99cf-92b3628c6f05"
+    },
+    {
+      "name": "max_retry_loops",
+      "type": "integer",
+      "field_uuid": "3c3d2904-aca3-48f2-b68b-507816621c4f"
+    },
+    {
+      "name": "require_zero_exit",
+      "type": "boolean",
+      "field_uuid": "9e82a457-9b0d-4a79-993b-25a2398650f4"
+    },
+    {
+      "name": "domain_scope",
+      "type": "string",
+      "field_uuid": "1bb40a58-76b5-4245-adba-6f1eac1fc8cd"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "field_uuid": "68a19c46-9e99-4e16-b08b-a6cd6aed088e"
+    }
+  ],
+  "Values": [
+    [
+      "3ab1c548-ed1d-4870-97c6-0eb3b3a13e2f",
+      "hook_on_stop_proof_check",
+      "true",
+      10.0,
+      false,
+      "warn",
+      1,
+      false,
+      "global",
+      "Optional OnStop verification hook executed before committing a final model reply."
+    ]
+  ]
+}

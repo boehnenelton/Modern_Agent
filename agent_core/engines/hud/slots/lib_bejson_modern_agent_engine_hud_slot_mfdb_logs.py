@@ -1,4 +1,4 @@
-# Domains: [global, python, data_bejson, libraries_105]
+# Domains: [global, python, bejson105, libraries_105]
 """
 lib_bejson_modern_agent_engine_hud_slot_mfdb_logs.py | Active MfdbLogsSlotEngine inspecting db/105a.mfdb.bejson, data/cognitive/105a.mfdb.bejson, active session shards, TaskQueue, and redacted HUD logs | 10109 | 2026-12-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 1b5d9e34-7a2c-4f81-9e63-4c8a2d1f7b90
 """

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Domains: [global, python, testing]
 """Unit tests for V10110-PKG137 operator slash commands:
 - #1 /checkpoint <label>
 - #5 /export [md|bejson] [filename]

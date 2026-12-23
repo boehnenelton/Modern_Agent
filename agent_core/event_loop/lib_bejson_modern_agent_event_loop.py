@@ -1,6 +1,6 @@
-# Domains: [global, python, data_bejson, libraries_105]
+# Domains: [global, python, bejson105, libraries_105]
 """
-lib_bejson_modern_agent_event_loop.py | Multi-session asynchronous event loop orchestrator, tool-cycle coordinator, shielded cancellation, and signal shutdown | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 2672f2c8-99da-4417-a995-d389037bb0af
+lib_bejson_modern_agent_event_loop.py | Multi-session asynchronous event loop orchestrator, tool-cycle coordinator, shielded cancellation, and signal shutdown | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e335b13d-3a76-41e5-902e-a58586796eb9
 """
 import asyncio
 import contextlib
@@ -10,9 +10,22 @@ import os
 import signal
 import uuid
 from pathlib import Path
-from typing import Dict, List, Mapping, Optional
+from typing import Sequence, Tuple, Any, Dict, List, Mapping, Optional
 
 from agent_core.action.lib_bejson_modern_agent_gatekeeper import risk_rank
+from agent_core.action.lib_bejson_modern_agent_domain_registry import parse_file_domain_header
+from agent_core.action.lib_bejson_modern_agent_hook_runner import (
+    HOOK_EVENT_ON_STOP,
+    HOOK_EVENT_POST_TOOL_USE,
+    HOOK_EVENT_PRE_COMPACT,
+    HOOK_EVENT_PRE_TOOL_USE,
+    BejsonHookRunner,
+)
+from agent_core.event_loop.lib_bejson_modern_agent_compactor import (
+    DEFAULT_CONTEXT_TOKEN_BUDGET,
+    CompactionReport,
+    ContextCompactor,
+)
 from agent_core.lib_bejson_modern_agent_errors import (
     E_AGENT_RECONCILE_FAILED, E_AGENT_SESSION_ISOLATION_BREACH, E_AGENT_SHUTDOWN_IN_PROGRESS,
     E_AGENT_TURN_CANCELLED, E_AGENT_TURN_IN_PROGRESS, AgentError,
@@ -34,7 +47,7 @@ from agent_core.spi.lib_bejson_modern_agent_interfaces import (
     ToolExecutorInterface, TurnOutcome, TurnRequest,
 )
 
-VERSION = 10102
+VERSION = 10110
 LOGGER = logging.getLogger("modern_agent.orchestrator")
 AUDIT_PHASE_CANCELLED = "CANCELLED"
 
@@ -49,7 +62,10 @@ class MultiSessionOrchestrator(OrchestratorInterface):
                  tool_executor: ToolExecutorInterface,
                  data_root_path: Path,
                  system_instruction_text: str = "",
-                 install_signal_handlers: bool = False):
+                 install_signal_handlers: bool = False,
+                 context_token_budget: int = DEFAULT_CONTEXT_TOKEN_BUDGET,
+                 compactor: Optional[ContextCompactor] = None,
+                 hook_runner: Optional[BejsonHookRunner] = None):
         self.session_manager = session_manager
         self.reconciler = reconciler
         self.provider_transport = provider_transport
@@ -58,9 +74,14 @@ class MultiSessionOrchestrator(OrchestratorInterface):
         self.data_root_path = Path(data_root_path)
         self.system_instruction_text = system_instruction_text
         self.install_signal_handlers = install_signal_handlers
+        self.context_token_budget = max(1, int(context_token_budget))
+        self.compactor = compactor if compactor is not None else ContextCompactor()
+        self.hook_runner = hook_runner if hook_runner is not None else BejsonHookRunner.from_file_or_empty()
 
         self._active_turn_tasks: Dict[str, asyncio.Task] = {}
+        self._last_compaction_reports: Dict[str, CompactionReport] = {}
         self._session_messages: Dict[str, List[ProviderMessage]] = {}
+        self._session_domains: Dict[str, frozenset[str]] = {}
         self._session_workspaces: Dict[str, Path] = {}
         self._registered_signals: List[int] = []
         self._signal_loop: Optional[asyncio.AbstractEventLoop] = None
@@ -105,9 +126,14 @@ class MultiSessionOrchestrator(OrchestratorInterface):
         self._session_messages.pop(session_uuid, None)
         self._session_workspaces.pop(session_uuid, None)
         self._active_turn_tasks.pop(session_uuid, None)
+        self._last_compaction_reports.pop(session_uuid, None)
         if hasattr(self.session_manager, "release_session"):
             with contextlib.suppress(Exception):
                 self.session_manager.release_session(session_uuid)
+
+    def last_compaction_report(self, session_uuid: str) -> Optional[CompactionReport]:
+        """Return the most recent CompactionReport applied to session_uuid, if any."""
+        return self._last_compaction_reports.get(session_uuid)
 
     async def start(self) -> dict:
         self._register_signal_handlers()
@@ -225,10 +251,248 @@ class MultiSessionOrchestrator(OrchestratorInterface):
         except Exception as exc:
             LOGGER.warning("session %s state recovery fallback: %s", session_uuid, exc)
 
+    def get_session_domains(self, session_uuid: str) -> frozenset[str]:
+        return self._session_domains.get(session_uuid, frozenset({"global"}))
+
+    def set_session_domains(self, session_uuid: str, domains: Sequence[str]) -> Tuple[frozenset[str], Tuple[str, ...]]:
+        res = self.hook_runner.domain_registry.resolve_domains(domains, include_global=True, check_conflicts=True)
+        self._session_domains[session_uuid] = res.canonical_domains
+        return res.canonical_domains, res.alias_warnings
+
+    def _effective_domains_for_tool(self, session_uuid: str, workspace_root: Path, tool_name: str, target_path_str: str) -> frozenset[str]:
+        active = set(self.get_session_domains(session_uuid))
+        if tool_name != "bash" and target_path_str:
+            candidate = Path(target_path_str)
+            full_path = candidate if candidate.is_absolute() else (workspace_root / candidate)
+            hdr_tags = parse_file_domain_header(full_path)
+            if hdr_tags:
+                try:
+                    resolved = self.hook_runner.domain_registry.resolve_domains(
+                        hdr_tags, include_global=True, check_conflicts=True
+                    )
+                    active |= resolved.canonical_domains
+                except AgentError:
+                    pass
+        return frozenset(active)
+
+    def get_session_messages(self, session_uuid: str) -> List[ProviderMessage]:
+        """Return the live in-memory message history for a session, hydrating from persisted turns if needed."""
+        if session_uuid in self._session_messages:
+            return self._session_messages[session_uuid]
+        msgs = list(self._hydrate_messages_from_turns(session_uuid))
+        self._session_messages[session_uuid] = msgs
+        return msgs
+
+    async def _apply_pre_call_compaction(
+        self, session_uuid: str, workspace_root: Path, messages: List[ProviderMessage]
+    ) -> None:
+        if self.hook_runner.matching_hooks(HOOK_EVENT_PRE_COMPACT):
+            await self.hook_runner.run_event(
+                HOOK_EVENT_PRE_COMPACT,
+                workspace_root=workspace_root,
+                env_extras={"MODERN_AGENT_SESSION_UUID": session_uuid},
+                active_domains=self.get_session_domains(session_uuid),
+            )
+        compacted_messages, compaction_report = self.compactor.compact_messages(
+            messages,
+            token_budget=self.context_token_budget,
+            blob_dir=self.data_root_path / "blobs",
+            system_instruction_text=self.system_instruction_text,
+        )
+        if compaction_report.stages_applied:
+            messages[:] = compacted_messages
+            self._last_compaction_reports[session_uuid] = compaction_report
+            LOGGER.info(
+                "session %s pre-call compaction stages=%s tokens=%d->%d blobs=%d",
+                session_uuid,
+                ",".join(compaction_report.stages_applied),
+                compaction_report.before_tokens,
+                compaction_report.after_tokens,
+                compaction_report.blobs_spilled,
+            )
+
+    async def _commit_final_model_response(
+        self,
+        session_uuid: str,
+        workspace_root: Path,
+        messages: List[ProviderMessage],
+        response: Any,
+        tool_iterations: int,
+    ) -> TurnOutcome:
+        if self.hook_runner.matching_hooks(HOOK_EVENT_ON_STOP):
+            await self.hook_runner.run_event(
+                HOOK_EVENT_ON_STOP,
+                workspace_root=workspace_root,
+                env_extras={"MODERN_AGENT_SESSION_UUID": session_uuid},
+                active_domains=self.get_session_domains(session_uuid),
+            )
+        await self.session_manager.transition_state(
+            session_uuid, AGENT_STATE_COMMITTING_TURN_TRANSACTION
+        )
+        await self.session_manager.commit_turn(
+            session_uuid,
+            TurnRequest(
+                payload_content_text=response.narrative_text,
+                actor_role_enum=ACTOR_ROLE_MODEL,
+                token_count_metric=response.token_count_metric,
+            ),
+        )
+        messages.append(ProviderMessage(
+            actor_role_enum=ACTOR_ROLE_MODEL,
+            content_text=response.narrative_text,
+        ))
+        await self.session_manager.transition_state(session_uuid, AGENT_STATE_IDLE)
+        return TurnOutcome(
+            session_uuid=session_uuid,
+            outcome_enum=TURN_OUTCOME_COMPLETED,
+            final_text=response.narrative_text,
+            tool_iterations=tool_iterations,
+        )
+
+    async def _execute_single_tool_call(
+        self,
+        session_uuid: str,
+        tool_call: Any,
+        workspace_root: Path,
+        capability_token: str,
+        require_confirm_from: str,
+        messages: List[ProviderMessage],
+        open_intent_ref: List[str],
+    ) -> dict:
+        current_ctx = self.session_manager.get_session(session_uuid)
+        action_request = ActionRequest(
+            session_uuid=session_uuid,
+            turn_uuid=current_ctx.head_turn_uuid,
+            tool_call=tool_call,
+            workspace_root_path=workspace_root,
+            working_directory_path=current_ctx.working_directory_path,
+            capability_token=capability_token,
+        )
+        assessment = self.gatekeeper.assess(action_request)
+        if not assessment.denied and risk_rank(assessment.risk_level_enum) >= risk_rank(require_confirm_from):
+            await self.session_manager.transition_state(
+                session_uuid, AGENT_STATE_AWAITING_CONFIRMATION
+            )
+        decision = await self.gatekeeper.authorize(action_request, assessment)
+
+        await self.session_manager.transition_state(session_uuid, AGENT_STATE_RECORDING_INTENT)
+        open_intent_ref[0] = await self.session_manager.record_intent(
+            session_uuid,
+            AuditIntentRequest(
+                turn_uuid=current_ctx.head_turn_uuid,
+                tool_name=tool_call.tool_name,
+                surface_enum=assessment.surface_enum,
+                sanitized_arguments_json=decision.sanitized_arguments_json,
+                risk_level_enum=assessment.risk_level_enum,
+                confirmation_status_enum=decision.confirmation_status_enum,
+                side_effect_class_enum=assessment.side_effect_class_enum,
+            ),
+        )
+
+        hook_env = {
+            "MODERN_AGENT_SESSION_UUID": session_uuid,
+            "MODERN_AGENT_TARGET_PATH": str(tool_call.arguments.get("path", "")),
+        }
+        effective_domains = self._effective_domains_for_tool(
+            session_uuid, workspace_root, tool_call.tool_name, hook_env["MODERN_AGENT_TARGET_PATH"]
+        )
+        pre_hooks = await self.hook_runner.run_event(
+            HOOK_EVENT_PRE_TOOL_USE,
+            workspace_root=workspace_root,
+            tool_name=tool_call.tool_name,
+            env_extras=hook_env,
+            active_domains=effective_domains,
+        )
+        if pre_hooks.blocked:
+            await self._close_dangling_intent(session_uuid, open_intent_ref[0], AUDIT_PHASE_COMPLETED)
+            open_intent_ref[0] = ""
+            blocked_text = pre_hooks.block_reason or f"PreToolUse hook blocked {tool_call.tool_name}"
+            await self.session_manager.transition_state(session_uuid, AGENT_STATE_OUTCOME_RECORDED)
+            messages.append(ProviderMessage(
+                actor_role_enum=ACTOR_ROLE_TOOL,
+                content_text=blocked_text,
+                tool_result_call_identifier=tool_call.call_identifier,
+                tool_result_tool_name=tool_call.tool_name,
+            ))
+            return {
+                "call_id": tool_call.call_identifier,
+                "tool": tool_call.tool_name,
+                "exit_code": 1,
+                "output": blocked_text,
+            }
+
+        await self.session_manager.transition_state(session_uuid, AGENT_STATE_EXECUTING_SUBPROCESS)
+        exec_result = await self.tool_executor.execute(
+            action_request, decision, current_ctx.environment_variable_map
+        )
+        post_hooks = await self.hook_runner.run_event(
+            HOOK_EVENT_POST_TOOL_USE,
+            workspace_root=workspace_root,
+            tool_name=tool_call.tool_name,
+            env_extras=hook_env,
+            active_domains=effective_domains,
+        )
+        effective_output_text = exec_result.output_text
+        if post_hooks.feedback_lines:
+            feedback_block = "\n".join(post_hooks.feedback_lines)
+            effective_output_text = (
+                f"{effective_output_text}\n\n{feedback_block}"
+                if effective_output_text
+                else feedback_block
+            )
+
+        await asyncio.shield(self.session_manager.record_completion(
+            session_uuid,
+            AuditCompletionRequest(
+                intent_uuid=open_intent_ref[0],
+                exit_code=exec_result.exit_code,
+                duration_ms=exec_result.duration_ms,
+                phase_enum=AUDIT_PHASE_COMPLETED,
+            ),
+        ))
+        open_intent_ref[0] = ""
+
+        if exec_result.new_working_directory_path is not None or exec_result.new_environment is not None:
+            latest_ctx = self.session_manager.get_session(session_uuid)
+            updates: Dict[str, Any] = {}
+            if exec_result.new_working_directory_path is not None:
+                updates["working_directory_path"] = exec_result.new_working_directory_path
+            if exec_result.new_environment is not None:
+                updates["environment_variable_map"] = exec_result.new_environment
+            await self.session_manager.swap_context(latest_ctx, latest_ctx.with_updates(**updates))
+
+        await self.session_manager.transition_state(session_uuid, AGENT_STATE_OUTCOME_RECORDED)
+        messages.append(ProviderMessage(
+            actor_role_enum=ACTOR_ROLE_TOOL,
+            content_text=effective_output_text,
+            tool_result_call_identifier=tool_call.call_identifier,
+            tool_result_tool_name=tool_call.tool_name,
+        ))
+        return {
+            "call_id": tool_call.call_identifier,
+            "tool": tool_call.tool_name,
+            "exit_code": exec_result.exit_code,
+            "output": effective_output_text,
+        }
+
+    async def _close_dangling_intent(self, session_uuid: str, open_intent_uuid: str, phase_enum: str) -> None:
+        if not open_intent_uuid:
+            return
+        with contextlib.suppress(Exception):
+            await asyncio.shield(self.session_manager.record_completion(
+                session_uuid,
+                AuditCompletionRequest(
+                    intent_uuid=open_intent_uuid,
+                    exit_code=-1,
+                    duration_ms=0,
+                    phase_enum=phase_enum,
+                ),
+            ))
+
     async def _execute_turn_lifecycle(self, session_uuid: str, prompt_text: str,
                                       capability_token: str) -> TurnOutcome:
         tool_iterations = 0
-        open_intent_uuid = ""
+        open_intent_ref = [""]
         workspace_root = self.workspace_for_session(session_uuid)
         messages = self._session_messages.setdefault(session_uuid, [])
         require_confirm_from = getattr(self.gatekeeper, "require_confirmation_from", "HIGH")
@@ -240,10 +504,10 @@ class MultiSessionOrchestrator(OrchestratorInterface):
                 TurnRequest(payload_content_text=prompt_text, actor_role_enum=ACTOR_ROLE_USER),
             )
             messages.append(ProviderMessage(actor_role_enum=ACTOR_ROLE_USER, content_text=prompt_text))
-
             await self.session_manager.transition_state(session_uuid, AGENT_STATE_DISPATCHING_PROVIDER)
 
             while True:
+                await self._apply_pre_call_compaction(session_uuid, workspace_root, messages)
                 provider_request = ProviderRequest(
                     session_uuid=session_uuid,
                     messages=tuple(messages),
@@ -255,27 +519,8 @@ class MultiSessionOrchestrator(OrchestratorInterface):
                 await self.session_manager.transition_state(session_uuid, AGENT_STATE_ANALYZING_ACTION)
 
                 if not response.tool_calls:
-                    await self.session_manager.transition_state(
-                        session_uuid, AGENT_STATE_COMMITTING_TURN_TRANSACTION
-                    )
-                    await self.session_manager.commit_turn(
-                        session_uuid,
-                        TurnRequest(
-                            payload_content_text=response.narrative_text,
-                            actor_role_enum=ACTOR_ROLE_MODEL,
-                            token_count_metric=response.token_count_metric,
-                        ),
-                    )
-                    messages.append(ProviderMessage(
-                        actor_role_enum=ACTOR_ROLE_MODEL,
-                        content_text=response.narrative_text,
-                    ))
-                    await self.session_manager.transition_state(session_uuid, AGENT_STATE_IDLE)
-                    return TurnOutcome(
-                        session_uuid=session_uuid,
-                        outcome_enum=TURN_OUTCOME_COMPLETED,
-                        final_text=response.narrative_text,
-                        tool_iterations=tool_iterations,
+                    return await self._commit_final_model_response(
+                        session_uuid, workspace_root, messages, response, tool_iterations
                     )
 
                 messages.append(ProviderMessage(
@@ -288,74 +533,11 @@ class MultiSessionOrchestrator(OrchestratorInterface):
                 tool_outputs_summary: List[dict] = []
                 total_calls = len(response.tool_calls)
                 for call_index, tool_call in enumerate(response.tool_calls):
-                    current_ctx = self.session_manager.get_session(session_uuid)
-                    action_request = ActionRequest(
-                        session_uuid=session_uuid,
-                        turn_uuid=current_ctx.head_turn_uuid,
-                        tool_call=tool_call,
-                        workspace_root_path=workspace_root,
-                        working_directory_path=current_ctx.working_directory_path,
-                        capability_token=capability_token,
+                    summary = await self._execute_single_tool_call(
+                        session_uuid, tool_call, workspace_root, capability_token,
+                        require_confirm_from, messages, open_intent_ref,
                     )
-                    assessment = self.gatekeeper.assess(action_request)
-                    if not assessment.denied and risk_rank(assessment.risk_level_enum) >= risk_rank(require_confirm_from):
-                        await self.session_manager.transition_state(
-                            session_uuid, AGENT_STATE_AWAITING_CONFIRMATION
-                        )
-                    decision = await self.gatekeeper.authorize(action_request, assessment)
-
-                    await self.session_manager.transition_state(session_uuid, AGENT_STATE_RECORDING_INTENT)
-                    open_intent_uuid = await self.session_manager.record_intent(
-                        session_uuid,
-                        AuditIntentRequest(
-                            turn_uuid=current_ctx.head_turn_uuid,
-                            tool_name=tool_call.tool_name,
-                            surface_enum=assessment.surface_enum,
-                            sanitized_arguments_json=decision.sanitized_arguments_json,
-                            risk_level_enum=assessment.risk_level_enum,
-                            confirmation_status_enum=decision.confirmation_status_enum,
-                            side_effect_class_enum=assessment.side_effect_class_enum,
-                        ),
-                    )
-
-                    await self.session_manager.transition_state(session_uuid, AGENT_STATE_EXECUTING_SUBPROCESS)
-                    exec_result = await self.tool_executor.execute(
-                        action_request, decision, current_ctx.environment_variable_map
-                    )
-
-                    await asyncio.shield(self.session_manager.record_completion(
-                        session_uuid,
-                        AuditCompletionRequest(
-                            intent_uuid=open_intent_uuid,
-                            exit_code=exec_result.exit_code,
-                            duration_ms=exec_result.duration_ms,
-                            phase_enum=AUDIT_PHASE_COMPLETED,
-                        ),
-                    ))
-                    open_intent_uuid = ""
-
-                    if exec_result.new_working_directory_path is not None or exec_result.new_environment is not None:
-                        latest_ctx = self.session_manager.get_session(session_uuid)
-                        updates = {}
-                        if exec_result.new_working_directory_path is not None:
-                            updates["working_directory_path"] = exec_result.new_working_directory_path
-                        if exec_result.new_environment is not None:
-                            updates["environment_variable_map"] = exec_result.new_environment
-                        await self.session_manager.swap_context(latest_ctx, latest_ctx.with_updates(**updates))
-
-                    await self.session_manager.transition_state(session_uuid, AGENT_STATE_OUTCOME_RECORDED)
-                    messages.append(ProviderMessage(
-                        actor_role_enum=ACTOR_ROLE_TOOL,
-                        content_text=exec_result.output_text,
-                        tool_result_call_identifier=tool_call.call_identifier,
-                        tool_result_tool_name=tool_call.tool_name,
-                    ))
-                    tool_outputs_summary.append({
-                        "call_id": tool_call.call_identifier,
-                        "tool": tool_call.tool_name,
-                        "exit_code": exec_result.exit_code,
-                        "output": exec_result.output_text,
-                    })
+                    tool_outputs_summary.append(summary)
                     if call_index + 1 < total_calls:
                         await self.session_manager.transition_state(session_uuid, AGENT_STATE_ANALYZING_ACTION)
 
@@ -374,17 +556,7 @@ class MultiSessionOrchestrator(OrchestratorInterface):
                 await self.session_manager.transition_state(session_uuid, AGENT_STATE_DISPATCHING_PROVIDER)
 
         except asyncio.CancelledError:
-            if open_intent_uuid:
-                with contextlib.suppress(Exception):
-                    await asyncio.shield(self.session_manager.record_completion(
-                        session_uuid,
-                        AuditCompletionRequest(
-                            intent_uuid=open_intent_uuid,
-                            exit_code=-1,
-                            duration_ms=0,
-                            phase_enum=AUDIT_PHASE_CANCELLED,
-                        ),
-                    ))
+            await self._close_dangling_intent(session_uuid, open_intent_ref[0], AUDIT_PHASE_CANCELLED)
             await asyncio.shield(self._safe_recover_to_idle(session_uuid, AGENT_STATE_CANCELLING))
             return TurnOutcome(
                 session_uuid=session_uuid,
@@ -394,17 +566,7 @@ class MultiSessionOrchestrator(OrchestratorInterface):
                 error_text="turn cancelled",
             )
         except AgentError as agent_err:
-            if open_intent_uuid:
-                with contextlib.suppress(Exception):
-                    await asyncio.shield(self.session_manager.record_completion(
-                        session_uuid,
-                        AuditCompletionRequest(
-                            intent_uuid=open_intent_uuid,
-                            exit_code=-1,
-                            duration_ms=0,
-                            phase_enum=AUDIT_PHASE_COMPLETED,
-                        ),
-                    ))
+            await self._close_dangling_intent(session_uuid, open_intent_ref[0], AUDIT_PHASE_COMPLETED)
             await self._safe_recover_to_idle(session_uuid, AGENT_STATE_RECOVERING_ERROR)
             return TurnOutcome(
                 session_uuid=session_uuid,
@@ -414,17 +576,11 @@ class MultiSessionOrchestrator(OrchestratorInterface):
                 error_text=str(agent_err),
             )
         except Exception as unexpected_err:
-            if open_intent_uuid:
-                with contextlib.suppress(Exception):
-                    await asyncio.shield(self.session_manager.record_completion(
-                        session_uuid,
-                        AuditCompletionRequest(
-                            intent_uuid=open_intent_uuid,
-                            exit_code=-1,
-                            duration_ms=0,
-                            phase_enum=AUDIT_PHASE_COMPLETED,
-                        ),
-                    ))
+            LOGGER.exception(
+                "session %s unexpected turn failure (tool_iterations=%d): %s",
+                session_uuid, tool_iterations, unexpected_err,
+            )
+            await self._close_dangling_intent(session_uuid, open_intent_ref[0], AUDIT_PHASE_COMPLETED)
             await self._safe_recover_to_idle(session_uuid, AGENT_STATE_RECOVERING_ERROR)
             return TurnOutcome(
                 session_uuid=session_uuid,

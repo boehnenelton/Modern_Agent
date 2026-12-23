@@ -1,3 +1,4 @@
+# Domains: [global, python, testing]
 """
 test_hud_02_bus_reducer_confirm.py | TelemetryBus 10k burst & drop accounting, pure reducer, HudRedactor, HudConfirmationBridge M1/I9 | 10109 | 2026-12-02
 """

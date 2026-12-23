@@ -1,4 +1,4 @@
-# Domains: [global, python, data_bejson, libraries_105]
+# Domains: [global, python, bejson105, libraries_105]
 """
 lib_bejson_modern_agent_config.py | Strict BEJSON 105a modular config loader: typed primitive setting rows, subsystem/component enable booleans, implementation paths | 10110 | 2026-12-18 | Elton Boehnen - boehnenelton2024@gmail.com - boehnenelton2024.pages.dev - github.com/boehnenelton | 61e928c6-9d2e-49e5-a423-7e5b4d557e8f
 Setting names: subsystem.<subsystem>.enabled | component.<subsystem>.<component>.enabled | component.<subsystem>.<component>.implementation
@@ -129,6 +129,17 @@ class ModularConfig:
 
     def get(self, setting_name: str, default: Optional[Any] = None) -> Any:
         return self._settings.get(setting_name, default)
+
+    def items(self) -> list[tuple[str, Any]]:
+        """Return a snapshot list of (setting_name, value) pairs."""
+        return list(self._settings.items())
+
+    def set_setting(self, setting_name: str, value: Any) -> None:
+        """Update an in-memory setting override (validated non-empty key)."""
+        key = str(setting_name).strip()
+        if not key:
+            raise ValueError("setting_name must be non-empty")
+        self._settings[key] = value
 
     def discriminator_for(self, setting_name: str) -> Optional[str]:
         """Return the category discriminator for a setting/gate, if classified."""

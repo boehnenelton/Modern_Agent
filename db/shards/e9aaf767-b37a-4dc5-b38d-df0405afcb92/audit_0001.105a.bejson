@@ -1,0 +1,242 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "audit_shard"
+  ],
+  "Session_Identifier": "e9aaf767-b37a-4dc5-b38d-df0405afcb92",
+  "Shard_Kind": "AUDIT",
+  "Shard_Sequence_Index": 1,
+  "Shard_Previous_SHA256": "",
+  "Shard_Sealed": false,
+  "Fields": [
+    {
+      "name": "audit_turn_uuid",
+      "type": "string",
+      "field_uuid": "1ab03e69-1982-425c-b839-f1fa2d85f138"
+    },
+    {
+      "name": "audit_intent_uuid",
+      "type": "string",
+      "field_uuid": "e1071aac-cab5-4cb8-aef5-01acca6b9aaa"
+    },
+    {
+      "name": "audit_phase_enum",
+      "type": "string",
+      "field_uuid": "4be3fa7c-1610-434d-9aca-efafba75104f"
+    },
+    {
+      "name": "audit_tool_name",
+      "type": "string",
+      "field_uuid": "8909dc1f-eaab-4b6e-810d-497a6c757dfe"
+    },
+    {
+      "name": "audit_surface_enum",
+      "type": "string",
+      "field_uuid": "ba3de250-9795-4cae-8d03-8540b465c863"
+    },
+    {
+      "name": "audit_sanitized_arguments_json",
+      "type": "string",
+      "field_uuid": "44ec4e0d-87e6-4fc3-8eb8-da6274de8480"
+    },
+    {
+      "name": "audit_risk_level_enum",
+      "type": "string",
+      "field_uuid": "481c267f-85b4-4ab0-bb7b-14de9efd0624"
+    },
+    {
+      "name": "audit_confirmation_status_enum",
+      "type": "string",
+      "field_uuid": "974c97fe-9d85-4ca0-bafe-1331ecb7b2d9"
+    },
+    {
+      "name": "audit_side_effect_class_enum",
+      "type": "string",
+      "field_uuid": "d3d08ec3-ce1c-4758-a03f-e240e3cca97f"
+    },
+    {
+      "name": "audit_exit_code",
+      "type": "integer",
+      "field_uuid": "d28c8cda-352a-4d9e-9ae2-b320ac7e6b85"
+    },
+    {
+      "name": "audit_duration_ms",
+      "type": "integer",
+      "field_uuid": "3133b694-ff56-4263-9e7f-505a8116a3fb"
+    },
+    {
+      "name": "audit_created_at",
+      "type": "string",
+      "field_uuid": "9223c3ee-8ab5-4867-84ee-5d2513470ac7"
+    },
+    {
+      "name": "audit_row_sha256_digest",
+      "type": "string",
+      "field_uuid": "d3a65348-34e4-4c95-8ae5-f929ac5e4fe7"
+    }
+  ],
+  "Values": [
+    [
+      "f59c6f6f-bc68-43f4-9b91-181b3ba9545e",
+      "e75aa07e-1f0a-4dd0-a7f0-2f44c5b161d9",
+      "",
+      "INTENT",
+      "list_directory",
+      "FILE_SYSTEM",
+      "{\"path\": \".\"}",
+      "READ_ONLY",
+      "NOT_REQUIRED",
+      "READ_ONLY",
+      0,
+      0,
+      "2026-11-19T09:26:23.013772+00:00",
+      "b26d9dc105ab75b2e4685dfcfff8bc418eb39a2afe2bcd6e91e9e4fd51552d71"
+    ],
+    [
+      "48b967e7-bad4-4384-a31d-ce0801a25ebd",
+      "",
+      "f59c6f6f-bc68-43f4-9b91-181b3ba9545e",
+      "COMPLETED",
+      "",
+      "",
+      "{}",
+      "LOW",
+      "NOT_REQUIRED",
+      "NONE",
+      0,
+      0,
+      "2026-11-19T09:26:23.335958+00:00",
+      "5aad08dce53cf6955e2356e1d57647cff8a0672db53b40a2c9962e0542c22791"
+    ],
+    [
+      "9fbdc21c-fb80-442c-9c2d-57e89a2af407",
+      "3e461cca-1e97-4de3-abac-0a62de4f040d",
+      "",
+      "INTENT",
+      "bash",
+      "BASH_SHELL",
+      "{\"command\": \"ls -la\"}",
+      "READ_ONLY",
+      "NOT_REQUIRED",
+      "READ_ONLY",
+      0,
+      0,
+      "2026-11-19T09:26:25.379261+00:00",
+      "ab34ed718f3d6f29c4c5acad50b97dfe722a53d769a4762781a9ab9ea9841a16"
+    ],
+    [
+      "fae79c84-2c8d-4919-be92-17fcbe7efe34",
+      "",
+      "9fbdc21c-fb80-442c-9c2d-57e89a2af407",
+      "COMPLETED",
+      "",
+      "",
+      "{}",
+      "LOW",
+      "NOT_REQUIRED",
+      "NONE",
+      0,
+      473,
+      "2026-11-19T09:26:26.046607+00:00",
+      "219033967e9681d68bb56a6509020f9e7b771f8fa5330a33896d601cd8f47dcd"
+    ],
+    [
+      "18f435a0-20f1-4451-b74b-eab9c061f17f",
+      "424f3920-405a-4076-8b1a-8c197443246a",
+      "",
+      "INTENT",
+      "bash",
+      "BASH_SHELL",
+      "{\"command\": \"ls -a | wc -l\"}",
+      "HIGH",
+      "APPROVED",
+      "MUTATING",
+      0,
+      0,
+      "2026-11-19T09:26:29.104654+00:00",
+      "1422b8fd06c06bebaaff59c34bf110c2dc502e7965a4a8ed37d494ee4656d139"
+    ],
+    [
+      "4d1ca358-6ba0-46d4-aa18-cb7a1a7b5583",
+      "",
+      "18f435a0-20f1-4451-b74b-eab9c061f17f",
+      "COMPLETED",
+      "",
+      "",
+      "{}",
+      "LOW",
+      "NOT_REQUIRED",
+      "NONE",
+      0,
+      322,
+      "2026-11-19T09:26:29.563893+00:00",
+      "b3a1107e641840bef08f3c5e8120635b3ec8e3b2a3cddff3da2ce591611d6623"
+    ],
+    [
+      "44d4b0b8-c4c8-441e-bdb7-a8217ffc9856",
+      "330e52e1-0246-461c-8a14-7bf0e1bb3cfd",
+      "",
+      "INTENT",
+      "bash",
+      "BASH_SHELL",
+      "{\"command\": \"pwd && ls -F\"}",
+      "HIGH",
+      "APPROVED",
+      "MUTATING",
+      0,
+      0,
+      "2026-11-19T09:26:31.305948+00:00",
+      "627d303e9c49609d013caf50a48fbe4d2d1d4801d293b8eb5ea3101efa4524f4"
+    ],
+    [
+      "f248d578-a9b3-45b3-a231-69540ee25cdb",
+      "",
+      "44d4b0b8-c4c8-441e-bdb7-a8217ffc9856",
+      "COMPLETED",
+      "",
+      "",
+      "{}",
+      "LOW",
+      "NOT_REQUIRED",
+      "NONE",
+      0,
+      279,
+      "2026-11-19T09:26:31.724576+00:00",
+      "a13d1c43fb2f9f2c8687083f346eb6631997e1dd702acf6bde9ea3231f2a4f13"
+    ],
+    [
+      "c143d74b-a1b6-436d-8faf-6cd21684e14b",
+      "dcdff7b6-bd8d-44fe-b654-8de3748b2612",
+      "",
+      "INTENT",
+      "list_directory",
+      "FILE_SYSTEM",
+      "{\"path\": \"/storage/emulated/0/Admin/Dev/Repos/Modern Agent/data/sessions/e9aaf767-b37a-4dc5-b38d-df0405afcb92/workspace\"}",
+      "READ_ONLY",
+      "NOT_REQUIRED",
+      "READ_ONLY",
+      0,
+      0,
+      "2026-11-19T09:26:37.427780+00:00",
+      "f7db725feb1aa833e581e59ec2c773c92de5b44d7728ce3fab7259f2865515ea"
+    ],
+    [
+      "1fc4c044-825e-4a52-97de-10f48d285825",
+      "",
+      "c143d74b-a1b6-436d-8faf-6cd21684e14b",
+      "COMPLETED",
+      "",
+      "",
+      "{}",
+      "LOW",
+      "NOT_REQUIRED",
+      "NONE",
+      0,
+      2,
+      "2026-11-19T09:26:37.519034+00:00",
+      "ed9af27aba247ec24cd0271281a4c3623d7b1637f07ddf2043131138e897bd20"
+    ]
+  ]
+}

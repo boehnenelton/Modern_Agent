@@ -1,4 +1,4 @@
-# Domains: [global, python, data_bejson, libraries_105]
+# Domains: [global, python, bejson105, libraries_105]
 """
 lib_bejson_modern_agent_engine_hud_slot_job_runner.py | Active JobRunnerSlotEngine wired to vendored lib/Job (job_core, job_validator) for inspecting BEJSON JobMaker job files and vendored AI_Extensions status | 10109 | 2026-12-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 5e9c1a73-3b48-4d62-8f19-2a7e4c6b9d03
 """

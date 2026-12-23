@@ -1,4 +1,4 @@
-# Domains: [global, python, data_bejson, libraries_105]
+# Domains: [global, python, bejson105, libraries_105]
 """
 lib_bejson_modern_agent_action_tags.py | Strict, fail-closed XML action-tag tokenizer for providers without native tools (exec, read_file, write_file, list_dir) | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 6d1c2a54-3f5e-4b57-9c0e-7a2f9d3b8e41
 Rules (REPORT Rev 2 section 5): only top-level tags in the model's own narrative count; fenced code, blockquotes,

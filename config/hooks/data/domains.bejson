@@ -1,0 +1,338 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105",
+  "Format_Creator": "Elton Boehnen",
+  "Parent_Hierarchy": "../105a.mfdb.bejson",
+  "Records_Type": [
+    "DomainRegistry"
+  ],
+  "Fields": [
+    {
+      "name": "domain_id",
+      "type": "string",
+      "field_uuid": "77837514-79d0-4092-966c-5a1f8f0eee7a"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "field_uuid": "25640b20-fdf3-49b4-9fea-d4041449beb6"
+    },
+    {
+      "name": "aliases",
+      "type": "string",
+      "field_uuid": "b9963ebf-a48b-4917-8ea6-9cd7938689f6"
+    },
+    {
+      "name": "scope_boundary",
+      "type": "string",
+      "field_uuid": "bd3ab63d-8657-4354-91d5-39b4ec0b0c47"
+    },
+    {
+      "name": "conflicts_with",
+      "type": "string",
+      "field_uuid": "37345515-aab1-486b-aa68-e4218aa9e79b"
+    },
+    {
+      "name": "requires_explicit_header",
+      "type": "boolean",
+      "field_uuid": "b0c0261b-57e5-43f2-9103-afea7c665054"
+    },
+    {
+      "name": "enabled",
+      "type": "boolean",
+      "field_uuid": "5c891630-6b87-4df7-bae2-a7949b41dca7"
+    }
+  ],
+  "Values": [
+    [
+      "291fc002-abad-4f99-a159-e541876b2602",
+      "global",
+      "Always-active non-overridable safety, containment, and hygiene floor.",
+      "all,default",
+      "Applies universally; not for format- or framework-specific rules.",
+      "",
+      false,
+      true
+    ],
+    [
+      "c6344cb8-a4c2-4ec4-9b6c-fc256631c334",
+      "security",
+      "Auth, secret scrubbing, allowlists, path confinement, XSS/CSRF/injection guards, and supply-chain checks.",
+      "sec,appsec,hardening",
+      "Cross-cutting security controls; not for general style or layout rules.",
+      "",
+      false,
+      true
+    ],
+    [
+      "09045a62-28d7-415b-b4bf-d45aa66ffbd3",
+      "python",
+      "Python 3.10+ syntax, type annotations, zero stdout print logging, and ResourceWarning hygiene.",
+      "py,python3",
+      "Python runtime modules and scripts; not for BEJSON schema rules.",
+      "",
+      true,
+      true
+    ],
+    [
+      "99005b66-48e9-4439-ba1c-7775899eeea8",
+      "javascript",
+      "Vanilla JavaScript and Node.js ESM/CJS runtime modules without TypeScript compilation.",
+      "js,nodejs,ecmascript",
+      "Plain JS/Node modules; not for TypeScript or React/Angular framework rules.",
+      "",
+      true,
+      true
+    ],
+    [
+      "2f066c47-99f8-4048-8df5-9e8549934d93",
+      "typescript",
+      "TypeScript strict typing, interfaces, compiler configs, and typed module boundaries.",
+      "ts,tsc",
+      "TypeScript codebases; not for plain untyped JavaScript.",
+      "",
+      true,
+      true
+    ],
+    [
+      "268f0eea-8b6a-423a-ba92-b7e5cb907945",
+      "shell",
+      "POSIX/Bash scripts, safe quoting, exit codes, signal trapping, and process-group cleanup.",
+      "bash,sh,posix_sh",
+      "Shell scripts and wrappers; not for Python or Node runtimes.",
+      "",
+      true,
+      true
+    ],
+    [
+      "6efdfda2-cc59-4419-b5e8-d851665535b1",
+      "sql",
+      "Relational SQL schemas, migrations, indexes, and parameterized query safety.",
+      "sqlite,postgres,rdbms",
+      "SQL databases and queries; not for BEJSON flat-file databases.",
+      "",
+      true,
+      true
+    ],
+    [
+      "971eb444-3216-4f10-a57f-3f134b1dd56f",
+      "bejson105",
+      "Integrity Era BEJSON 105, 105a, 105SF, and MFDB v1.40 schemas and validation.",
+      "data_bejson,bejson_105,fmt105,mfdb,integrity_105",
+      "Format 105/105a/105SF/MFDB only; not for legacy Foundational Era 104/104a/104db.",
+      "bejson104",
+      true,
+      true
+    ],
+    [
+      "1cf62298-6a67-4444-bb42-d8699f8a869e",
+      "bejson104",
+      "Foundational Era legacy BEJSON 104, 104a, and 104db validation rules.",
+      "bejson_104,fmt104,legacy_104",
+      "Legacy 104/104a/104db only; not for Format 105/105a/105SF/MFDB.",
+      "bejson105",
+      true,
+      true
+    ],
+    [
+      "a0eccc59-f46c-463c-8d5f-75739d32cb20",
+      "libraries_105",
+      "Vendored libraries_105 Release 320 immutability and manifest integrity boundary.",
+      "lib_105,vendored_core",
+      "Vendored lib/ integration boundaries; not for general application code.",
+      "",
+      false,
+      true
+    ],
+    [
+      "28ce9b99-c597-47ae-af24-c167395de59b",
+      "data_serialization",
+      "General JSON, YAML, TOML, CSV, and XML parsing, formula-injection guards, and encoding.",
+      "json,yaml,csv,xml",
+      "Non-BEJSON data interchange formats; not for BEJSON 104/105/MFDB.",
+      "",
+      true,
+      true
+    ],
+    [
+      "7120c50a-fae4-4470-96ce-da346e1b25a7",
+      "web_global",
+      "Shared web baseline: XSS output encoding, CSP, safe URL schemes, semantic HTML, and accessibility.",
+      "web,frontend,browser",
+      "Universal web safety and markup baseline; not for framework-specific build rules.",
+      "",
+      true,
+      true
+    ],
+    [
+      "81e16180-06de-4acf-9fef-8827e7c2fbcd",
+      "web_app_html",
+      "Interactive vanilla HTML/CSS/JS web apps, single-file tools, calculators, and browser Canvas apps.",
+      "html_app,spa_html,webapp_html",
+      "Interactive vanilla HTML/JS apps; not for static websites or React/Angular/Vue frameworks.",
+      "",
+      true,
+      true
+    ],
+    [
+      "b4f9eb33-ab66-4866-b2e8-4e80e7d88312",
+      "web_site_html",
+      "Static multi-page HTML/CSS websites, editorial publications, and documentation portals.",
+      "website_html,static_site,html_site",
+      "Static HTML/CSS sites and portals; not for interactive web apps or JS frameworks.",
+      "",
+      true,
+      true
+    ],
+    [
+      "339e256a-48d6-40d5-b997-340eaeaabb9b",
+      "web_react",
+      "React, JSX, and TSX component trees, hooks rules, and state management.",
+      "react,jsx,tsx",
+      "React/JSX/TSX apps only; not for Angular, Vue, or vanilla static HTML.",
+      "web_angular,web_vue",
+      true,
+      true
+    ],
+    [
+      "035b9cf1-85e4-4330-8299-ccd115706680",
+      "web_angular",
+      "Angular TypeScript modules, standalone components, signals, and templates.",
+      "angular,ng",
+      "Angular/TypeScript apps only; not for React, Vue, or vanilla static HTML.",
+      "web_react,web_vue",
+      true,
+      true
+    ],
+    [
+      "09899e14-6b38-4dba-a893-5029b78115d8",
+      "web_vue",
+      "Vue single-file components, composables, and template bindings.",
+      "vue,vuejs",
+      "Vue apps only; not for React, Angular, or vanilla static HTML.",
+      "web_react,web_angular",
+      true,
+      true
+    ],
+    [
+      "fe69a944-1535-4d40-94f9-4ab810edc1f0",
+      "flask",
+      "Flask/HTTP API servers, request-ID allowlists, CSP/security headers, and workspace confinement.",
+      "http_api,flask_api,backend_api",
+      "HTTP API backends and Flask routes; not for client-side HTML/JS rendering.",
+      "",
+      true,
+      true
+    ],
+    [
+      "48312b19-a61e-4ce3-b9cb-f7e2f4a62d3e",
+      "cli",
+      "Command-line interfaces, flag contracts, exit codes, stdin/stdout discipline, and --help output.",
+      "console,cmd",
+      "Non-interactive CLI tools; not for full-screen TUIs or HUD panels.",
+      "",
+      true,
+      true
+    ],
+    [
+      "17a01526-f600-4d56-91ff-c50384099d8a",
+      "hud",
+      "Tier 7 HUD slots, operator slash commands, and Termux 57-column TUI rendering.",
+      "tui,slash_commands",
+      "Interactive terminal HUD and slash command UX; not for HTTP endpoints.",
+      "",
+      true,
+      true
+    ],
+    [
+      "38375f3b-b65b-4112-a5e1-9a48ec808a7b",
+      "termux",
+      "Android/Termux portability, no-root rules, storage paths, and portrait terminal constraints.",
+      "android,mobile_shell",
+      "Termux/Android environment constraints; not for desktop-only tooling.",
+      "",
+      true,
+      true
+    ],
+    [
+      "59eb2690-3214-4745-b96b-4dd9cdecac27",
+      "ai_llm",
+      "LLM provider transports, Gemini Interactions API wire contracts, key rotation, and token budgets.",
+      "llm,ai_core,gemini_api",
+      "Model transport and API integration; not for agent control-loop state machines.",
+      "",
+      true,
+      true
+    ],
+    [
+      "b57af5af-1a25-4a25-bba6-797d29831529",
+      "agent_harness",
+      "Agent orchestrator loops, Plan Mode, context compaction, lifecycle hooks, subagents, and verifiers.",
+      "harness,orchestrator,agent_loop",
+      "Deterministic agent harness infrastructure; not for raw LLM HTTP wire clients.",
+      "",
+      true,
+      true
+    ],
+    [
+      "0d4db210-d6cf-4eae-8647-f500967e7d7f",
+      "automation",
+      "Heartbeat daemons, scheduled jobs, drop-zone pipelines, background workers, and killswitches.",
+      "cron,daemon,dropzone,heartbeat",
+      "Autonomous/background job execution; not for interactive foreground CLI calls.",
+      "",
+      true,
+      true
+    ],
+    [
+      "bf7ddc85-6451-4bb7-8cea-b128dc025135",
+      "media",
+      "FFmpeg pipelines, image/audio/video processing, SVG sanitization, and Canvas graphics.",
+      "ffmpeg,audio,video,image",
+      "Media transformation and visual asset pipelines; not for text/data schemas.",
+      "",
+      true,
+      true
+    ],
+    [
+      "1a4f320d-4df3-4fa3-8242-714a7c491e48",
+      "docs",
+      "READMEs, changelogs, specifications, user manuals, and inline technical documentation.",
+      "markdown,readme,changelog",
+      "Documentation and prose artifacts; not for executable runtime code.",
+      "",
+      false,
+      true
+    ],
+    [
+      "7bc16aba-38c4-4fbc-a9bb-62d442fa3fee",
+      "testing",
+      "Unit, integration, regression, and invariant test suites, mocks, and fixtures.",
+      "tests,qa,unittest",
+      "Automated verification and test code; not for production runtime modules.",
+      "",
+      false,
+      true
+    ],
+    [
+      "d1577d56-64b9-4ddd-9766-4976a420275c",
+      "packaging",
+      "bejson_project.json versioning, Versioned_UUID, Project_GUID protection, and release ZIP archives.",
+      "release,zip,versioning",
+      "Release metadata and packaging; not for feature logic.",
+      "",
+      false,
+      true
+    ],
+    [
+      "97437578-e527-44f1-93f6-7474a2ec0507",
+      "devops",
+      "CI/CD pipelines, Git workflows, container configs, rotating logs, and readiness/health telemetry.",
+      "ci,docker,ops,observability",
+      "Build, deployment, and runtime observability; not for app business logic.",
+      "",
+      true,
+      true
+    ]
+  ]
+}

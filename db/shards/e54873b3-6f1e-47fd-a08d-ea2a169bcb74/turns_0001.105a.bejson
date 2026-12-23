@@ -1,0 +1,92 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "turns_shard"
+  ],
+  "Session_Identifier": "e54873b3-6f1e-47fd-a08d-ea2a169bcb74",
+  "Shard_Kind": "TURNS",
+  "Shard_Sequence_Index": 1,
+  "Shard_Previous_SHA256": "",
+  "Shard_Sealed": false,
+  "Fields": [
+    {
+      "name": "turn_parent_uuid",
+      "type": "string",
+      "field_uuid": "f0764785-62d0-4e5a-b315-93e284996c5e"
+    },
+    {
+      "name": "turn_actor_role_enum",
+      "type": "string",
+      "field_uuid": "90e9b8d6-8a31-408b-9a86-e4bbb140b2a6"
+    },
+    {
+      "name": "turn_payload_content_text",
+      "type": "string",
+      "field_uuid": "f54b951b-250d-4a44-aa29-5c3721496089"
+    },
+    {
+      "name": "turn_payload_blob_sha256",
+      "type": "string",
+      "field_uuid": "ee338ba5-bc68-4b83-a407-3639b238191c"
+    },
+    {
+      "name": "turn_token_count_metric",
+      "type": "integer",
+      "field_uuid": "07f1185f-c243-4a0e-8aa1-c5465194c1af"
+    },
+    {
+      "name": "turn_created_at",
+      "type": "string",
+      "field_uuid": "5ef46ec5-26d9-4fc2-88d5-05816846adb0"
+    },
+    {
+      "name": "turn_row_sha256_digest",
+      "type": "string",
+      "field_uuid": "7af0f75a-bbc4-4930-8ec4-2be29bafaeca"
+    }
+  ],
+  "Values": [
+    [
+      "888074de-2af4-43d7-9487-6a8fac17f687",
+      "",
+      "USER",
+      "hi",
+      "",
+      0,
+      "2026-12-04T03:54:44.991066+00:00",
+      "282b5429e4d4720ab3d619426ff781e964729dbe3ae20b0141cf53b3d2a096ed"
+    ],
+    [
+      "db534e15-9d86-4cca-8007-b4c67288940d",
+      "888074de-2af4-43d7-9487-6a8fac17f687",
+      "USER",
+      "a",
+      "",
+      0,
+      "2026-12-04T03:54:52.828593+00:00",
+      "f0e9d9a5392bdc1f9c110f7ac24d3cb5f87630306f5415a8cce33a01519ee402"
+    ],
+    [
+      "1a37052b-388b-4f7e-980a-39fee3bd679b",
+      "db534e15-9d86-4cca-8007-b4c67288940d",
+      "USER",
+      "hello",
+      "",
+      0,
+      "2026-12-04T03:55:08.116084+00:00",
+      "e6ac1819f9fab6d49c90a5ed3a1184b95acae009e7934dd9b45958f31f7e4046"
+    ],
+    [
+      "8fe8346f-93e5-4a58-8c85-233cbaf36ad8",
+      "1a37052b-388b-4f7e-980a-39fee3bd679b",
+      "USER",
+      "s",
+      "",
+      0,
+      "2026-12-04T03:55:22.867753+00:00",
+      "cecf56888bc239d9dc305d0028a0ff1648aa4fc50bbfd1a51b26b09be6e1c4b9"
+    ]
+  ]
+}

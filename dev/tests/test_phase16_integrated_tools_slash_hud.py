@@ -1,3 +1,4 @@
+# Domains: [global, python, testing]
 """
 test_phase16_integrated_tools_slash_hud.py | End-to-end tests for PKG127 integrated workspace tools, pre-write backups/checkpoints/rollback, BEJSON 105 tools, session checklist, AI_Extensions pipeline, /slash commands, and promoted HUD slots | 10109 | 2026-12-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 7a1e4c92-5d3b-4f80-9e61-2c8a4b7d0f53
 """

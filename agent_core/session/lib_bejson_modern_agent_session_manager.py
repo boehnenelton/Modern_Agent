@@ -1,4 +1,4 @@
-# Domains: [global, python, data_bejson, libraries_105]
+# Domains: [global, python, bejson105, libraries_105]
 """
 lib_bejson_modern_agent_session_manager.py | Multi-session concurrency, CAS context swaps, turn commits, and revert enforcement | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 684cce77-0975-4290-a3cd-7fc7a9a04977
 """

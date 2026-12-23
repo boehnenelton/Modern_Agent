@@ -1,4 +1,4 @@
-# Domains: [global, python, data_bejson, libraries_105]
+# Domains: [global, python, bejson105, libraries_105]
 """
 lib_bejson_modern_agent_bejson_tools.py | Hardened token-efficient native strict BEJSON 105/105a/105SF CRUD: create, inspect, validate, project columns, add field, add/delete row, and validated cell update | 10109 | 2026-12-18 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 3c7e9a15-6b42-4d80-a1f9-2e5b8c0d4f72
 """

@@ -1,0 +1,178 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "audit_shard"
+  ],
+  "Session_Identifier": "a7ec852b-22ca-4875-b1c7-9a97d4739728",
+  "Shard_Kind": "AUDIT",
+  "Shard_Sequence_Index": 1,
+  "Shard_Previous_SHA256": "",
+  "Shard_Sealed": false,
+  "Fields": [
+    {
+      "name": "audit_turn_uuid",
+      "type": "string",
+      "field_uuid": "1886f523-3258-4830-8721-2d079dd9dd5f"
+    },
+    {
+      "name": "audit_intent_uuid",
+      "type": "string",
+      "field_uuid": "c56f9930-9c66-434d-bed5-7bb7a8383d6b"
+    },
+    {
+      "name": "audit_phase_enum",
+      "type": "string",
+      "field_uuid": "6ec47383-efc8-4dee-9fc9-ff29c83d458e"
+    },
+    {
+      "name": "audit_tool_name",
+      "type": "string",
+      "field_uuid": "71c2c079-ee5a-4778-a13f-a3a3f13f7e26"
+    },
+    {
+      "name": "audit_surface_enum",
+      "type": "string",
+      "field_uuid": "54eb1356-1a5c-430d-9163-e5e2ccdade16"
+    },
+    {
+      "name": "audit_sanitized_arguments_json",
+      "type": "string",
+      "field_uuid": "dbca11f4-5bd0-4e98-978d-8fab1031602b"
+    },
+    {
+      "name": "audit_risk_level_enum",
+      "type": "string",
+      "field_uuid": "fd279d95-23c0-4c7d-a943-de601fe48c7e"
+    },
+    {
+      "name": "audit_confirmation_status_enum",
+      "type": "string",
+      "field_uuid": "aba55100-c863-4ab1-9c63-6964227dcec1"
+    },
+    {
+      "name": "audit_side_effect_class_enum",
+      "type": "string",
+      "field_uuid": "5aed31ca-3964-4582-b312-5a54f3f45df0"
+    },
+    {
+      "name": "audit_exit_code",
+      "type": "integer",
+      "field_uuid": "174da9b9-908e-4f4b-8a5d-a9156283f23a"
+    },
+    {
+      "name": "audit_duration_ms",
+      "type": "integer",
+      "field_uuid": "1112d99a-4cce-4f87-a245-460c569f1bcb"
+    },
+    {
+      "name": "audit_created_at",
+      "type": "string",
+      "field_uuid": "bf97ea7f-c0ef-4b59-9146-2baaac3fe0ea"
+    },
+    {
+      "name": "audit_row_sha256_digest",
+      "type": "string",
+      "field_uuid": "fb16edd6-593d-4780-ab20-b8deb2b87194"
+    }
+  ],
+  "Values": [
+    [
+      "986027f1-3377-49ef-be58-2f5aac6cce58",
+      "4d98545e-2ec8-40c1-8d9a-2563d89eddec",
+      "",
+      "INTENT",
+      "list_directory",
+      "FILE_SYSTEM",
+      "{\"path\": \".\"}",
+      "READ_ONLY",
+      "NOT_REQUIRED",
+      "READ_ONLY",
+      0,
+      0,
+      "2026-11-19T09:25:22.619603+00:00",
+      "8aa7fb4600d969c67efad358a6dcc7069683c6ec2da2bc645f142a2d9b1ae664"
+    ],
+    [
+      "8e280a2d-6571-451d-b93f-ed28f9bc0867",
+      "",
+      "986027f1-3377-49ef-be58-2f5aac6cce58",
+      "COMPLETED",
+      "",
+      "",
+      "{}",
+      "LOW",
+      "NOT_REQUIRED",
+      "NONE",
+      0,
+      0,
+      "2026-11-19T09:25:22.814625+00:00",
+      "381258c1cb1a51613015390174c4ec04bc5be589af56c4af6041fb5fe4a38822"
+    ],
+    [
+      "1769a068-e891-40ad-88e3-d0016288c4fc",
+      "2e82df82-0be6-4c3e-9828-90d71477eef9",
+      "",
+      "INTENT",
+      "bash",
+      "BASH_SHELL",
+      "{\"command\": \"ls -la\"}",
+      "READ_ONLY",
+      "NOT_REQUIRED",
+      "READ_ONLY",
+      0,
+      0,
+      "2026-11-19T09:25:28.090307+00:00",
+      "5d9780974f8a1eb0fbe2537ba72506be693a080b4b200e139d2c729c28fcd7fe"
+    ],
+    [
+      "422b830a-0e81-4fb3-9234-1f8f32e61ba0",
+      "",
+      "1769a068-e891-40ad-88e3-d0016288c4fc",
+      "COMPLETED",
+      "",
+      "",
+      "{}",
+      "LOW",
+      "NOT_REQUIRED",
+      "NONE",
+      0,
+      322,
+      "2026-11-19T09:25:28.513112+00:00",
+      "5efa4a5fab800eb483e2a9ecd355eabd1048f53f6fba512819c9467fb7855061"
+    ],
+    [
+      "97c85645-7c4f-4079-b413-e16d4a57c448",
+      "b6cfbb12-c667-4a54-b7ae-6d8e3053f6a2",
+      "",
+      "INTENT",
+      "bash",
+      "BASH_SHELL",
+      "{\"command\": \"find . -maxdepth 1 | wc -l\"}",
+      "HIGH",
+      "APPROVED",
+      "MUTATING",
+      0,
+      0,
+      "2026-11-19T09:25:32.390004+00:00",
+      "4d38820733515bd859cababc05342b80a771a577980aae0f9d90bce59179b4cf"
+    ],
+    [
+      "ab79c7be-8f4c-4e4c-ab79-8ecbfee78dc4",
+      "",
+      "97c85645-7c4f-4079-b413-e16d4a57c448",
+      "COMPLETED",
+      "",
+      "",
+      "{}",
+      "LOW",
+      "NOT_REQUIRED",
+      "NONE",
+      0,
+      263,
+      "2026-11-19T09:25:32.773649+00:00",
+      "729d3370b16bdb6af550225d8c673a41d5aac2df89f8f607fab945f213f50e80"
+    ]
+  ]
+}

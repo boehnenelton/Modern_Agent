@@ -1,0 +1,152 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "turns_shard"
+  ],
+  "Session_Identifier": "4c2498c0-5f41-4125-8047-184e44911c61",
+  "Shard_Kind": "TURNS",
+  "Shard_Sequence_Index": 1,
+  "Shard_Previous_SHA256": "",
+  "Shard_Sealed": false,
+  "Fields": [
+    {
+      "name": "turn_parent_uuid",
+      "type": "string",
+      "field_uuid": "90395bcd-6be4-44c3-a5a2-c9bf38d7e1cf"
+    },
+    {
+      "name": "turn_actor_role_enum",
+      "type": "string",
+      "field_uuid": "6b5a62ac-6db5-437d-97a6-aa082ae78d10"
+    },
+    {
+      "name": "turn_payload_content_text",
+      "type": "string",
+      "field_uuid": "a9b4e40f-a1d6-4ba5-b414-06fb62b43a66"
+    },
+    {
+      "name": "turn_payload_blob_sha256",
+      "type": "string",
+      "field_uuid": "6a24feb9-6a1d-4b67-b34c-275eee4bb272"
+    },
+    {
+      "name": "turn_token_count_metric",
+      "type": "integer",
+      "field_uuid": "83004249-e237-4d0a-a8ae-b38979d39b90"
+    },
+    {
+      "name": "turn_created_at",
+      "type": "string",
+      "field_uuid": "45de8e93-5af7-464f-a417-d44d57abbfe4"
+    },
+    {
+      "name": "turn_row_sha256_digest",
+      "type": "string",
+      "field_uuid": "93698d99-8e9e-48a5-89e4-f8f0d71cbe1a"
+    }
+  ],
+  "Values": [
+    [
+      "73a6f085-b3ae-4ffc-8126-9a0e023ed959",
+      "",
+      "USER",
+      "Please write a file named 'live_multiturn_proof.txt' containing the text 'MODERN_AGENT_MULTITURN_PASSED_42'. Confirm when done.",
+      "",
+      0,
+      "2026-11-23T08:23:13.828527+00:00",
+      "56220b3ee209d7248e77215b66c60ed72eb7b360a5d555f15d6b98b374037449"
+    ],
+    [
+      "ef1f383e-77e0-4589-b5bc-dbc634e735cc",
+      "73a6f085-b3ae-4ffc-8126-9a0e023ed959",
+      "TOOL",
+      "[{\"call_id\": \"call_5b528ffe65284192\", \"tool\": \"write_file\", \"exit_code\": 0, \"output\": \"wrote 32 bytes to live_multiturn_proof.txt\"}]",
+      "",
+      471,
+      "2026-11-23T08:23:24.067803+00:00",
+      "ffdd29d09be5c6ba6934fdc28b31c9ee305fe1baf2715281c69842d14642e47a"
+    ],
+    [
+      "f962aa58-79cd-43fe-8048-5a2e0d9febd2",
+      "ef1f383e-77e0-4589-b5bc-dbc634e735cc",
+      "TOOL",
+      "[{\"call_id\": \"call_ea8a7fb846e6470c\", \"tool\": \"read_file\", \"exit_code\": 0, \"output\": \"MODERN_AGENT_MULTITURN_PASSED_42\"}]",
+      "",
+      559,
+      "2026-11-23T08:23:55.670986+00:00",
+      "4913ce76377df7c7a631cb01fc8e17a4bda9e2c226620af243162af6b31fd99b"
+    ],
+    [
+      "0aea84b2-7d78-430d-92da-41b85bb41b61",
+      "f962aa58-79cd-43fe-8048-5a2e0d9febd2",
+      "MODEL",
+      "The file `live_multiturn_proof.txt` has been successfully created with the text `MODERN_AGENT_MULTITURN_PASSED_42`.",
+      "",
+      687,
+      "2026-11-23T08:24:10.021526+00:00",
+      "35a4dc0cd0812d006e553ef6adac474fdd0a6df3d8de356f8e1d8e3f21f179c5"
+    ],
+    [
+      "1f7ae512-02c6-4fb8-a534-604f955ac44b",
+      "0aea84b2-7d78-430d-92da-41b85bb41b61",
+      "USER",
+      "Now read that file you just wrote and state the exact verification code inside it.",
+      "",
+      0,
+      "2026-11-23T08:24:10.313628+00:00",
+      "04d99c216331dde061cad247b1de458e66391f910a9e4e011830f6d552db0c67"
+    ],
+    [
+      "f0f19719-72cb-4147-a2c8-12efe8fe08bc",
+      "1f7ae512-02c6-4fb8-a534-604f955ac44b",
+      "TOOL",
+      "[{\"call_id\": \"call_45c7e3680c5e4115\", \"tool\": \"read_file\", \"exit_code\": 0, \"output\": \"MODERN_AGENT_MULTITURN_PASSED_42\"}]",
+      "",
+      758,
+      "2026-11-23T08:24:16.248356+00:00",
+      "c1d59cde83a56850d712cff5c69b6fba2931befb796b737c62fa77defcfd5c94"
+    ],
+    [
+      "d828f5d4-4eec-45f3-aad6-1aa4ff196498",
+      "f0f19719-72cb-4147-a2c8-12efe8fe08bc",
+      "MODEL",
+      "The exact verification code inside `live_multiturn_proof.txt` is:\n\n`MODERN_AGENT_MULTITURN_PASSED_42`",
+      "",
+      868,
+      "2026-11-23T08:24:19.843346+00:00",
+      "450866d682f5fd1d112a7203794bd453558608741b6b643d5b33c2f3c84b0802"
+    ],
+    [
+      "f19b3d72-d219-47c7-a499-0a681b12f2ba",
+      "d828f5d4-4eec-45f3-aad6-1aa4ff196498",
+      "USER",
+      "Use bash to remove 'live_multiturn_proof.txt' and echo 'CLEANUP_SUCCESS'.",
+      "",
+      0,
+      "2026-11-23T08:24:20.119023+00:00",
+      "54f7a07550f41a935b65613ee685354061f8dfb6a5935b6f20087f315fbee3a6"
+    ],
+    [
+      "47b92141-1bd9-4638-8c5b-97160d6ac06f",
+      "f19b3d72-d219-47c7-a499-0a681b12f2ba",
+      "TOOL",
+      "[{\"call_id\": \"call_4ebfb9d159844fb8\", \"tool\": \"bash\", \"exit_code\": 0, \"output\": \"CLEANUP_SUCCESS\\n\"}]",
+      "",
+      962,
+      "2026-11-23T08:24:41.513644+00:00",
+      "e077ada1e7384f325293f377b31cae0efc3f28b88c63acd1b0ea9d71b35ccc0a"
+    ],
+    [
+      "6ad80409-0033-4c35-9218-83d11ee73098",
+      "47b92141-1bd9-4638-8c5b-97160d6ac06f",
+      "MODEL",
+      "The file `live_multiturn_proof.txt` has been removed and the command output is:\n\n`CLEANUP_SUCCESS`",
+      "",
+      1054,
+      "2026-11-23T08:24:46.846679+00:00",
+      "383fe1e294806fd6b6173a8467c322e58d35b2de6e304b75a166502f204cbd8e"
+    ]
+  ]
+}

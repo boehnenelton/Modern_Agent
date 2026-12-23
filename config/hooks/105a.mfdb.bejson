@@ -1,0 +1,122 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "MFDB_Version": "1.40",
+  "Network_Role": "Standalone",
+  "DB_Name": "ModernAgentHooks",
+  "DB_Description": "Modern_Agent declarative lifecycle hooks database (6 event-specific BEJSON 105 tables + HookRun audit log).",
+  "Schema_Version": "1.0.0",
+  "Author": "Elton Boehnen",
+  "Created_At": "2026-12-23T00:04:51Z",
+  "Records_Type": [
+    "mfdb"
+  ],
+  "Fields": [
+    {
+      "name": "entity_name",
+      "type": "string",
+      "field_uuid": "4c9f9e8d-9022-42e2-b6d3-d17f47ad1067"
+    },
+    {
+      "name": "file_path",
+      "type": "string",
+      "field_uuid": "03ee0b74-b857-41ad-9d46-961118262320"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "field_uuid": "34fd0f13-7584-4303-a852-422354abf69f"
+    },
+    {
+      "name": "record_count",
+      "type": "integer",
+      "field_uuid": "80ee07a0-818a-4247-aaa7-2e8f5d5aa8c9"
+    },
+    {
+      "name": "schema_version",
+      "type": "string",
+      "field_uuid": "ec87fb99-b617-4082-98af-f8de79cf53f8"
+    },
+    {
+      "name": "primary_key",
+      "type": "string",
+      "field_uuid": "4ba1fb1b-d527-4d9c-be84-c384b5866a6b"
+    }
+  ],
+  "Values": [
+    [
+      "5286d59c-55f1-44d4-8a58-15fb72857da4",
+      "PreToolUseHook",
+      "data/pre_tool_use.bejson",
+      "Pre-execution tool policy gate hooks with glob matcher and blocking semantics.",
+      2,
+      "1.0.0",
+      "hook_id"
+    ],
+    [
+      "a74a162f-620e-4c18-8489-b5864bfa614d",
+      "PostToolUseHook",
+      "data/post_tool_use.bejson",
+      "Post-execution tool feedback hooks (linters, compilers, tests).",
+      6,
+      "1.0.0",
+      "hook_id"
+    ],
+    [
+      "3acba4de-787d-443a-a79d-05ea1e37f6ed",
+      "PreCompactHook",
+      "data/pre_compact.bejson",
+      "Context-compaction lifecycle hooks with token threshold filters.",
+      1,
+      "1.0.0",
+      "hook_id"
+    ],
+    [
+      "7982fac7-2496-4345-907e-ddff70815b4f",
+      "SessionStartHook",
+      "data/session_start.bejson",
+      "Session initialization hooks with optional env injection.",
+      0,
+      "1.0.0",
+      "hook_id"
+    ],
+    [
+      "7b24538d-2fcd-47af-b231-07d0e242559f",
+      "SessionEndHook",
+      "data/session_end.bejson",
+      "Session teardown hooks with cancel handling control.",
+      0,
+      "1.0.0",
+      "hook_id"
+    ],
+    [
+      "68416710-5e7d-4372-9154-1c3a889814bc",
+      "OnStopHook",
+      "data/on_stop.bejson",
+      "Pre-exit verification hooks before committing a final model response.",
+      1,
+      "1.0.0",
+      "hook_id"
+    ],
+    [
+      "20c58df6-42f3-4cbf-a786-763960c31273",
+      "DomainRegistry",
+      "data/domains.bejson",
+      "Canonical closed allowlist of policy/hook domains with aliases, conflict rules, and scope boundaries.",
+      29,
+      "1.0.0",
+      "domain_id"
+    ],
+    [
+      "0d842cb9-62e9-4eb6-8013-fdd9b444c7b4",
+      "HookRun",
+      "data/hook_runs.bejson",
+      "Append-only lifecycle hook execution audit log.",
+      0,
+      "1.0.0",
+      null
+    ]
+  ],
+  "Ref_Integrity": "true"
+}

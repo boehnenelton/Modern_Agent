@@ -1,3 +1,4 @@
+# Domains: [global, python, testing]
 """
 test_phase3_session.py | Phase 3 Session, Turn Graph, Recovery, Cancellation tests | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 Covers: TC_STATE_01, TC_STATE_02, TC_STATE_04, TC_STATE_06, TC_STATE_07, TC_REC_01, blob spill, and gating.

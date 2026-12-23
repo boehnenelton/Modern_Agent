@@ -1,4 +1,4 @@
-# Domains: [global, python, data_bejson, libraries_105]
+# Domains: [global, python, bejson105, libraries_105]
 """
 atomic_file_writer.py | Atomic replace: temp file in same dir, fsync, os.replace, directory fsync, mode preserved | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 651afd2f-6f4a-4f6a-ab85-5cb2177dea0f
 """

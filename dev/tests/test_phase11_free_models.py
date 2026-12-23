@@ -1,3 +1,4 @@
+# Domains: [global, python, testing]
 """
 test_phase11_free_models.py | Free OpenRouter model puller: filter rules, fail-loud shapes, retry, atomic write, launcher exit codes (offline, recorded sample) | 10106 | 2026-11-21 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 9a3d5c18-7be2-4f40-a6c1-0d84e2b7f539
 """

@@ -1,4 +1,4 @@
-# Domains: [global, python, data_bejson, libraries_105]
+# Domains: [global, python, bejson105, libraries_105]
 """
 lib_bejson_modern_agent_engine_hud_slot_context_bubble.py | Active ContextBubbleSlotEngine inspecting config/context_bubble.105a.bejson allotments, bubble_state.json, and active session checklist | 10109 | 2026-12-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 9f3e7b12-4c8a-4d61-b205-7e1a9c3d8f44
 """

@@ -1,3 +1,4 @@
+# Domains: [global, python, testing]
 """
 test_hud_04_desktop_hud_engines.py | DECSTBM margins, 15-cell meter thresholds, W=100 vs W=130 chrome, rows<12 fallback, Textual fallback, <16ms p95 render, 50ms ESC/Alt disambiguation | 10109 | 2026-12-02
 """

@@ -1,0 +1,130 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105",
+  "Format_Creator": "Elton Boehnen",
+  "Parent_Hierarchy": "../105a.mfdb.bejson",
+  "Records_Type": [
+    "PostToolUseHook"
+  ],
+  "Fields": [
+    {
+      "name": "hook_id",
+      "type": "string",
+      "field_uuid": "3118d48b-f202-41f8-8f3e-10ff7486e6df"
+    },
+    {
+      "name": "matcher",
+      "type": "string",
+      "field_uuid": "3b1dddfa-8a50-4c37-9d44-4b45b30f036c"
+    },
+    {
+      "name": "command",
+      "type": "string",
+      "field_uuid": "de607336-91db-4318-b76a-6dbc7d32774a"
+    },
+    {
+      "name": "timeout_seconds",
+      "type": "number",
+      "field_uuid": "71294ed4-3e67-4d40-9ac2-f52e87361da3"
+    },
+    {
+      "name": "enabled",
+      "type": "boolean",
+      "field_uuid": "40eb7fc5-16db-4eec-a060-309657cc8ee2"
+    },
+    {
+      "name": "fail_mode",
+      "type": "string",
+      "field_uuid": "7f7568c8-369e-48fd-92b9-534526b0662f"
+    },
+    {
+      "name": "inject_stdout_to_model",
+      "type": "boolean",
+      "field_uuid": "72a5b670-c3f0-4758-a911-9cfb910b7e67"
+    },
+    {
+      "name": "domain_scope",
+      "type": "string",
+      "field_uuid": "4e9ac7b4-fe6a-4e20-91d7-b75e148ff094"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "field_uuid": "fd9a102b-03be-406e-b3a5-f5955e5b8121"
+    }
+  ],
+  "Values": [
+    [
+      "4b09ee72-a22a-4efe-ad91-b92394ba1240",
+      "hook_post_python_syntax",
+      "write_file,edit_file,append_file",
+      "case \"$MODERN_AGENT_TARGET_PATH\" in *.py) if [ -f \"$MODERN_AGENT_TARGET_PATH\" ]; then python3 -m py_compile \"./$MODERN_AGENT_TARGET_PATH\"; fi ;; esac",
+      10.0,
+      false,
+      "feedback",
+      true,
+      "python",
+      "Compile-check modified Python files after writes and feed syntax errors back to the model."
+    ],
+    [
+      "a8aa5815-9df9-4a12-a578-785dab52f3e9",
+      "hook_post_shell_syntax",
+      "write_file,edit_file,append_file",
+      "case \"$MODERN_AGENT_TARGET_PATH\" in *.sh) if [ -f \"$MODERN_AGENT_TARGET_PATH\" ]; then sh -n -- \"$MODERN_AGENT_TARGET_PATH\"; fi ;; esac",
+      5.0,
+      false,
+      "feedback",
+      true,
+      "shell",
+      "POSIX syntax check (sh -n) for modified shell scripts."
+    ],
+    [
+      "9cc7df99-5a06-4f98-9f63-8dd7e82e900b",
+      "hook_post_bejson105_validate",
+      "write_file,edit_file,append_file",
+      "case \"$MODERN_AGENT_TARGET_PATH\" in *.105.bejson|*.105a.bejson|*.105SF.bejson) if [ -f \"$MODERN_AGENT_TARGET_PATH\" ]; then python3 -m json.tool \"./$MODERN_AGENT_TARGET_PATH\" >/dev/null; fi ;; esac",
+      10.0,
+      false,
+      "feedback",
+      true,
+      "bejson105",
+      "Verify JSON well-formedness on BEJSON 105/105a/105SF files after writes."
+    ],
+    [
+      "ac766ff9-0759-4801-a6a3-730b2244ee2b",
+      "hook_post_bejson104_validate",
+      "write_file,edit_file,append_file",
+      "case \"$MODERN_AGENT_TARGET_PATH\" in *.104.bejson|*.104a.bejson) if [ -f \"$MODERN_AGENT_TARGET_PATH\" ]; then python3 -m json.tool \"./$MODERN_AGENT_TARGET_PATH\" >/dev/null; fi ;; esac",
+      10.0,
+      false,
+      "feedback",
+      true,
+      "bejson104",
+      "Verify JSON well-formedness on legacy BEJSON 104/104a files after writes."
+    ],
+    [
+      "fe664878-02f6-46e9-9579-3ed2bab70122",
+      "hook_post_security_secret_scan",
+      "write_file,edit_file,append_file",
+      "if [ -f \"$MODERN_AGENT_TARGET_PATH\" ] && grep -En -- \"(AIza[0-9A-Za-z_-]{30,}|sk-[A-Za-z0-9]{20,})\" \"$MODERN_AGENT_TARGET_PATH\" >/dev/null 2>&1; then echo \"WARNING: potential hardcoded API key detected in $MODERN_AGENT_TARGET_PATH\" >&2; exit 1; fi",
+      5.0,
+      false,
+      "feedback",
+      true,
+      "security",
+      "Warn immediately when a potential hardcoded API key pattern is written to disk."
+    ],
+    [
+      "949fbd9e-c0f6-495b-b71b-ba5787d3d44c",
+      "hook_post_web_unsafe_sink_check",
+      "write_file,edit_file,append_file",
+      "case \"$MODERN_AGENT_TARGET_PATH\" in *.html|*.htm|*.js|*.jsx|*.tsx) if [ -f \"$MODERN_AGENT_TARGET_PATH\" ] && grep -En -- \"(innerHTML[[:space:]]*=|document\\.write\\(|eval\\()\" \"$MODERN_AGENT_TARGET_PATH\" >/dev/null 2>&1; then echo \"NOTE: unsafe DOM/JS sink detected in $MODERN_AGENT_TARGET_PATH\" >&2; fi ;; esac",
+      5.0,
+      false,
+      "feedback",
+      true,
+      "web_global",
+      "Flag innerHTML/document.write/eval sinks in modified HTML/JS/JSX/TSX files."
+    ]
+  ]
+}

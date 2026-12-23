@@ -1,0 +1,96 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "LifecycleHook"
+  ],
+  "Fields": [
+    {
+      "name": "hook_id",
+      "type": "string",
+      "field_uuid": "f9627a4f-5451-439d-8783-10e9dbd7b041"
+    },
+    {
+      "name": "event_name",
+      "type": "string",
+      "field_uuid": "743c7dc5-45ea-4155-99e4-12e3d1884d6e"
+    },
+    {
+      "name": "matcher",
+      "type": "string",
+      "field_uuid": "970f975e-9c28-4d0e-8fe3-080a3aad1e58"
+    },
+    {
+      "name": "command",
+      "type": "string",
+      "field_uuid": "f8de4737-921c-47e8-b00d-15c0c069d2fc"
+    },
+    {
+      "name": "timeout_seconds",
+      "type": "number",
+      "field_uuid": "b2a41d1d-7e44-49eb-9dba-b8ab0a7065fb"
+    },
+    {
+      "name": "enabled",
+      "type": "boolean",
+      "field_uuid": "7124c7d9-dabd-4b80-b78b-f80141cd776e"
+    },
+    {
+      "name": "fail_mode",
+      "type": "string",
+      "field_uuid": "78f682da-f13f-478e-b348-3d70655deca6"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "field_uuid": "d739f48a-59fc-4cc9-8b6f-395fe3b8adea"
+    }
+  ],
+  "Values": [
+    [
+      "79ddbfbc-73d7-4da6-9c23-d2808cdd6360",
+      "hook_pre_tool_guard",
+      "PreToolUse",
+      "write_file,edit_file,append_file,delete_file",
+      "true",
+      5.0,
+      false,
+      "block",
+      "Optional PreToolUse policy gate (enable and replace command to block disallowed edits)."
+    ],
+    [
+      "7370536e-9558-4601-87e6-5810954d046f",
+      "hook_post_python_syntax",
+      "PostToolUse",
+      "write_file,edit_file,append_file",
+      "case \"$MODERN_AGENT_TARGET_PATH\" in *.py) python3 -m py_compile \"$MODERN_AGENT_TARGET_PATH\" ;; esac",
+      10.0,
+      false,
+      "feedback",
+      "Compile-check modified Python files after writes and feed syntax errors back to the model."
+    ],
+    [
+      "37c3cb73-bd62-4d31-8d59-313cf892e252",
+      "hook_pre_compact_notice",
+      "PreCompact",
+      "*",
+      "true",
+      5.0,
+      false,
+      "warn",
+      "Optional PreCompact checkpoint/telemetry hook invoked before five-stage context compaction."
+    ],
+    [
+      "7e47e8f9-f14d-4a9a-b65d-4e7ca19b3f3b",
+      "hook_on_stop_proof_check",
+      "OnStop",
+      "*",
+      "true",
+      10.0,
+      false,
+      "warn",
+      "Optional OnStop verification hook executed before committing a final model reply."
+    ]
+  ]
+}

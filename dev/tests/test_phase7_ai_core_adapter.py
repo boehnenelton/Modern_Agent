@@ -1,3 +1,4 @@
+# Domains: [global, python, testing]
 """
 test_phase7_ai_core_adapter.py | Phase 1 + 2 tests: AICoreProviderTransport mapping, passthrough round trip, unique ids, key rotation, no tool execution in AI_Core, async, startup self-check, fail-closed mapping | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 8d2b4f60-91c3-4e7a-a5d0-3c6e1b9f7a28
 """

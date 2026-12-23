@@ -1,0 +1,57 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105",
+  "Format_Creator": "Elton Boehnen",
+  "Parent_Hierarchy": "../105a.mfdb.bejson",
+  "Records_Type": [
+    "HookRun"
+  ],
+  "Fields": [
+    {
+      "name": "hook_id",
+      "type": "string",
+      "field_uuid": "64362fba-49c7-4455-86ca-7dfc32ec5789"
+    },
+    {
+      "name": "event_name",
+      "type": "string",
+      "field_uuid": "d52098b3-df3b-4ae3-9f47-a8049e7c3159"
+    },
+    {
+      "name": "tool_name",
+      "type": "string",
+      "field_uuid": "c57d89c4-fc23-46e8-82a1-86f0c9925681"
+    },
+    {
+      "name": "exit_code",
+      "type": "integer",
+      "field_uuid": "cba4fcfd-ae18-4111-91d6-1c5d218f5148"
+    },
+    {
+      "name": "duration_ms",
+      "type": "integer",
+      "field_uuid": "5eb85d5f-3093-418e-8a3b-c4f450a6ec6a"
+    },
+    {
+      "name": "timed_out",
+      "type": "boolean",
+      "field_uuid": "2ee42770-9a3f-44fa-9ed9-f6adb7219256"
+    },
+    {
+      "name": "blocked",
+      "type": "boolean",
+      "field_uuid": "015b9425-0edf-4288-bb01-be419a74fb22"
+    },
+    {
+      "name": "output_excerpt",
+      "type": "string",
+      "field_uuid": "501f1fe2-df3f-4037-8707-bdc2b104e1f0"
+    },
+    {
+      "name": "executed_at",
+      "type": "string",
+      "field_uuid": "39519b6c-d53a-4e58-b6e7-c3a3edc3deee"
+    }
+  ],
+  "Values": []
+}

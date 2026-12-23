@@ -1,0 +1,52 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105",
+  "Format_Creator": "Elton Boehnen",
+  "Parent_Hierarchy": "../105a.mfdb.bejson",
+  "Records_Type": [
+    "SessionEndHook"
+  ],
+  "Fields": [
+    {
+      "name": "hook_id",
+      "type": "string",
+      "field_uuid": "f5818df2-4654-4334-9c80-e35cea77cee2"
+    },
+    {
+      "name": "command",
+      "type": "string",
+      "field_uuid": "fe9d8ae6-0460-48de-a2a4-524d7bc26cb5"
+    },
+    {
+      "name": "timeout_seconds",
+      "type": "number",
+      "field_uuid": "e538c360-b8e8-489d-a9fc-c5a0d6a07d9f"
+    },
+    {
+      "name": "enabled",
+      "type": "boolean",
+      "field_uuid": "d15a13b7-ab96-46bb-9b54-4525813b6127"
+    },
+    {
+      "name": "fail_mode",
+      "type": "string",
+      "field_uuid": "faafa4ac-a4b9-4fca-9e2c-407083e6f80d"
+    },
+    {
+      "name": "run_on_cancel",
+      "type": "boolean",
+      "field_uuid": "e06bb7ed-7956-4eba-bd4c-f194b54d7385"
+    },
+    {
+      "name": "domain_scope",
+      "type": "string",
+      "field_uuid": "63e803c6-c52e-4253-bd20-6d57b9d35c5a"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "field_uuid": "13faf977-cfbc-4b19-9de8-b5ae6956dc43"
+    }
+  ],
+  "Values": []
+}

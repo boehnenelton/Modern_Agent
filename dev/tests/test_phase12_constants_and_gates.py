@@ -1,3 +1,4 @@
+# Domains: [global, python, testing]
 """
 test_phase12_constants_and_gates.py | Unit test suite verifying centralized constants, magic number elimination, and configuration gate discriminators | 10107 | 2026-11-23 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """

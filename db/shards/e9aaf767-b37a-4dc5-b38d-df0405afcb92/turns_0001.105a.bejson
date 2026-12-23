@@ -1,0 +1,122 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "turns_shard"
+  ],
+  "Session_Identifier": "e9aaf767-b37a-4dc5-b38d-df0405afcb92",
+  "Shard_Kind": "TURNS",
+  "Shard_Sequence_Index": 1,
+  "Shard_Previous_SHA256": "",
+  "Shard_Sealed": false,
+  "Fields": [
+    {
+      "name": "turn_parent_uuid",
+      "type": "string",
+      "field_uuid": "2f61a3b7-8c87-46c6-8fb9-77b931d81bb7"
+    },
+    {
+      "name": "turn_actor_role_enum",
+      "type": "string",
+      "field_uuid": "4228c680-cd02-4ad0-b859-a1b872ce6267"
+    },
+    {
+      "name": "turn_payload_content_text",
+      "type": "string",
+      "field_uuid": "4264b447-c650-4fe1-92b2-8d82c7a35c07"
+    },
+    {
+      "name": "turn_payload_blob_sha256",
+      "type": "string",
+      "field_uuid": "144bb806-fd5d-47f4-8b58-7f50ba5189c8"
+    },
+    {
+      "name": "turn_token_count_metric",
+      "type": "integer",
+      "field_uuid": "369776ec-0949-45d5-abc0-a8506d352ba9"
+    },
+    {
+      "name": "turn_created_at",
+      "type": "string",
+      "field_uuid": "c9c9786c-5bb1-4c00-8cec-d4cb14ab4cff"
+    },
+    {
+      "name": "turn_row_sha256_digest",
+      "type": "string",
+      "field_uuid": "0d17c75a-4c47-492f-a429-82d8fb742114"
+    }
+  ],
+  "Values": [
+    [
+      "e75aa07e-1f0a-4dd0-a7f0-2f44c5b161d9",
+      "",
+      "USER",
+      "Use your list_dir tool to list the files in the current directory, then reply with just the count of entries.",
+      "",
+      0,
+      "2026-11-19T09:26:19.296886+00:00",
+      "94eb7f481a469a669fd7206cd409e9b7a725729abbfc081348240aa505d11f95"
+    ],
+    [
+      "3e461cca-1e97-4de3-abac-0a62de4f040d",
+      "e75aa07e-1f0a-4dd0-a7f0-2f44c5b161d9",
+      "TOOL",
+      "[{\"call_id\": \"call_20b690a5b2794d06\", \"tool\": \"list_directory\", \"exit_code\": 0, \"output\": \"\"}]",
+      "",
+      242,
+      "2026-11-19T09:26:23.499566+00:00",
+      "e958c7bc105f8b75a27abcba4ed55742d27b891230ef2924231354c4330e8bed"
+    ],
+    [
+      "424f3920-405a-4076-8b1a-8c197443246a",
+      "3e461cca-1e97-4de3-abac-0a62de4f040d",
+      "TOOL",
+      "[{\"call_id\": \"call_a6b515379fce4337\", \"tool\": \"bash\", \"exit_code\": 0, \"output\": \"total 0\\n\"}]",
+      "",
+      296,
+      "2026-11-19T09:26:26.312636+00:00",
+      "569f46b3756b778010d0f94d12ede8b769454d03eb011ecaf63f75bbd7b07920"
+    ],
+    [
+      "330e52e1-0246-461c-8a14-7bf0e1bb3cfd",
+      "424f3920-405a-4076-8b1a-8c197443246a",
+      "TOOL",
+      "[{\"call_id\": \"call_77a16dab3ed940a4\", \"tool\": \"bash\", \"exit_code\": 0, \"output\": \"0\\n\"}]",
+      "",
+      355,
+      "2026-11-19T09:26:29.820372+00:00",
+      "bae03348fc419e089e7d2e332154a3acb0f20e2e573f023e7a78f60d9b2d6c82"
+    ],
+    [
+      "dcdff7b6-bd8d-44fe-b654-8de3748b2612",
+      "330e52e1-0246-461c-8a14-7bf0e1bb3cfd",
+      "TOOL",
+      "[{\"call_id\": \"call_451b3e323da54de5\", \"tool\": \"bash\", \"exit_code\": 0, \"output\": \"/storage/emulated/0/Admin/Dev/Repos/Modern Agent/data/sessions/e9aaf767-b37a-4dc5-b38d-df0405afcb92/workspace\\n\"}]",
+      "",
+      408,
+      "2026-11-19T09:26:31.961103+00:00",
+      "581f8b716aa8fa8087083c864c8a02580600a7bf1d4dc1e950c5f61780df70b8"
+    ],
+    [
+      "7c327eec-3b47-432a-8e8a-07d9edbad172",
+      "dcdff7b6-bd8d-44fe-b654-8de3748b2612",
+      "TOOL",
+      "[{\"call_id\": \"call_3973a265060b4c69\", \"tool\": \"list_directory\", \"exit_code\": 0, \"output\": \"\"}]",
+      "",
+      564,
+      "2026-11-19T09:26:37.685639+00:00",
+      "3ea53b6b5ec342f68cf29ec3d3196b87362c0dc6f95bb4bcf7e153d0be37f818"
+    ],
+    [
+      "baaa256c-de88-4888-9df3-339c9a09005c",
+      "7c327eec-3b47-432a-8e8a-07d9edbad172",
+      "MODEL",
+      "0",
+      "",
+      603,
+      "2026-11-19T09:26:39.141148+00:00",
+      "d9ddd0018e83d78e984f4e64a1897adf9c5e7d60ae0a224528559547c86465ec"
+    ]
+  ]
+}

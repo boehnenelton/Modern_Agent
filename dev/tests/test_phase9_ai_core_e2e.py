@@ -1,3 +1,4 @@
+# Domains: [global, python, testing]
 """
 test_phase9_ai_core_e2e.py | Phase 4 end-to-end: orchestrator + AICoreProviderTransport (real AI_Core dispatcher, scripted Gemini wire) through Gatekeeper, Supervisor, probe and hash-chained shards; XML channel; loop ceiling; cancellation leaves no orphans | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | f2a9c5d7-0b36-4e18-a4c9-7d1e8b3f6052
 """

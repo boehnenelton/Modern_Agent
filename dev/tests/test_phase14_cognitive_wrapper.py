@@ -1,3 +1,4 @@
+# Domains: [global, python, testing]
 """Phase 14 tests: Gatekeeper-wrapped CognitiveToolExecutorWrapper with real Format 105 reads/writes (zero stubs)."""
 from __future__ import annotations
 

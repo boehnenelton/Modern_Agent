@@ -1,3 +1,4 @@
+# Domains: [global, python, testing]
 """
 test_taxonomy_migration_parity.py | Verifies canonical engine catalog, config migration parity, ModularConfig aliases, EngineSwitchCoordinator swaps, and fallback cascades | 10108 | 2026-11-29
 """

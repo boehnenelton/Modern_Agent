@@ -1,0 +1,70 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105",
+  "Format_Creator": "Elton Boehnen",
+  "Parent_Hierarchy": "../105a.mfdb.bejson",
+  "Records_Type": [
+    "PreCompactHook"
+  ],
+  "Fields": [
+    {
+      "name": "hook_id",
+      "type": "string",
+      "field_uuid": "5954e11f-3713-4b34-a768-e7d722d43c9b"
+    },
+    {
+      "name": "command",
+      "type": "string",
+      "field_uuid": "67d36c31-a75e-4b73-b5cb-c0fa8ac3778f"
+    },
+    {
+      "name": "timeout_seconds",
+      "type": "number",
+      "field_uuid": "5835e400-fb06-4da6-a5ae-0cfb379cbe60"
+    },
+    {
+      "name": "enabled",
+      "type": "boolean",
+      "field_uuid": "df547559-69e7-41af-96e1-35064fabcb45"
+    },
+    {
+      "name": "fail_mode",
+      "type": "string",
+      "field_uuid": "b78a3d0a-2bb8-4dd3-8048-04505478b487"
+    },
+    {
+      "name": "min_token_pct",
+      "type": "number",
+      "field_uuid": "118befc4-f1a4-426a-8cbe-4ce39c0164d9"
+    },
+    {
+      "name": "trigger_stage",
+      "type": "string",
+      "field_uuid": "e0820a17-e1ef-412a-a8b2-5a084eb19e44"
+    },
+    {
+      "name": "domain_scope",
+      "type": "string",
+      "field_uuid": "53c2219b-6268-469f-83fa-7dbbeb2466d7"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "field_uuid": "11ca6275-8279-4e60-9008-e985e721a2d5"
+    }
+  ],
+  "Values": [
+    [
+      "7255dd84-fa87-40c5-8b6f-884f4bb4b5f5",
+      "hook_pre_compact_notice",
+      "true",
+      5.0,
+      false,
+      "warn",
+      65.0,
+      "any",
+      "global",
+      "Optional PreCompact checkpoint/telemetry hook invoked before five-stage context compaction."
+    ]
+  ]
+}

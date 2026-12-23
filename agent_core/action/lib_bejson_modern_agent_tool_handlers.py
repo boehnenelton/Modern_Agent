@@ -1,4 +1,4 @@
-# Domains: [global, python, data_bejson, libraries_105]
+# Domains: [global, python, bejson105, libraries_105]
 """
 lib_bejson_modern_agent_tool_handlers.py | Cohesive per-tool execution handlers and TOOL_HANDLERS dispatch table for all 34 built-in tools | 10110 | 2026-12-19 | Elton Boehnen - boehnenelton2024@gmail.com - boehnenelton2024.pages.dev - github.com/boehnenelton | 128c8774-7b5b-4b67-858d-8d4ac2941f9b
 """

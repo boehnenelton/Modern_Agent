@@ -1,4 +1,4 @@
-# Domains: [global, python, data_bejson, libraries_105]
+# Domains: [global, python, bejson105, libraries_105]
 """
 run_agent.py | Modern Agent launcher: --version --register --config --list-engines --reset --yes --pull-free-models --prompt --hud --hud-format --alt-screen --hud-replay --strict-hud | 10110 | 2026-12-19 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 9a14628d-bbbf-4654-91bc-00636c29b3a8
 Exit codes: 0 success, 10 path/picker failure, 20 environment (credentials/replay/strict-hud) failure, 30 schema/config validation failure.
@@ -22,7 +22,7 @@ from agent_core import lib_bejson_modern_agent_errors as errors  # noqa: E402
 from agent_core.primitives.lib_bejson_modern_agent_config import ModularConfig  # noqa: E402
 
 PROJECT_VERSION = constants.PROJECT_VERSION
-PACKAGE_VERSION = "142"
+PACKAGE_VERSION = "143"
 COLUMNS = 49
 LOGGER = logging.getLogger("modern_agent.run")
 SECRET_MARKERS = ("key", "token", "secret", "password")
@@ -58,7 +58,7 @@ def show_config(config: ModularConfig) -> int:
     print(build_rule_line("="))
     print("Effective configuration (secrets hidden)")
     print(build_rule_line("="))
-    for name, value in sorted(config._settings.items()):
+    for name, value in sorted(config.items()):
         if name.startswith(("provider_", "component.provider", "subsystem.provider", "max_tool", "hud.", "subsystem.hud")):
             shown = "<hidden>" if any(marker in name.lower() for marker in SECRET_MARKERS) and "reference" not in name else value
             print(f"{name}\n  {shown}"[: COLUMNS * 3])
@@ -260,7 +260,7 @@ async def run_hud_conversation(
     if isinstance(_cred_secret, str) and _cred_secret:
         if hasattr(bus, "register_secret"):
             bus.register_secret(_cred_secret)
-        bridge._redactor.register_secret(_cred_secret)
+        bridge.register_secret(_cred_secret)
     action = compose_action_stack(router, storage, process, decision_callback=bridge.decision_callback)
     orchestrator = compose_event_loop_stack(router, session, provider, action, data_dir).orchestrator
 
@@ -326,7 +326,7 @@ async def run_hud_conversation(
                 await controller.wait_until_quit()
             else:
                 from agent_core.spi.lib_bejson_modern_agent_hud_interfaces import HudCommand
-                while not controller._quit_requested:
+                while not controller.quit_requested:
                     line = await asyncio.to_thread(sys.stdin.readline)
                     if not line:
                         break
@@ -353,7 +353,7 @@ async def run_hud_conversation(
 
 def show_engines(config: ModularConfig) -> int:
     impl_entries = sorted(
-        (name, value) for name, value in config._settings.items() if name.endswith(".implementation")
+        (name, value) for name, value in config.items() if name.endswith(".implementation")
     )
     print(build_rule_line("="))
     print(f"Active canonical engines ({len(impl_entries)} SPI slots)")

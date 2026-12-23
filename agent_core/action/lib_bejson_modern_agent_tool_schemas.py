@@ -1,6 +1,6 @@
-# Domains: [global, python, data_bejson, libraries_105]
+# Domains: [global, python, bejson105, libraries_105]
 """
-lib_bejson_modern_agent_tool_schemas.py | Canonical BUILTIN_TOOL_DECLARATIONS schema catalog for all 34 hardened Gatekeeper-confined tools | 10110 | 2026-12-18 | Elton Boehnen - boehnenelton2024@gmail.com - boehnenelton2024.pages.dev - github.com/boehnenelton | 4bef5317-26fb-475e-821b-456974b2e878
+lib_bejson_modern_agent_tool_schemas.py | Canonical BUILTIN_TOOL_DECLARATIONS schema catalog for all 34 hardened Gatekeeper-confined tools | 10110 | 2026-12-18 | Elton Boehnen - boehnenelton2024@gmail.com - boehnenelton2024.pages.dev - github.com/boehnenelton | c9d6cb42-d70f-484a-8132-07f6b6391569
 """
 from agent_core.spi.lib_bejson_modern_agent_interfaces import ToolDeclaration
 
@@ -28,6 +28,7 @@ BUILTIN_TOOL_DECLARATIONS = (
             },
             "required": ["path"],
         },
+        is_read_only=True,
     ),
     ToolDeclaration(
         tool_name="read_tail",
@@ -40,6 +41,7 @@ BUILTIN_TOOL_DECLARATIONS = (
             },
             "required": ["path"],
         },
+        is_read_only=True,
     ),
     ToolDeclaration(
         tool_name="file_info",
@@ -49,6 +51,7 @@ BUILTIN_TOOL_DECLARATIONS = (
             "properties": {"path": {"type": "string"}},
             "required": ["path"],
         },
+        is_read_only=True,
     ),
     ToolDeclaration(
         tool_name="write_file",
@@ -121,6 +124,7 @@ BUILTIN_TOOL_DECLARATIONS = (
             "type": "object",
             "properties": {"path": {"type": "string"}},
         },
+        is_read_only=True,
     ),
     ToolDeclaration(
         tool_name="tree_view",
@@ -132,6 +136,7 @@ BUILTIN_TOOL_DECLARATIONS = (
                 "depth": {"type": "integer"},
             },
         },
+        is_read_only=True,
     ),
     ToolDeclaration(
         tool_name="find_files",
@@ -145,6 +150,7 @@ BUILTIN_TOOL_DECLARATIONS = (
             },
             "required": ["pattern"],
         },
+        is_read_only=True,
     ),
     ToolDeclaration(
         tool_name="fuzzy_find",
@@ -158,6 +164,7 @@ BUILTIN_TOOL_DECLARATIONS = (
             },
             "required": ["query"],
         },
+        is_read_only=True,
     ),
     ToolDeclaration(
         tool_name="search_text",
@@ -172,6 +179,7 @@ BUILTIN_TOOL_DECLARATIONS = (
             },
             "required": ["pattern"],
         },
+        is_read_only=True,
     ),
     ToolDeclaration(
         tool_name="count_matches",
@@ -185,6 +193,7 @@ BUILTIN_TOOL_DECLARATIONS = (
             },
             "required": ["pattern"],
         },
+        is_read_only=True,
     ),
     ToolDeclaration(
         tool_name="make_dir",
@@ -212,6 +221,7 @@ BUILTIN_TOOL_DECLARATIONS = (
             "properties": {"path": {"type": "string"}},
             "required": ["path"],
         },
+        is_read_only=True,
     ),
     ToolDeclaration(
         tool_name="list_backups",
@@ -220,6 +230,7 @@ BUILTIN_TOOL_DECLARATIONS = (
             "type": "object",
             "properties": {"limit": {"type": "integer"}},
         },
+        is_read_only=True,
     ),
     ToolDeclaration(
         tool_name="checkpoint",
@@ -259,6 +270,7 @@ BUILTIN_TOOL_DECLARATIONS = (
             "properties": {"path": {"type": "string"}},
             "required": ["path"],
         },
+        is_read_only=True,
     ),
     ToolDeclaration(
         tool_name="bejson_validate",
@@ -268,6 +280,7 @@ BUILTIN_TOOL_DECLARATIONS = (
             "properties": {"path": {"type": "string"}},
             "required": ["path"],
         },
+        is_read_only=True,
     ),
     ToolDeclaration(
         tool_name="bejson_columns",
@@ -282,6 +295,7 @@ BUILTIN_TOOL_DECLARATIONS = (
             },
             "required": ["path"],
         },
+        is_read_only=True,
     ),
     ToolDeclaration(
         tool_name="bejson_add_field",
@@ -341,6 +355,7 @@ BUILTIN_TOOL_DECLARATIONS = (
             "type": "object",
             "properties": {"path": {"type": "string"}},
         },
+        is_read_only=True,
     ),
     ToolDeclaration(
         tool_name="checklist_create",
@@ -379,5 +394,6 @@ BUILTIN_TOOL_DECLARATIONS = (
         tool_name="checklist_view",
         description_text="Display the active BEJSON 105a session checklist and completion counts.",
         parameters_schema={"type": "object", "properties": {}},
+        is_read_only=True,
     ),
 )

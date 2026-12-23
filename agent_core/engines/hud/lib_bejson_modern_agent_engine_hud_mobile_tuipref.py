@@ -1,4 +1,4 @@
-# Domains: [global, python, data_bejson, libraries_105]
+# Domains: [global, python, bejson105, libraries_105]
 """
 lib_bejson_modern_agent_engine_hud_mobile_tuipref.py | 57-col Mobile TUI-PREF 7-Laws HUD renderer with cbreak MobileInputBuffer and 44-col submenus | 10109 | 2026-12-03 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 6d07a05a-bca8-4ded-8dd8-41a0b09d55b9
 """

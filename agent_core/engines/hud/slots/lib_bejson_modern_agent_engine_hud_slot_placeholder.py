@@ -1,4 +1,4 @@
-# Domains: [global, python, data_bejson, libraries_105]
+# Domains: [global, python, bejson105, libraries_105]
 """
 lib_bejson_modern_agent_engine_hud_slot_placeholder.py | PlaceholderSlotEngine for staged/unbuilt HUD panel slots | 10109 | 2026-12-03 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | ef63544a-b55d-45a0-9338-2701860be0a4
 """

@@ -1,3 +1,4 @@
+# Domains: [global, python, testing]
 """
 test_hud_05_hotswap_and_logging.py | Mid-turn viewport hot-swap zero drops, rollback E584, core swap E558/IDLE re-wrap, logging capture/restore, <=10 Hz throttle | 10109 | 2026-12-02
 """

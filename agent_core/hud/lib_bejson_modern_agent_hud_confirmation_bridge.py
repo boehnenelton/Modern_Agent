@@ -1,6 +1,6 @@
-# Domains: [global, python, data_bejson, libraries_105]
+# Domains: [global, python, bejson105, libraries_105]
 """
-lib_bejson_modern_agent_hud_confirmation_bridge.py | Request-bound fail-closed confirmation bridge (I9/M1/D7) | 10109 | 2026-12-02 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+lib_bejson_modern_agent_hud_confirmation_bridge.py | Request-bound fail-closed confirmation bridge (I9/M1/D7) | 10109 | 2026-12-02 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e7a8b674-bad7-4777-b380-e4a2a171cfa5
 """
 from __future__ import annotations
 
@@ -68,6 +68,10 @@ class HudConfirmationBridge:
     @property
     def interactive_enabled(self) -> bool:
         return self._interactive_enabled
+
+    def register_secret(self, secret: str) -> None:
+        """Register a sensitive secret token with the confirmation preview redactor."""
+        self._redactor.register_secret(secret)
 
     def set_active_session(self, session_uuid: str) -> None:
         self._active_session_uuid = str(session_uuid or "")

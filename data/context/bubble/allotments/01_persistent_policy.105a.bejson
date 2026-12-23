@@ -1,0 +1,70 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "Chunked"
+  ],
+  "Fields": [
+    {
+      "name": "File_Name",
+      "type": "string",
+      "field_uuid": "c8bfe5fb-cbab-4c43-be88-51af5398e1f3"
+    },
+    {
+      "name": "File_Extension",
+      "type": "string",
+      "field_uuid": "e351952e-c93d-471a-a144-ed3489c9ad99"
+    },
+    {
+      "name": "File_Content",
+      "type": "string",
+      "field_uuid": "6b0e5a57-317a-428a-aaac-e7534d1c6f03"
+    },
+    {
+      "name": "File_Version",
+      "type": "string",
+      "field_uuid": "b2349116-0d13-4664-a4a5-cf78a402f7be"
+    },
+    {
+      "name": "File_Hash",
+      "type": "string",
+      "field_uuid": "ef94dd2a-5f19-4980-ad3f-ff4933f2be33"
+    },
+    {
+      "name": "Relative_Path",
+      "type": "string",
+      "field_uuid": "712a6e0a-32e2-4c6a-8edb-b92e7ae995b5"
+    },
+    {
+      "name": "Is_Binary",
+      "type": "boolean",
+      "field_uuid": "f78c0df6-3e34-42e1-8442-d1cd91bd80a0"
+    },
+    {
+      "name": "Is_Mounted",
+      "type": "boolean",
+      "field_uuid": "3e6edfbf-2db6-4662-a025-7e9232b3d03a"
+    }
+  ],
+  "Values": [
+    [
+      "51570153-41be-47f9-b6ef-43ff8adda039",
+      "persistent_policy.txt",
+      ".txt",
+      "# Modern Agent Persistent Policy\n\n- Operate strictly within authorized workspace boundaries.\n- Validate every tool invocation through Gatekeeper capability tokens.\n- Preserve BEJSON 105 structural integrity and record audit trails on every turn.\n- Never expose unmasked credentials, API keys, or secret environment variables.",
+      "10",
+      "c722927d95a8714a4877e466c9186f5bda267a49a131a86956ffb151c5817be0",
+      "persistent_policy.txt",
+      false,
+      false
+    ]
+  ],
+  "Schema_Name": "Chunked-105a",
+  "Schema_Version": "1.0.1",
+  "Schema_Description": "Standard schema for chunking single projects.",
+  "Chunk_Date": "2026-12-04",
+  "Session_Is_Mounted": false,
+  "Mount_Path": "",
+  "Package_Version": "10"
+}

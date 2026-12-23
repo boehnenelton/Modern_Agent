@@ -1,4 +1,4 @@
-# Domains: [global, python, data_bejson, libraries_105]
+# Domains: [global, python, bejson105, libraries_105]
 """
 lib_bejson_modern_agent_provider_transport.py | Zero-SDK REST provider transport with header-only auth, query-leak guard, bounded streaming, retry/backoff, and circuit breaker | 10110 | 2026-12-18 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 15ab0e5f-1beb-4859-9309-24fd96335915
 """

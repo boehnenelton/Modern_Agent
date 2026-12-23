@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Domains: [global, python, data_bejson, libraries_105]
+# Domains: [global, python, bejson105, libraries_105]
 """patch_hud_config_105a.py | Rev 5 idempotent additive strict BEJSON 105a patcher for Tier 7 HUD.
 Strict BEJSON 105a typed primitive rows (setting_value_type + string setting_value + record_uuid).
 All 9 slot rows, 3 renderer .fallbacks arrays, 4 core .wrappers rows (merge-append, never silent-skip).

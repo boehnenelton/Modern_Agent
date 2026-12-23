@@ -1,3 +1,4 @@
+# Domains: [global, python, testing]
 """
 test_engine_import_boundaries.py | Static AST boundary checks enforcing strict SPI dependency direction across spi/, registry/, and engines/ | 10108 | 2026-11-29
 """

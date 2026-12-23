@@ -1,3 +1,4 @@
+# Domains: [global, python, testing]
 """
 test_phase8_action_tags.py | Phase 3 tests: every REPORT section 5 rule for the strict XML action-tag parser, plus a fuzz run (no crash, no partial execution) | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | b14f7c3e-5d92-4a06-8e71-9c0a2d6f3b57
 """

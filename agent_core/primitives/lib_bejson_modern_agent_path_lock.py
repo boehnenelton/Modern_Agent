@@ -1,4 +1,4 @@
-# Domains: [global, python, data_bejson, libraries_105]
+# Domains: [global, python, bejson105, libraries_105]
 """
 two_tier_path_lock.py | Async per-path asyncio.Lock + Core ResilientPIDLock (executor, shielded, cancel-safe) | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | d21c4ce1-be43-43a2-81fa-5988cf9d4b80
 """

@@ -1,0 +1,210 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "audit_shard"
+  ],
+  "Session_Identifier": "4c2498c0-5f41-4125-8047-184e44911c61",
+  "Shard_Kind": "AUDIT",
+  "Shard_Sequence_Index": 1,
+  "Shard_Previous_SHA256": "",
+  "Shard_Sealed": false,
+  "Fields": [
+    {
+      "name": "audit_turn_uuid",
+      "type": "string",
+      "field_uuid": "7465b7bd-651f-4d23-be76-edecc791c62a"
+    },
+    {
+      "name": "audit_intent_uuid",
+      "type": "string",
+      "field_uuid": "16067064-875b-4525-8c18-083d46b65744"
+    },
+    {
+      "name": "audit_phase_enum",
+      "type": "string",
+      "field_uuid": "e4c4dd7f-cc0c-40b0-8a57-c1f42889a215"
+    },
+    {
+      "name": "audit_tool_name",
+      "type": "string",
+      "field_uuid": "009fd300-f7d9-4406-b4dc-27bd90357aab"
+    },
+    {
+      "name": "audit_surface_enum",
+      "type": "string",
+      "field_uuid": "ed6195a0-e3cf-4c83-861d-ae67462057d7"
+    },
+    {
+      "name": "audit_sanitized_arguments_json",
+      "type": "string",
+      "field_uuid": "ae5ec2d0-3d3c-4912-9a76-c01aa254fbe5"
+    },
+    {
+      "name": "audit_risk_level_enum",
+      "type": "string",
+      "field_uuid": "899c8678-c4ce-4097-9bd2-c01222af0b35"
+    },
+    {
+      "name": "audit_confirmation_status_enum",
+      "type": "string",
+      "field_uuid": "95b5179e-7a43-4389-ab40-1bc320de1a2d"
+    },
+    {
+      "name": "audit_side_effect_class_enum",
+      "type": "string",
+      "field_uuid": "fb290389-bc0b-43ab-8888-58f1e845539f"
+    },
+    {
+      "name": "audit_exit_code",
+      "type": "integer",
+      "field_uuid": "84880f94-87c6-4b85-a6c3-e4547beaf8d2"
+    },
+    {
+      "name": "audit_duration_ms",
+      "type": "integer",
+      "field_uuid": "e6b1926f-8cb0-47fa-9177-67754da5be19"
+    },
+    {
+      "name": "audit_created_at",
+      "type": "string",
+      "field_uuid": "c1b22681-6865-4ac5-9294-e8ba7c225e0f"
+    },
+    {
+      "name": "audit_row_sha256_digest",
+      "type": "string",
+      "field_uuid": "4547ec7b-9a75-46c4-ba07-5432b617494b"
+    }
+  ],
+  "Values": [
+    [
+      "2bfc86df-8a32-4bb7-b7e8-37071fc1529b",
+      "73a6f085-b3ae-4ffc-8126-9a0e023ed959",
+      "",
+      "INTENT",
+      "write_file",
+      "FILE_SYSTEM",
+      "{\"content\": \"MODERN_AGENT_MULTITURN_PASSED_42\", \"path\": \"live_multiturn_proof.txt\"}",
+      "MEDIUM",
+      "NOT_REQUIRED",
+      "MUTATING",
+      0,
+      0,
+      "2026-11-23T08:23:23.711968+00:00",
+      "89121019e664016fd5371f5090cc9bd076e6adbdcc78765ea97d699789bd029e"
+    ],
+    [
+      "6daa5201-4b65-4007-ba97-2d1b98ba2370",
+      "",
+      "2bfc86df-8a32-4bb7-b7e8-37071fc1529b",
+      "COMPLETED",
+      "",
+      "",
+      "{}",
+      "LOW",
+      "NOT_REQUIRED",
+      "NONE",
+      0,
+      23,
+      "2026-11-23T08:23:23.908426+00:00",
+      "81d4dbef6aa37b23e85a7ee51ea486e7bf6ef87ddda0e9dc3d643fb09db29f4d"
+    ],
+    [
+      "6eef7c7d-eaed-4c8d-9fc0-f3937935a1dd",
+      "ef1f383e-77e0-4589-b5bc-dbc634e735cc",
+      "",
+      "INTENT",
+      "read_file",
+      "FILE_SYSTEM",
+      "{\"path\": \"live_multiturn_proof.txt\"}",
+      "READ_ONLY",
+      "NOT_REQUIRED",
+      "READ_ONLY",
+      0,
+      0,
+      "2026-11-23T08:23:55.373708+00:00",
+      "42c9b920260eb847fdae696f2c2f39100dadaf22ab799b8fbcf61be816f09439"
+    ],
+    [
+      "96aec344-019c-4822-a41e-0736c43bf3bf",
+      "",
+      "6eef7c7d-eaed-4c8d-9fc0-f3937935a1dd",
+      "COMPLETED",
+      "",
+      "",
+      "{}",
+      "LOW",
+      "NOT_REQUIRED",
+      "NONE",
+      0,
+      0,
+      "2026-11-23T08:23:55.496782+00:00",
+      "c49a097a1b55a247dcf314ff72f66bbac512f85dedb86cb1a344491f9277937f"
+    ],
+    [
+      "5f09bb73-32a1-475f-a2bd-97c996575c2a",
+      "1f7ae512-02c6-4fb8-a534-604f955ac44b",
+      "",
+      "INTENT",
+      "read_file",
+      "FILE_SYSTEM",
+      "{\"path\": \"live_multiturn_proof.txt\"}",
+      "READ_ONLY",
+      "NOT_REQUIRED",
+      "READ_ONLY",
+      0,
+      0,
+      "2026-11-23T08:24:16.034108+00:00",
+      "4634c3e3eca8d61f8995ecbb5286e7ad47508a225da822bcc6e04111b2bdf68d"
+    ],
+    [
+      "4d019338-ed9e-413e-be14-1e7ba3a5464f",
+      "",
+      "5f09bb73-32a1-475f-a2bd-97c996575c2a",
+      "COMPLETED",
+      "",
+      "",
+      "{}",
+      "LOW",
+      "NOT_REQUIRED",
+      "NONE",
+      0,
+      0,
+      "2026-11-23T08:24:16.126488+00:00",
+      "bb41f2df8ff0eae6293aee75873a244678a9b3ef4404c9401f79604197643483"
+    ],
+    [
+      "1ac57a78-9074-41be-b543-bfb54214bb0c",
+      "f19b3d72-d219-47c7-a499-0a681b12f2ba",
+      "",
+      "INTENT",
+      "bash",
+      "BASH_SHELL",
+      "{\"command\": \"rm live_multiturn_proof.txt && echo 'CLEANUP_SUCCESS'\"}",
+      "HIGH",
+      "APPROVED",
+      "MUTATING",
+      0,
+      0,
+      "2026-11-23T08:24:40.957246+00:00",
+      "1016ac510818f6fc67e52aa0828c81e15b0d64046bbf864fdf03b7d47ffb9787"
+    ],
+    [
+      "e280d14b-0969-48d7-bb85-9325c2c01cad",
+      "",
+      "1ac57a78-9074-41be-b543-bfb54214bb0c",
+      "COMPLETED",
+      "",
+      "",
+      "{}",
+      "LOW",
+      "NOT_REQUIRED",
+      "NONE",
+      0,
+      287,
+      "2026-11-23T08:24:41.338626+00:00",
+      "3d9d3798daffb93c07312367815283112780e6fdb4441ec847dda4b84b716fb3"
+    ]
+  ]
+}

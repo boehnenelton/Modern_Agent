@@ -1,3 +1,4 @@
+# Domains: [global, python, testing]
 """
 test_phase4_provider.py | Phase 4 provider transport tests (TC_NET_01..05, SSE/JSON, query-leak guard, bounded accumulator, retries, circuit breaker, gating) | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """

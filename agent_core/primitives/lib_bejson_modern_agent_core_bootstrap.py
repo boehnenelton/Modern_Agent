@@ -1,6 +1,6 @@
-# Domains: [global, python, data_bejson, libraries_105]
+# Domains: [global, python, bejson105, libraries_105]
 """
-core_bootstrap.py | Locates the vendored libraries_105 Core (Release 320) relative to this file and exposes its strict BEJSON 105 public API | 10110 | 2026-12-18 | Elton Boehnen - boehnenelton2024@gmail.com - boehnenelton2024.pages.dev - github.com/boehnenelton | 636c01f2-a1fd-45e4-a8ea-8c69d53ffd17
+core_bootstrap.py | Locates the vendored libraries_105 Core (Release 320) relative to this file and exposes its strict BEJSON 105 & MFDB v1.40 public API | 10110 | 2026-12-21 | Elton Boehnen - boehnenelton2024@gmail.com - boehnenelton2024.pages.dev - github.com/boehnenelton | 636c01f2-a1fd-45e4-a8ea-8c69d53ffd17
 """
 import sys
 from datetime import datetime, timezone
@@ -18,6 +18,8 @@ if str(VENDORED_CORE_DIRECTORY_PATH) not in sys.path:
 
 import lib_bejson_Core_bejson_core as core_module  # noqa: E402
 import lib_bejson_Core_bejson_validator as core_validator_module  # noqa: E402
+import lib_bejson_Core_mfdb_core as mfdb_core_module  # noqa: E402
+import lib_bejson_Core_mfdb_validator as mfdb_validator_module  # noqa: E402
 
 BEJSONCoreError = core_module.BEJSONCoreError
 ResilientPIDLock = core_module.ResilientPIDLock
@@ -32,6 +34,18 @@ core_create_105a = core_module.bejson_core_create_105a
 core_atomic_write = core_module.bejson_core_atomic_write
 core_validate = core_validator_module.validate_bejson
 core_validate_file = core_validator_module.bejson_validator_validate_file
+
+mfdb_core_create_database = mfdb_core_module.mfdb_core_create_database
+mfdb_core_create_entity_file = mfdb_core_module.mfdb_core_create_entity_file
+mfdb_core_enable_ref_integrity = mfdb_core_module.mfdb_core_enable_ref_integrity
+mfdb_core_add_entity_record_105 = mfdb_core_module.mfdb_core_add_entity_record_105
+mfdb_core_update_entity_record_105 = mfdb_core_module.mfdb_core_update_entity_record_105
+mfdb_core_query_entity = mfdb_core_module.mfdb_core_query_entity
+mfdb_core_load_manifest = mfdb_core_module.mfdb_core_load_manifest
+mfdb_core_load_entity = mfdb_core_module.mfdb_core_load_entity
+mfdb_core_deep_verify = mfdb_core_module.mfdb_core_deep_verify
+mfdb_core_self_heal = mfdb_core_module.mfdb_core_self_heal
+validate_mfdb_database = mfdb_validator_module.validate_mfdb_database
 
 
 def utc_now_iso() -> str:

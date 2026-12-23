@@ -1,6 +1,6 @@
-# Domains: [global, python, data_bejson, libraries_105]
+# Domains: [global, python, bejson105, libraries_105]
 """
-lib_bejson_modern_agent_component_router.py | Single router: resolves each component from config booleans, strict allow-listed import, interface check, optional decorator wrappers, and resilient health-checked fallback chains | 10110 | 2026-12-19 | Elton Boehnen - boehnenelton2024@gmail.com - boehnenelton2024.pages.dev - github.com/boehnenelton | 6d7d875d-d4e4-4d9c-82cd-ee9abdd97cdb
+lib_bejson_modern_agent_component_router.py | Single router: resolves each component from config booleans, strict allow-listed import, interface check, optional decorator wrappers, and resilient health-checked fallback chains | 10110 | 2026-12-19 | Elton Boehnen - boehnenelton2024@gmail.com - boehnenelton2024.pages.dev - github.com/boehnenelton | 4b48bae2-56de-4ee4-b40f-e7feefdd1292
 """
 import importlib
 import logging
@@ -162,3 +162,39 @@ class ComponentRouter:
             self._instances.clear()
         else:
             self._instances.pop((subsystem_name, component_name), None)
+
+    def get_cached_instance(self, subsystem_name: str, component_name: str) -> Optional[Any]:
+        """Return the currently cached engine instance for a slot, or None if unresolved."""
+        return self._instances.get((subsystem_name, component_name))
+
+    def prepare_candidate_instance(
+        self,
+        subsystem_name: str,
+        component_name: str,
+        interface: type,
+        class_path: str,
+        **init_arguments: Any,
+    ) -> Any:
+        """Validate, instantiate, health-check, and wrap a candidate engine without mutating active state."""
+        candidate_class = self._load_validated_class(class_path, interface)
+        candidate_instance = candidate_class(**init_arguments)
+        healthy, reason = self._is_healthy(candidate_instance)
+        if not healthy:
+            raise AgentError(
+                f"candidate engine {class_path} failed health_check: {reason}",
+                E_AGENT_NO_HEALTHY_ENGINE,
+            )
+        return self._apply_wrappers(candidate_instance, subsystem_name, component_name, interface)
+
+    def commit_swapped_instance(
+        self,
+        subsystem_name: str,
+        component_name: str,
+        new_class_path: str,
+        wrapped_instance: Any,
+    ) -> None:
+        """Atomically update config implementation pointer and active router slot cache."""
+        setting_key = f"component.{subsystem_name}.{component_name}.implementation"
+        self.config.set_setting(setting_key, new_class_path)
+        self.reset(subsystem_name, component_name)
+        self._instances[(subsystem_name, component_name)] = wrapped_instance

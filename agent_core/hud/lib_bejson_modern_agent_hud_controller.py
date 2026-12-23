@@ -1,6 +1,6 @@
-# Domains: [global, python, data_bejson, libraries_105]
+# Domains: [global, python, bejson105, libraries_105]
 """
-lib_bejson_modern_agent_hud_controller.py | RenderScheduler (<=10 Hz, injectable clock) & HudController (hot-swap, rollback, logging bridge, confirmation degrade) | 10109 | 2026-12-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 86011582-9dc3-4516-aeea-ac86c9c9901e
+lib_bejson_modern_agent_hud_controller.py | RenderScheduler (<=10 Hz, injectable clock) & HudController (hot-swap, rollback, logging bridge, confirmation degrade) | 10109 | 2026-12-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 57211a63-18bf-4cfa-8bef-06468e3fcced
 """
 from __future__ import annotations
 
@@ -174,6 +174,10 @@ class HudController:
             except RuntimeError:
                 pass
 
+    @property
+    def quit_requested(self) -> bool:
+        return self._quit_requested
+
     async def wait_until_quit(self) -> None:
         if self._quit_requested:
             return
@@ -287,7 +291,8 @@ class HudController:
                 await old_renderer.hud_start(self.snapshot, self.handle_command)
                 self.renderer = old_renderer
                 self.snapshot = replace(self.snapshot, viewport_mode=old_mode)
-            except Exception:
+            except Exception as rb_exc:
+                LOGGER.warning("HUD renderer rollback failed; degrading to headless: %s", rb_exc, exc_info=True)
                 self.router.reset("hud", "renderer_headless")
                 fallback = self.router.resolve("hud", "renderer_headless", HudEngineInterface, stdout_stream=self._stdout)
                 self.renderer = fallback

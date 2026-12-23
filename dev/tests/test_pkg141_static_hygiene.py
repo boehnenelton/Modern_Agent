@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Domains: [global, python, testing]
 """
 PKG141 (#04 Code Quality & Static Hygiene Audit) Regression Tests.
 

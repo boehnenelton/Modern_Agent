@@ -1,0 +1,92 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "turns_shard"
+  ],
+  "Session_Identifier": "7e1dddd1-b6ca-4308-ab8a-3411c6039dc2",
+  "Shard_Kind": "TURNS",
+  "Shard_Sequence_Index": 1,
+  "Shard_Previous_SHA256": "",
+  "Shard_Sealed": false,
+  "Fields": [
+    {
+      "name": "turn_parent_uuid",
+      "type": "string",
+      "field_uuid": "dce544eb-0881-4b5c-9b98-df57f32a2f99"
+    },
+    {
+      "name": "turn_actor_role_enum",
+      "type": "string",
+      "field_uuid": "a4d59c22-2458-4881-bbfb-9e7361a08b74"
+    },
+    {
+      "name": "turn_payload_content_text",
+      "type": "string",
+      "field_uuid": "a991f489-96dc-4a73-8909-08442af76e5a"
+    },
+    {
+      "name": "turn_payload_blob_sha256",
+      "type": "string",
+      "field_uuid": "59ff7287-27b9-4eaf-83a8-a06270a35e10"
+    },
+    {
+      "name": "turn_token_count_metric",
+      "type": "integer",
+      "field_uuid": "35191c0e-b793-449a-b69a-680e20ffd089"
+    },
+    {
+      "name": "turn_created_at",
+      "type": "string",
+      "field_uuid": "7c124e34-6dba-4c76-87b3-1957ea9b2ddc"
+    },
+    {
+      "name": "turn_row_sha256_digest",
+      "type": "string",
+      "field_uuid": "9b484d9d-696f-4a59-bee3-f7753369861e"
+    }
+  ],
+  "Values": [
+    [
+      "602781b1-b100-44b3-baf4-8508d23efb34",
+      "",
+      "USER",
+      "hi",
+      "",
+      0,
+      "2026-11-28T10:57:01.771630+00:00",
+      "2bb5fd1534a3e522cdba6c518941fe51ccef74411853bad8a0f1e06749e1a0c9"
+    ],
+    [
+      "e993e892-a090-4f0d-994b-7b46ad265dd0",
+      "602781b1-b100-44b3-baf4-8508d23efb34",
+      "TOOL",
+      "[{\"call_id\": \"call_73b8a31648dd4c63\", \"tool\": \"list_directory\", \"exit_code\": 0, \"output\": \"\"}]",
+      "",
+      858,
+      "2026-11-28T10:57:07.636468+00:00",
+      "bc8a88be88a38b57e8d4feda5597c32404052ba228024f96f6ea139c4bb9702c"
+    ],
+    [
+      "f330f3ef-975e-433d-b5d1-4ac84690e1cf",
+      "e993e892-a090-4f0d-994b-7b46ad265dd0",
+      "TOOL",
+      "[{\"call_id\": \"call_6cfc26a4883749a9\", \"tool\": \"bash\", \"exit_code\": 0, \"output\": \"total 0\\n\"}]",
+      "",
+      936,
+      "2026-11-28T10:57:11.024594+00:00",
+      "d7b12d1f6292cbd1055c1bab6deba323de263f566066c0fe456b7ad36c99ae6a"
+    ],
+    [
+      "2493558c-c533-4c4c-834c-ea415b081eaa",
+      "f330f3ef-975e-433d-b5d1-4ac84690e1cf",
+      "MODEL",
+      "Greetings. I am Modern_Agent (Autonomous System Executor / Systems Engineer). \n\nMy environment is initialized and ready. How may I assist you with system engineering, workspace tasks, script execution, or process orchestration today?",
+      "",
+      1072,
+      "2026-11-28T10:57:13.436070+00:00",
+      "2ba9bd06ea439cd4cca4449ee5d97c6c7b58b73e394bcf2f87f4b494cf497f17"
+    ]
+  ]
+}

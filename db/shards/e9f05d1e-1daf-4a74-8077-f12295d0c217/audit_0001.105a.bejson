@@ -1,0 +1,114 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "audit_shard"
+  ],
+  "Session_Identifier": "e9f05d1e-1daf-4a74-8077-f12295d0c217",
+  "Shard_Kind": "AUDIT",
+  "Shard_Sequence_Index": 1,
+  "Shard_Previous_SHA256": "",
+  "Shard_Sealed": false,
+  "Fields": [
+    {
+      "name": "audit_turn_uuid",
+      "type": "string",
+      "field_uuid": "fd8c7d31-8bb2-4d17-baa9-6e02316bb27d"
+    },
+    {
+      "name": "audit_intent_uuid",
+      "type": "string",
+      "field_uuid": "833ee9be-8699-49b9-acac-8a4310171f8a"
+    },
+    {
+      "name": "audit_phase_enum",
+      "type": "string",
+      "field_uuid": "e3b7e1b0-f097-4200-bff5-a27d4f30ba9e"
+    },
+    {
+      "name": "audit_tool_name",
+      "type": "string",
+      "field_uuid": "9c9d0e98-28a4-4c57-886b-808d5e0da14d"
+    },
+    {
+      "name": "audit_surface_enum",
+      "type": "string",
+      "field_uuid": "9e003efd-d05d-4959-bdbd-b16ba7b51128"
+    },
+    {
+      "name": "audit_sanitized_arguments_json",
+      "type": "string",
+      "field_uuid": "c9c8b4b6-3250-494c-aeb3-368678035e90"
+    },
+    {
+      "name": "audit_risk_level_enum",
+      "type": "string",
+      "field_uuid": "f4fd9764-fe41-45e6-886f-75571018284c"
+    },
+    {
+      "name": "audit_confirmation_status_enum",
+      "type": "string",
+      "field_uuid": "74da899f-03fa-421b-b8a9-b282788c61bd"
+    },
+    {
+      "name": "audit_side_effect_class_enum",
+      "type": "string",
+      "field_uuid": "c812c822-53a0-4bd7-9c98-82ef69ff6aa2"
+    },
+    {
+      "name": "audit_exit_code",
+      "type": "integer",
+      "field_uuid": "f9c5d9a6-f0aa-48f8-973e-1b37c11221cc"
+    },
+    {
+      "name": "audit_duration_ms",
+      "type": "integer",
+      "field_uuid": "40942acd-b833-4e67-b14f-56c5c592c566"
+    },
+    {
+      "name": "audit_created_at",
+      "type": "string",
+      "field_uuid": "211dc685-3b49-4d27-a9f7-d57a3be1497c"
+    },
+    {
+      "name": "audit_row_sha256_digest",
+      "type": "string",
+      "field_uuid": "373ef4fc-c609-4ad4-ab3a-8c18f25d0290"
+    }
+  ],
+  "Values": [
+    [
+      "cf0aa981-4c8c-4a03-9077-fa52e7126cd7",
+      "650bd2ff-9735-4fe1-a140-d32ccbffb72f",
+      "",
+      "INTENT",
+      "list_directory",
+      "FILE_SYSTEM",
+      "{}",
+      "READ_ONLY",
+      "NOT_REQUIRED",
+      "READ_ONLY",
+      0,
+      0,
+      "2026-11-24T10:07:18.129600+00:00",
+      "2bf50b2237ddb1552a239be563ab1eaa9d0b60ba4bb9fbee3a01f4d5620ea007"
+    ],
+    [
+      "10e1a740-d54a-41f7-8e32-7a5721a71433",
+      "",
+      "cf0aa981-4c8c-4a03-9077-fa52e7126cd7",
+      "COMPLETED",
+      "",
+      "",
+      "{}",
+      "LOW",
+      "NOT_REQUIRED",
+      "NONE",
+      0,
+      0,
+      "2026-11-24T10:07:18.563307+00:00",
+      "74ac85d2d6deb03fd61a42f7874736212234ac40b0ecb01830e4940d872f4705"
+    ]
+  ]
+}

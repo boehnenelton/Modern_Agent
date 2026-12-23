@@ -1,6 +1,6 @@
-# Domains: [global, python, data_bejson, libraries_105]
+# Domains: [global, python, bejson105, libraries_105]
 """
-lib_bejson_modern_agent_gatekeeper.py | Unified security gatekeeper: shlex risk classifier, symlink-resolved path confinement, dual-path confinement, confirmation dispatch, capability token enforcement, live dry-run/gate controls, and single-use bypass guard | 10109 | 2026-12-19 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 61eda2e4-a02b-4f68-8f85-30b37e41eb2b
+lib_bejson_modern_agent_gatekeeper.py | Unified security gatekeeper: shlex risk classifier, symlink-resolved path confinement, dual-path confinement, confirmation dispatch, capability token enforcement, live dry-run/gate controls, and single-use bypass guard | 10109 | 2026-12-19 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 3c7c142e-9c73-44d5-aac6-3a326a0930a5
 """
 import asyncio
 import hashlib
@@ -98,6 +98,18 @@ HIGH_RISK_WORKSPACE_STATE_TOOLS = frozenset({
 })
 
 PROTECTED_BACKUP_DIR_NAME = ".modern_agent_backups"
+ACTIVE_PLAN_REL_PATH = Path("dev") / "active_plan.md"
+PLAN_MODE_WRITABLE_TOOLS = frozenset({"write_file", "append_file", "edit_file"})
+
+def is_active_plan_path(workspace_root: Path, resolved_target: Path) -> bool:
+    """Return True iff resolved_target is exactly <workspace_root>/dev/active_plan.md."""
+    expected = (workspace_root.resolve() / ACTIVE_PLAN_REL_PATH).resolve()
+    return resolved_target.resolve() == expected
+
+def is_active_plan_dir(workspace_root: Path, resolved_target: Path) -> bool:
+    """Return True iff resolved_target is <workspace_root>/dev (parent dir of active_plan.md)."""
+    expected = (workspace_root.resolve() / ACTIVE_PLAN_REL_PATH.parent).resolve()
+    return resolved_target.resolve() == expected
 
 
 def _is_protected_backup_path(workspace_root: Path, resolved_target: Path) -> bool:
@@ -168,16 +180,23 @@ class DefaultGatekeeper(GatekeeperInterface):
     def __init__(self, confirmation_dispatcher: ConfirmationDispatcherInterface,
                  capability_tokens: Optional[CapabilityTokenInterface] = None,
                  require_confirmation_from: str = RISK_LEVEL_HIGH,
-                 dry_run_mode: bool = False):
+                 dry_run_mode: bool = False,
+                 plan_mode: bool = False):
         self.confirmation_dispatcher = confirmation_dispatcher
         self.capability_tokens = capability_tokens
         self.require_confirmation_from = require_confirmation_from
         self.dry_run_mode = bool(dry_run_mode)
+        self.plan_mode = bool(plan_mode)
         self._pending_decisions: Dict[str, Tuple[Tuple[str, str, str, str, str, str, str], float]] = {}
 
     def set_dry_run(self, enabled: bool) -> bool:
         self.dry_run_mode = bool(enabled)
         return self.dry_run_mode
+
+    def set_plan_mode(self, enabled: bool) -> bool:
+        """Enable or disable read-only PLAN_ONLY mode (writes restricted to dev/active_plan.md)."""
+        self.plan_mode = bool(enabled)
+        return self.plan_mode
 
     def set_require_confirmation_from(self, risk_level: str) -> str:
         normalized = str(risk_level or "").strip().upper()
@@ -388,7 +407,16 @@ class DefaultGatekeeper(GatekeeperInterface):
         tool_name = action_request.tool_call.tool_name
         args = action_request.tool_call.arguments
         if tool_name == "bash":
-            return self._assess_bash(action_request)
+            bash_assessment = self._assess_bash(action_request)
+            if self.plan_mode and not bash_assessment.denied and bash_assessment.side_effect_class_enum != SIDE_EFFECT_READ_ONLY:
+                return RiskAssessment(
+                    surface_enum=SURFACE_BASH_SHELL,
+                    risk_level_enum=RISK_LEVEL_HIGH,
+                    side_effect_class_enum=SIDE_EFFECT_MUTATING,
+                    denied=True,
+                    reason_text="PLAN_ONLY mode denies mutating bash commands (only read-only exploration and writes to dev/active_plan.md are permitted; run /plan approve or /plan off to unlock)",
+                )
+            return bash_assessment
         if tool_name in READ_ONLY_FS_TOOLS:
             if tool_name not in READ_ONLY_NO_PATH_TOOLS:
                 target_path = str(args.get("path", ".") or ".")
@@ -426,6 +454,19 @@ class DefaultGatekeeper(GatekeeperInterface):
                     denied=True,
                     reason_text=f"direct mutation of {PROTECTED_BACKUP_DIR_NAME} is denied",
                 )
+            if self.plan_mode:
+                allowed_plan_write = (
+                    (tool_name in PLAN_MODE_WRITABLE_TOOLS and is_active_plan_path(action_request.workspace_root_path, resolved))
+                    or (tool_name == "make_dir" and is_active_plan_dir(action_request.workspace_root_path, resolved))
+                )
+                if not allowed_plan_write:
+                    return RiskAssessment(
+                        surface_enum=SURFACE_FILE_SYSTEM,
+                        risk_level_enum=RISK_LEVEL_HIGH,
+                        side_effect_class_enum=SIDE_EFFECT_MUTATING,
+                        denied=True,
+                        reason_text="PLAN_ONLY mode denies mutations outside dev/active_plan.md (run /plan approve or /plan off to unlock)",
+                    )
             risk_lvl = RISK_LEVEL_HIGH if tool_name in HIGH_RISK_FS_PATH_TOOLS else RISK_LEVEL_MEDIUM
             return RiskAssessment(
                 surface_enum=SURFACE_FILE_SYSTEM,
@@ -464,6 +505,14 @@ class DefaultGatekeeper(GatekeeperInterface):
                     denied=True,
                     reason_text=f"direct access/mutation of {PROTECTED_BACKUP_DIR_NAME} is denied",
                 )
+            if self.plan_mode:
+                return RiskAssessment(
+                    surface_enum=SURFACE_FILE_SYSTEM,
+                    risk_level_enum=RISK_LEVEL_HIGH,
+                    side_effect_class_enum=SIDE_EFFECT_MUTATING,
+                    denied=True,
+                    reason_text=f"PLAN_ONLY mode denies mutating tool {tool_name!r} (only read-only exploration and writes to dev/active_plan.md are permitted; run /plan approve or /plan off to unlock)",
+                )
             risk_lvl = RISK_LEVEL_HIGH if tool_name in HIGH_RISK_DUAL_PATH_TOOLS else RISK_LEVEL_MEDIUM
             return RiskAssessment(
                 surface_enum=SURFACE_FILE_SYSTEM,
@@ -472,6 +521,14 @@ class DefaultGatekeeper(GatekeeperInterface):
                 denied=False,
             )
         if tool_name in MUTATING_WORKSPACE_STATE_TOOLS:
+            if self.plan_mode:
+                return RiskAssessment(
+                    surface_enum=SURFACE_FILE_SYSTEM,
+                    risk_level_enum=RISK_LEVEL_HIGH,
+                    side_effect_class_enum=SIDE_EFFECT_MUTATING,
+                    denied=True,
+                    reason_text=f"PLAN_ONLY mode denies mutating tool {tool_name!r} (only read-only exploration and writes to dev/active_plan.md are permitted; run /plan approve or /plan off to unlock)",
+                )
             risk_lvl = RISK_LEVEL_HIGH if tool_name in HIGH_RISK_WORKSPACE_STATE_TOOLS else RISK_LEVEL_MEDIUM
             return RiskAssessment(
                 surface_enum=SURFACE_FILE_SYSTEM,

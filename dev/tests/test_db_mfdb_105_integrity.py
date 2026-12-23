@@ -1,3 +1,4 @@
+# Domains: [global, python, testing]
 """
 test_db_mfdb_105_integrity.py | Verifies Modern Agent db/105a.mfdb.bejson strict_fk=True integrity, AST tool_loop_enabled=False enforcement, 12-slot Context Bubble rank hygiene, and vendored AI_Core Rev 3 router/error alignment | 10108 | 2026-11-29 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 9f3c7e1a-4b2d-4c8f-a1e6-3d7b9c2f5a18
 """

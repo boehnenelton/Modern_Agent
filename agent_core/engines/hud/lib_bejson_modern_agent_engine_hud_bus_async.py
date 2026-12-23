@@ -1,6 +1,6 @@
-# Domains: [global, python, data_bejson, libraries_105]
+# Domains: [global, python, bejson105, libraries_105]
 """
-lib_bejson_modern_agent_engine_hud_bus_async.py | Thread-safe bounded ring TelemetryBusEngine with HudRedactor, MappingProxyType payloads, and drop-accounted gap markers (I14/H7) | 10109 | 2026-12-03 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | a53884b7-3efd-4270-8dd0-0f8d78950002
+lib_bejson_modern_agent_engine_hud_bus_async.py | Thread-safe bounded ring TelemetryBusEngine with HudRedactor, MappingProxyType payloads, and drop-accounted gap markers (I14/H7) | 10109 | 2026-12-03 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | c9756113-a1bf-4a26-93a7-066a41f0b814
 """
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import asyncio
 import datetime
 import secrets
 import threading
+import logging
 import time
 from collections import deque
 from dataclasses import replace
@@ -23,6 +24,7 @@ from agent_core.spi.lib_bejson_modern_agent_hud_interfaces import (
 )
 from agent_core.spi.lib_bejson_modern_agent_interfaces import EngineHealthReport
 
+LOGGER = logging.getLogger("modern_agent.hud.bus")
 VERSION = 10109
 
 
@@ -45,6 +47,7 @@ class AsyncRingTelemetryBusEngine(TelemetryBusInterface):
         self._lock = threading.Lock()
         self._seq = 0
         self._dropped_total = 0
+        self._subscriber_error_count = 0
         self._pending_gap_count = 0
         self._pending_gap_first = 0
         self._pending_gap_last = 0
@@ -175,8 +178,10 @@ class AsyncRingTelemetryBusEngine(TelemetryBusInterface):
         for ev in pre_events:
             try:
                 callback(ev)
-            except Exception:
-                pass
+            except Exception as exc:
+                with self._lock:
+                    self._subscriber_error_count += 1
+                LOGGER.debug("HUD pre-attach subscriber callback failed: %s", exc, exc_info=True)
         return sub_id
 
     def unsubscribe(self, subscription_id: str) -> None:
@@ -186,6 +191,11 @@ class AsyncRingTelemetryBusEngine(TelemetryBusInterface):
     def dropped_event_count(self) -> int:
         with self._lock:
             return self._dropped_total
+
+    def subscriber_error_count(self) -> int:
+        """Return cumulative exceptions raised by HUD event subscribers."""
+        with self._lock:
+            return self._subscriber_error_count
 
     def drain_sync(self) -> int:
         """Deliver all queued events (and any pending drop marker) in sequence order."""
@@ -217,8 +227,10 @@ class AsyncRingTelemetryBusEngine(TelemetryBusInterface):
             for cb in subs:
                 try:
                     cb(ev)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    with self._lock:
+                        self._subscriber_error_count += 1
+                    LOGGER.debug("HUD subscriber callback failed: %s", exc, exc_info=True)
         return len(batch)
 
     async def drain(self) -> None:

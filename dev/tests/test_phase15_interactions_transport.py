@@ -1,3 +1,4 @@
+# Domains: [global, python, testing]
 """Phase 15 tests: AiCoreInteractionsTransportEngine session-store chain persistence & AST tool_loop_enabled=False guard."""
 from __future__ import annotations
 

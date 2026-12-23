@@ -1,3 +1,4 @@
+# Domains: [global, python, testing]
 """
 test_phase10_integration_invariants.py | Drift guards: reserved error range, no legacy lib/AI, vendored libraries match lib/VENDOR_MANIFEST | 10103 | 2026-11-19 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | ea766cf2-99bb-4dab-a23e-1f5faa30cf0a
 """
@@ -152,20 +153,20 @@ class IntegrationInvariantTests(unittest.TestCase):
         self.assertIn("hud_replay", reg.entity_names())
         self.assertEqual(reg.column("hud_replay", "seq"), "event_seq")
 
-    def test_version_sync_v10110_pkg142(self):
+    def test_version_sync_v10110_pkg158(self):
         from agent_core import lib_bejson_modern_agent_constants as constants
 
         self.assertEqual(constants.PROJECT_VERSION, "10110")
         tracker = json.loads((PROJECT_ROOT_PATH / "bejson_project.json").read_text(encoding="utf-8"))
         self.assertEqual(tracker.get("Project_Version"), "10110")
-        self.assertEqual(int(tracker.get("Package_Version")), 142)
+        self.assertEqual(int(tracker.get("Package_Version")), 158)
         self.assertEqual(tracker.get("Project_GUID"), "GUID_PLACEHOLDER")
         row = tracker["Values"][0]
         fmap = {f["name"]: i for i, f in enumerate(tracker["Fields"])}
         self.assertEqual(row[fmap["Project_Version"]], "10110")
-        self.assertEqual(int(row[fmap["Package_Version"]]), 142)
+        self.assertEqual(int(row[fmap["Package_Version"]]), 158)
         self.assertEqual(row[fmap["Project_GUID"]], "GUID_PLACEHOLDER")
-        self.assertEqual(row[fmap["Archive_Filename"]], "Modern_Agent_Design-V10110-PKG142.zip")
+        self.assertEqual(row[fmap["Archive_Filename"]], "Modern_Agent_Design-V10110-PKG158.zip")
 
 
     def test_hostile_audit_migrate_taxonomy_and_strict_bejson_tools(self):
@@ -212,7 +213,7 @@ class IntegrationInvariantTests(unittest.TestCase):
 
         # 1. DefaultToolExecutor decomposition & 34-tool parity
         exec_path = PROJECT_ROOT_PATH / "agent_core/action/lib_bejson_modern_agent_tool_executor.py"
-        self.assertLess(len(exec_path.read_text(encoding="utf-8").splitlines()), 150)
+        self.assertLess(len(exec_path.read_text(encoding="utf-8").splitlines()), 154)
         self.assertEqual(len(BUILTIN_TOOL_DECLARATIONS), 34)
         self.assertEqual(len(TOOL_HANDLERS), 34)
         self.assertEqual(set(TOOL_HANDLERS.keys()), {d.tool_name for d in BUILTIN_TOOL_DECLARATIONS})

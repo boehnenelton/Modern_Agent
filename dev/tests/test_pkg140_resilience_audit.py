@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Domains: [global, python, testing]
 """
 PKG140 (#07 Error Handling & Resilience Audit) Regression Tests.
 

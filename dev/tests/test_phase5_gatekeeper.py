@@ -1,3 +1,4 @@
+# Domains: [global, python, testing]
 """
 test_phase5_gatekeeper.py | Phase 5 Gatekeeper, containment, capability tokens, and confirmation tests (TC_SEC_01..05) | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """

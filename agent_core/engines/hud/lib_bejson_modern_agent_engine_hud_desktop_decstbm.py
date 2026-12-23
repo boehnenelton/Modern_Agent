@@ -1,4 +1,4 @@
-# Domains: [global, python, data_bejson, libraries_105]
+# Domains: [global, python, bejson105, libraries_105]
 """
 lib_bejson_modern_agent_engine_hud_desktop_decstbm.py | Stdlib DECSTBM Desktop HUD renderer (>=80 cols, rows>=12, 15-cell context meter, slash commands, 50ms ESC/Alt disambiguation) | 10109 | 2026-12-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 21dc76b5-045e-4f41-b359-00ac0b733021
 """

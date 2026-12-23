@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Domains: [global, python, data_bejson, libraries_105]
+# Domains: [global, python, bejson105, libraries_105]
 """
 migrate_engine_taxonomy.py | Dry-run / apply migration of config/config.json component.*.implementation paths to canonical agent_core.engines.<subsystem>.* classes, plus BEJSON 105a engine catalog and baseline profile generation | 10110 | 2026-12-18 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """

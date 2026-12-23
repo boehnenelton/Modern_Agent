@@ -1,3 +1,4 @@
+# Domains: [global, python, testing]
 """
 test_phase6_orchestrator.py | Phase 6 Multi-session asynchronous orchestrator end-to-end tests (multi-session concurrency, tool loops, probe persistence, TC_CANCEL_01, tool-loop bound, shutdown, gating) | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """

@@ -1,0 +1,146 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "audit_shard"
+  ],
+  "Session_Identifier": "d80713e8-9fc7-427d-9338-671b5d3abc34",
+  "Shard_Kind": "AUDIT",
+  "Shard_Sequence_Index": 1,
+  "Shard_Previous_SHA256": "",
+  "Shard_Sealed": false,
+  "Fields": [
+    {
+      "name": "audit_turn_uuid",
+      "type": "string",
+      "field_uuid": "4522c747-cb2c-469c-baf3-b922acc0abab"
+    },
+    {
+      "name": "audit_intent_uuid",
+      "type": "string",
+      "field_uuid": "1f19dbc6-a929-4d26-8b33-3e04ad5d1ec0"
+    },
+    {
+      "name": "audit_phase_enum",
+      "type": "string",
+      "field_uuid": "c7b465ee-6498-4ed8-9a25-dd3505847490"
+    },
+    {
+      "name": "audit_tool_name",
+      "type": "string",
+      "field_uuid": "10b7756e-dcac-4507-8950-61992a4346d3"
+    },
+    {
+      "name": "audit_surface_enum",
+      "type": "string",
+      "field_uuid": "8a7be46c-55b1-4ec4-b14e-b979344511f1"
+    },
+    {
+      "name": "audit_sanitized_arguments_json",
+      "type": "string",
+      "field_uuid": "46ecbc95-09ae-4bab-a1a0-1b5576044b32"
+    },
+    {
+      "name": "audit_risk_level_enum",
+      "type": "string",
+      "field_uuid": "ab4138fa-e8ad-47af-b27e-645ee3ffea94"
+    },
+    {
+      "name": "audit_confirmation_status_enum",
+      "type": "string",
+      "field_uuid": "e33217e1-f2d0-4c8b-adce-db6ebffccec1"
+    },
+    {
+      "name": "audit_side_effect_class_enum",
+      "type": "string",
+      "field_uuid": "aad583ed-87da-48ab-8ad1-0ef8d29b8507"
+    },
+    {
+      "name": "audit_exit_code",
+      "type": "integer",
+      "field_uuid": "24ece47e-6a59-4c1a-8eb3-c33cc74bb668"
+    },
+    {
+      "name": "audit_duration_ms",
+      "type": "integer",
+      "field_uuid": "aeb2069a-e3e8-450e-a682-420ee209617e"
+    },
+    {
+      "name": "audit_created_at",
+      "type": "string",
+      "field_uuid": "eef4c087-381a-42fa-8838-e79563db0d9a"
+    },
+    {
+      "name": "audit_row_sha256_digest",
+      "type": "string",
+      "field_uuid": "cba72bc0-0641-4fdc-bff7-005d577d3d95"
+    }
+  ],
+  "Values": [
+    [
+      "7a69842f-c1eb-44d3-825e-1390e571ece6",
+      "91d8c498-a6bb-46a5-ad5b-415b88246aa5",
+      "",
+      "INTENT",
+      "list_directory",
+      "FILE_SYSTEM",
+      "{}",
+      "READ_ONLY",
+      "NOT_REQUIRED",
+      "READ_ONLY",
+      0,
+      0,
+      "2026-11-22T03:35:10.683328+00:00",
+      "14f143cc7d1b1401ab30eea3d29429214cece04cc5b8d42508253441e66fff57"
+    ],
+    [
+      "27b7dba5-818d-4b1f-ab5c-92a017909c24",
+      "",
+      "7a69842f-c1eb-44d3-825e-1390e571ece6",
+      "COMPLETED",
+      "",
+      "",
+      "{}",
+      "LOW",
+      "NOT_REQUIRED",
+      "NONE",
+      0,
+      0,
+      "2026-11-22T03:35:11.009477+00:00",
+      "a50fcdeb7e2afcee6fb0af767b65fae8bb811ab9d6999ee77e1e6c683515ab7f"
+    ],
+    [
+      "05fe5d9b-9244-4a7c-ab31-6c2808faacda",
+      "9a05156a-952f-44e5-a071-7d82e52a456a",
+      "",
+      "INTENT",
+      "bash",
+      "BASH_SHELL",
+      "{\"command\": \"ls -la\"}",
+      "READ_ONLY",
+      "NOT_REQUIRED",
+      "READ_ONLY",
+      0,
+      0,
+      "2026-11-22T03:35:12.791185+00:00",
+      "6c632a826a70046f3ce0fa6c2e2cad15e20a7ae9902c315bb939aa8bd71feef4"
+    ],
+    [
+      "a435135e-f619-4b98-8dec-9951ee68208d",
+      "",
+      "05fe5d9b-9244-4a7c-ab31-6c2808faacda",
+      "COMPLETED",
+      "",
+      "",
+      "{}",
+      "LOW",
+      "NOT_REQUIRED",
+      "NONE",
+      0,
+      385,
+      "2026-11-22T03:35:13.306921+00:00",
+      "45f32b25f489c3d623ec4c7a2eb20f2506fbcda280f1e6c2bdb805ee89329c36"
+    ]
+  ]
+}
