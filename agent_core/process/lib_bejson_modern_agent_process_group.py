@@ -193,12 +193,12 @@ class PosixProcessSupervisor(ProcessSupervisorInterface):
             if process is not None and process.returncode is None:
                 try:
                     await asyncio.shield(self.terminate_process_group_tree(process_group_id, process, snapshot_by_pid))
-                except Exception:
-                    pass
+                except Exception as _exc:
+                    LOGGER.debug("suppressed error in %s:%d: %s", __name__, 196, _exc)
                 try:
                     await asyncio.shield(self.recorder.record(request, PROCESS_STATE_REAPED, process_group_id, identity))
-                except Exception:
-                    pass
+                except Exception as _exc:
+                    LOGGER.debug("suppressed error in %s:%d: %s", __name__, 200, _exc)
             raise
         finally:
             probe.close()

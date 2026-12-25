@@ -259,8 +259,8 @@ class HudController:
             try:
                 self._stdout.write(TERMINAL_RESET_SEQUENCE)
                 self._stdout.flush()
-            except Exception:
-                pass
+            except Exception as _exc:
+                LOGGER.debug("suppressed error in %s:%d: %s", __name__, 262, _exc)
             self.router.reset("hud", old_comp)
             self.router.reset("hud", target_comp)
             new_renderer = self.router.resolve(

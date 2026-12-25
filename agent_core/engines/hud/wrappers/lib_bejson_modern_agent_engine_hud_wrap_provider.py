@@ -3,6 +3,8 @@
 lib_bejson_modern_agent_engine_hud_wrap_provider.py | Failure-proof HUD telemetry decorator for ProviderTransportInterface (D11/I5) | 10109 | 2026-12-02 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | cafae66a-4113-46af-b303-903c1a26a8aa
 """
 from __future__ import annotations
+import logging
+_AST_AUDIT_LOG = logging.getLogger(__name__)
 
 from typing import Any, Mapping
 
@@ -38,8 +40,8 @@ class ProviderTelemetryWrapper(EngineLifecycleMixin, ProviderTransportInterface)
             return
         try:
             self._bus.emit_nowait(HudEvent(0.0, "", 0, session_uuid, "T4", event_type, payload=payload))
-        except Exception:
-            pass
+        except Exception as _exc:
+            _AST_AUDIT_LOG.debug("suppressed error in %s:%d: %s", __name__, 41, _exc)
 
     async def complete(self, request: ProviderRequest) -> ProviderResponse:
         self._emit(

@@ -3,6 +3,8 @@
 lib_bejson_modern_agent_engine_hud_desktop_decstbm.py | Stdlib DECSTBM Desktop HUD renderer (>=80 cols, rows>=12, 15-cell context meter, slash commands, 50ms ESC/Alt disambiguation) | 10109 | 2026-12-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 21dc76b5-045e-4f41-b359-00ac0b733021
 """
 from __future__ import annotations
+import logging
+_AST_AUDIT_LOG = logging.getLogger(__name__)
 
 import asyncio
 import os
@@ -269,8 +271,8 @@ class DesktopDecstbmHudEngine(HudEngineInterface):
         if self._loop is not None and self._reader_fd is not None:
             try:
                 self._loop.remove_reader(self._reader_fd)
-            except Exception:
-                pass
+            except Exception as _exc:
+                _AST_AUDIT_LOG.debug("suppressed error in %s:%d: %s", __name__, 272, _exc)
             self._reader_fd = None
         pending = [t for t in list(self._command_tasks) if not t.done()]
         for task in pending:

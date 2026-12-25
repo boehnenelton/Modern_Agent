@@ -3,6 +3,8 @@
 lib_bejson_modern_agent_hud_redactor.py | Secret redactor for HUD telemetry, logs, confirmations, and config views | 10109 | 2026-12-02 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
 from __future__ import annotations
+import logging
+_AST_AUDIT_LOG = logging.getLogger(__name__)
 
 import re
 from typing import Any, Iterable, Mapping, Set
@@ -40,8 +42,8 @@ class HudRedactor:
             _hdr, value = resolver.resolve()
             if isinstance(value, str) and value:
                 self.register_secret(value)
-        except Exception:
-            pass
+        except Exception as _exc:
+            _AST_AUDIT_LOG.debug("suppressed error in %s:%d: %s", __name__, 43, _exc)
 
     def redact_text(self, text: str) -> str:
         if not isinstance(text, str) or not text:

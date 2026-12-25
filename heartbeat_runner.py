@@ -27,7 +27,7 @@ from agent_core.service.lib_bejson_modern_agent_heartbeat import (  # noqa: E402
     write_killswitch_state,
 )
 
-VERSION = "V10110-PKG158"
+VERSION = "V10110-PKG159"
 DEFAULT_STATE_FILE = SCRIPT_PATH / "data" / "heartbeat_state.105a.bejson"
 DEFAULT_KILLSWITCH_FILE = SCRIPT_PATH / "data" / "heartbeat_killswitch.105a.bejson"
 

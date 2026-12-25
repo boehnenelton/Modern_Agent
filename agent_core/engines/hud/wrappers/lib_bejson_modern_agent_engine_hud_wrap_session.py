@@ -3,6 +3,8 @@
 lib_bejson_modern_agent_engine_hud_wrap_session.py | Failure-proof HUD telemetry decorator for SessionManagerInterface (D11/I5) | 10109 | 2026-12-02 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
 from __future__ import annotations
+import logging
+_AST_AUDIT_LOG = logging.getLogger(__name__)
 
 from pathlib import Path
 from typing import Any, List, Mapping, Optional
@@ -38,8 +40,8 @@ class SessionTelemetryWrapper(EngineLifecycleMixin, SessionManagerInterface):
             return
         try:
             self._bus.emit_nowait(HudEvent(0.0, "", 0, session_uuid, "T3", event_type, payload=payload))
-        except Exception:
-            pass
+        except Exception as _exc:
+            _AST_AUDIT_LOG.debug("suppressed error in %s:%d: %s", __name__, 41, _exc)
 
     async def create_session(
         self,

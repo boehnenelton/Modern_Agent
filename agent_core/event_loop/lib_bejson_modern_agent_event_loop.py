@@ -95,8 +95,17 @@ class MultiSessionOrchestrator(OrchestratorInterface):
         try:
             loop = asyncio.get_running_loop()
             self._shutdown_task = loop.create_task(self.shutdown())
+            self._shutdown_task.add_done_callback(self._log_shutdown_task_result)
         except RuntimeError:
-            pass
+            LOGGER.debug("signal shutdown ignored: event loop not running")
+
+    @staticmethod
+    def _log_shutdown_task_result(task: asyncio.Task) -> None:
+        if task.cancelled():
+            return
+        exc = task.exception()
+        if exc is not None:
+            LOGGER.warning("signal shutdown task failed: %s", exc, exc_info=exc)
 
     def _register_signal_handlers(self) -> None:
         if not self.install_signal_handlers:
@@ -125,6 +134,7 @@ class MultiSessionOrchestrator(OrchestratorInterface):
         """Evict cached in-memory state for a terminated or closed session."""
         self._session_messages.pop(session_uuid, None)
         self._session_workspaces.pop(session_uuid, None)
+        self._session_domains.pop(session_uuid, None)
         self._active_turn_tasks.pop(session_uuid, None)
         self._last_compaction_reports.pop(session_uuid, None)
         if hasattr(self.session_manager, "release_session"):
@@ -153,7 +163,8 @@ class MultiSessionOrchestrator(OrchestratorInterface):
         try:
             self.session_manager.get_session(session_uuid)
             return True
-        except Exception:
+        except Exception as _exc:
+            LOGGER.debug("suppressed error in %s:%d: %s", __name__, 166, _exc)
             return False
 
     def _hydrate_messages_from_turns(self, session_uuid: str) -> List[ProviderMessage]:

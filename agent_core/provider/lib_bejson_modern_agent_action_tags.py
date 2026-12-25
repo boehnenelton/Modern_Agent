@@ -6,6 +6,7 @@ inline code and <tool_output> blocks are inert; CDATA payloads are literal; no e
 truncated, unsupported or oversize tag rejects the WHOLE response (no partial execution). The parser reduces attack
 surface but is never a security boundary: the Gatekeeper remains the authority.
 """
+from functools import lru_cache
 import re
 from dataclasses import dataclass
 from typing import Dict, List, Mapping, Optional, Tuple
@@ -155,6 +156,11 @@ def _parse_action(text: str, start: int, tag_name: str, max_payload_bytes: int) 
     return ParsedAction(tag_name, TAG_TO_TOOL[tag_name], arguments), position
 
 
+@lru_cache(maxsize=32)
+def _compile_fence_closing_re(marker_char: str, marker_len: int) -> re.Pattern[str]:
+    return re.compile(r"[ ]{0,3}" + re.escape(marker_char) + "{" + str(marker_len) + r",}[ \t]*(?:\n|$)")
+
+
 def parse_action_tags(text: str, max_tags: int = DEFAULT_MAX_TAGS_PER_RESPONSE,
                       max_payload_bytes: int = DEFAULT_MAX_PAYLOAD_BYTES,
                       response_was_truncated: bool = False) -> ParsedNarrative:
@@ -168,7 +174,7 @@ def parse_action_tags(text: str, max_tags: int = DEFAULT_MAX_TAGS_PER_RESPONSE,
             if fence_match:
                 fence_marker = fence_match.group(1)
                 scan = fence_match.end()
-                closing_re = re.compile(r"[ ]{0,3}" + re.escape(fence_marker[0]) + "{" + str(len(fence_marker)) + r",}[ \t]*(?:\n|$)")
+                closing_re = _compile_fence_closing_re(fence_marker[0], len(fence_marker))
                 end_of_fence = length
                 while scan < length:
                     line_end = text.find("\n", scan)

@@ -1,10 +1,12 @@
 # Domains: [global, python, agent_harness, automation]
 """
-lib_bejson_modern_agent_verifier_judge.py | Deterministic Build/Static Gate, Live Runtime Probe Harness, and Goal Evaluator Judge for Modern_Agent's continuous autonomous loop | 10110 | 2026-12-20 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 9c2cd05c-056e-4f89-a57e-a3c6906dded2
+lib_bejson_modern_agent_verifier_judge.py | Deterministic Build/Static Gate, Live Runtime Probe Harness, and Goal Evaluator Judge for Modern_Agent's continuous autonomous loop | 10110 | 2026-12-20 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 0fa7f2cc-e17a-4139-8025-caeb2615d737
 """
 from __future__ import annotations
 
 import hashlib
+import ipaddress
+import socket
 import logging
 import os
 import shlex
@@ -16,7 +18,17 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence
 
+from agent_core.action.lib_bejson_modern_agent_confinement_helpers import (
+    DENIED_COMMAND_SUBSTRINGS,
+    DENIED_SHELL_EXECUTABLES,
+    resolve_confined_path,
+)
+from agent_core.primitives.lib_bejson_modern_agent_core_bootstrap import (
+    local_guard_build_guarded_opener,
+    local_guard_is_public_address,
+)
 from agent_core.autonomous.lib_bejson_modern_agent_autonomous_schemas import GoalContract
+from agent_core.lib_bejson_modern_agent_errors import AgentError
 
 VERSION = 10110
 LOGGER = logging.getLogger("modern_agent.autonomous.verifier")
@@ -80,11 +92,92 @@ class StaticVerificationGate:
         self.commands = [str(c).strip() for c in commands if str(c).strip()]
         self.timeout_sec = max(1.0, float(timeout_sec))
 
+    _WRAPPER_EXECUTABLES = frozenset({"env", "timeout", "nice", "nohup", "command", "exec"})
+
+    def _validate_path_token(self, token: str) -> Optional[str]:
+        if token.startswith("~"):
+            return f"blocked command: home-directory path {token!r} escapes workspace"
+        if token.startswith("/") or ".." in Path(token).parts:
+            try:
+                resolve_confined_path(self.workspace_root, self.workspace_root, token)
+            except AgentError as exc:
+                return f"blocked command: {exc}"
+        elif token and not token.startswith("-"):
+            try:
+                rel_cand = self.workspace_root / token
+                if rel_cand.is_symlink():
+                    resolve_confined_path(self.workspace_root, self.workspace_root, token)
+            except AgentError as exc:
+                return f"blocked command: {exc}"
+            except OSError as exc:
+                LOGGER.debug("relative symlink check skipped for %r: %s", token, exc)
+        return None
+
+    def _validate_command(self, cmd_str: str) -> Optional[str]:
+        for forbidden in DENIED_COMMAND_SUBSTRINGS:
+            if forbidden in cmd_str:
+                return f"blocked command: contains denied pattern {forbidden!r}"
+        try:
+            argv = shlex.split(cmd_str)
+        except ValueError as exc:
+            return f"blocked command: unparseable syntax ({exc})"
+        if not argv:
+            return "blocked command: empty command"
+        idx = 0
+        while idx < len(argv):
+            tok = argv[idx]
+            if "=" in tok and not tok.startswith("-"):
+                _, _, rhs = tok.partition("=")
+                err = self._validate_path_token(rhs)
+                if err:
+                    return err
+                idx += 1
+                continue
+            exe_name = Path(tok).name
+            if exe_name in DENIED_SHELL_EXECUTABLES:
+                return f"blocked command: executable {exe_name!r} is on the deny-list"
+            if exe_name in self._WRAPPER_EXECUTABLES:
+                idx += 1
+                while idx < len(argv) and (argv[idx].startswith("-") or ("=" in argv[idx] and not argv[idx].startswith("-"))):
+                    if "=" in argv[idx] and not argv[idx].startswith("-"):
+                        _, _, rhs = argv[idx].partition("=")
+                        err = self._validate_path_token(rhs)
+                        if err:
+                            return err
+                    idx += 1
+                if exe_name == "timeout" and idx < len(argv) and argv[idx][:1].isdigit():
+                    idx += 1
+                continue
+            break
+        for token in argv[idx + 1:]:
+            if "=" in token and not token.startswith("-"):
+                _, _, rhs = token.partition("=")
+                err = self._validate_path_token(rhs)
+                if err:
+                    return err
+                continue
+            err = self._validate_path_token(token)
+            if err:
+                return err
+        return None
+
     def run(self) -> List[CheckResult]:
         """Run configured commands sequentially, short-circuiting on the first failure."""
         results: List[CheckResult] = []
         env = _scrubbed_env()
         for cmd_str in self.commands:
+            block_reason = self._validate_command(cmd_str)
+            if block_reason:
+                results.append(
+                    CheckResult(
+                        name=cmd_str,
+                        passed=False,
+                        exit_code=126,
+                        stderr=block_reason,
+                        error_signature=compute_error_signature(f"blocked_cmd:{cmd_str}"),
+                    )
+                )
+                break
             try:
                 argv = shlex.split(cmd_str)
                 proc = subprocess.run(
@@ -131,16 +224,34 @@ class StaticVerificationGate:
 class RuntimeProbeHarness:
     """Runs live HTTP endpoint probes or custom callable runtime probes."""
 
+    _MAX_PROBE_BODY_BYTES = 1 * 1024 * 1024
+
     def __init__(
         self,
         http_probes: Sequence[Dict[str, Any]] = (),
         custom_probes: Sequence[Callable[[], CheckResult]] = (),
         *,
         timeout_sec: float = 10.0,
+        allow_private_hosts: bool = False,
     ) -> None:
         self.http_probes = list(http_probes)
         self.custom_probes = list(custom_probes)
         self.timeout_sec = max(0.5, float(timeout_sec))
+        self.allow_private_hosts = bool(allow_private_hosts)
+
+    @staticmethod
+    def _is_blocked_ip(host: str) -> Optional[str]:
+        if not host:
+            return "empty host"
+        try:
+            infos = socket.getaddrinfo(host, None)
+        except OSError as exc:
+            return f"blocked probe target: DNS resolution failed for {host!r} ({exc})"
+        for info in infos:
+            ip_str = str(info[4][0])
+            if not local_guard_is_public_address(ip_str):
+                return f"blocked non-public probe target IP {ip_str}"
+        return None
 
     def run(self) -> List[CheckResult]:
         """Execute all configured HTTP and custom runtime probes."""
@@ -164,11 +275,25 @@ class RuntimeProbeHarness:
                     )
                 )
                 continue
+            if not self.allow_private_hosts:
+                blocked_reason = self._is_blocked_ip(parsed_url.hostname or "")
+                if blocked_reason:
+                    results.append(
+                        CheckResult(
+                            name=f"http:{url}",
+                            passed=False,
+                            exit_code=1,
+                            stderr=blocked_reason,
+                            error_signature=compute_error_signature(f"blocked_ip:{url}"),
+                        )
+                    )
+                    continue
             try:
                 req = urllib.request.Request(url, method="GET")
-                with urllib.request.urlopen(req, timeout=self.timeout_sec) as resp:
+                opener = local_guard_build_guarded_opener(allow_private=self.allow_private_hosts)
+                with opener.open(req, timeout=self.timeout_sec) as resp:
                     status = int(resp.status)
-                    body = resp.read().decode("utf-8", errors="replace")
+                    body = resp.read(self._MAX_PROBE_BODY_BYTES).decode("utf-8", errors="replace")
                 ok = (status == expected_status) and (not expected_substring or expected_substring in body)
                 err_msg = "" if ok else f"status={status} expected={expected_status}"
                 results.append(

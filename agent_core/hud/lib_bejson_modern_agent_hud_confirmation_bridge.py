@@ -3,6 +3,8 @@
 lib_bejson_modern_agent_hud_confirmation_bridge.py | Request-bound fail-closed confirmation bridge (I9/M1/D7) | 10109 | 2026-12-02 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e7a8b674-bad7-4777-b380-e4a2a171cfa5
 """
 from __future__ import annotations
+import logging
+_AST_AUDIT_LOG = logging.getLogger(__name__)
 
 import asyncio
 import hashlib
@@ -103,8 +105,8 @@ class HudConfirmationBridge:
                     payload=payload,
                 )
             )
-        except Exception:
-            pass
+        except Exception as _exc:
+            _AST_AUDIT_LOG.debug("suppressed error in %s:%d: %s", __name__, 106, _exc)
 
     def _feedback_error(self, message: str) -> None:
         self._emit(HUD_EVENT_FEEDBACK_SET, {"kind": FEEDBACK_KIND_ERROR, "raw_message": message})

@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 # Domains: [global, python, flask, security]
 """
-flask_wrapper.py | Lightweight Flask REST + SSE wrapper exposing Modern_Agent engines via ModernAgentEngineService | 10110 | 2026-12-20 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | f22f4f7e-9487-42a2-b5db-e3c2cde39169
+flask_wrapper.py | Lightweight Flask REST + SSE wrapper exposing Modern_Agent engines via ModernAgentEngineService | 10110 | 2026-12-20 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | d83d8308-9d73-4a30-94e0-40fa55fc546d
 """
 from __future__ import annotations
 
 import argparse
 import atexit
+import hmac
 import json
+import threading
 import logging
 import os
 import queue
@@ -15,6 +17,7 @@ import re
 import sys
 import time
 import uuid
+import weakref
 from pathlib import Path
 from typing import Any, Iterator, Optional, Sequence
 
@@ -27,16 +30,21 @@ if str(SCRIPT_PATH) not in sys.path:
     sys.path.insert(0, str(SCRIPT_PATH))
 
 from agent_core.lib_bejson_modern_agent_errors import AgentError  # noqa: E402
+from agent_core.primitives.lib_bejson_modern_agent_core_bootstrap import bejson_safe_join  # noqa: E402
 from agent_core.service.lib_bejson_modern_agent_engine_service import (  # noqa: E402
     ModernAgentEngineService,
 )
 
 PROJECT_VERSION = 10110
-PACKAGE_VERSION = 150
+PACKAGE_VERSION = 165
 VERSION = f"V{PROJECT_VERSION}-PKG{PACKAGE_VERSION}"
 LOGGER = logging.getLogger("modern_agent.flask")
 _SAFE_REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 _DEFAULT_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'"
+_MAX_REQUEST_BODY_BYTES = 1 * 1024 * 1024
+_MAX_SSE_SUBSCRIBERS = 32
+_MIN_TIMEOUT_SEC = 1.0
+_MAX_TIMEOUT_SEC = 600.0
 
 CONSOLE_HTML = """<!doctype html>
 <html lang="en">
@@ -135,21 +143,31 @@ def create_app(
         ) from exc
 
     app = Flask("modern_agent_flask_wrapper")
+    app.config["MAX_CONTENT_LENGTH"] = _MAX_REQUEST_BODY_BYTES
+    sse_lock = threading.Lock()
+    active_sse = [0]
     engine_service = service if service is not None else ModernAgentEngineService(version_tag=VERSION)
     if auto_start and not engine_service.is_running:
         engine_service.start()
-        atexit.register(engine_service.stop)
+        svc_ref = weakref.ref(engine_service)
+
+        def _stop_weak_service() -> None:
+            inst = svc_ref()
+            if inst is not None:
+                inst.stop()
+
+        atexit.register(_stop_weak_service)
 
     expected_token = (api_token or os.environ.get("MODERN_AGENT_API_TOKEN", "")).strip()
 
     def _resolve_confined_workspace(raw_ws: Any) -> Optional[Path]:
         if not raw_ws:
             return None
-        allowed_root = Path(getattr(engine_service, "_project_root", SCRIPT_PATH)).resolve()
-        candidate = Path(str(raw_ws)).resolve()
-        if not candidate.is_relative_to(allowed_root):
-            raise ValueError("workspace_root escapes allowed project root")
-        return candidate
+        allowed_root = str(Path(getattr(engine_service, "_project_root", SCRIPT_PATH)).resolve())
+        try:
+            return Path(bejson_safe_join(allowed_root, str(raw_ws)))
+        except ValueError as exc:
+            raise ValueError(f"workspace_root escapes allowed project root ({exc})") from exc
 
     def _require_auth() -> Optional[Any]:
         if not expected_token:
@@ -159,7 +177,7 @@ def create_app(
             auth_hdr = request.headers.get("Authorization", "")
             if auth_hdr.startswith("Bearer "):
                 supplied = auth_hdr[7:].strip()
-        if supplied != expected_token:
+        if not hmac.compare_digest(supplied, expected_token):
             return jsonify({"error": "unauthorized"}), 401
         return None
 
@@ -252,7 +270,10 @@ def create_app(
         prompt_text = str(body.get("prompt", "")).strip()
         if not prompt_text:
             return jsonify({"error": "field 'prompt' is required"}), 400
-        timeout_sec = float(body.get("timeout_sec", 120.0))
+        try:
+            timeout_sec = max(_MIN_TIMEOUT_SEC, min(_MAX_TIMEOUT_SEC, float(body.get("timeout_sec", 120.0))))
+        except (TypeError, ValueError):
+            return jsonify({"error": "field 'timeout_sec' must be a number"}), 400
         try:
             result = engine_service.run_turn(session_uuid, prompt_text, timeout_sec=timeout_sec)
             return jsonify(result), 200
@@ -334,8 +355,11 @@ def create_app(
         if not goal_text:
             return jsonify({"error": "field 'goal' is required"}), 400
         max_turns = body.get("max_turns")
-        max_turns_int = int(max_turns) if max_turns is not None else None
-        timeout_sec = float(body.get("timeout_sec", 120.0))
+        try:
+            max_turns_int = max(1, min(100, int(max_turns))) if max_turns is not None else None
+            timeout_sec = max(_MIN_TIMEOUT_SEC, min(_MAX_TIMEOUT_SEC, float(body.get("timeout_sec", 120.0))))
+        except (TypeError, ValueError):
+            return jsonify({"error": "max_turns/timeout_sec must be valid numbers"}), 400
         background = bool(body.get("background", False))
         try:
             if background:
@@ -381,10 +405,10 @@ def create_app(
                 check_commands=list(body.get("check_commands") or []),
                 http_probes=list(body.get("http_probes") or []),
                 workspace_root=_resolve_confined_workspace(body.get("workspace_root")),
-                max_iterations=int(body.get("max_iterations", 8)),
-                max_wall_time_sec=int(body.get("max_wall_time_sec", 600)),
-                stagnation_threshold=int(body.get("stagnation_threshold", 3)),
-                turn_timeout_sec=float(body.get("timeout_sec", 120.0)),
+                max_iterations=max(1, min(50, int(body.get("max_iterations", 8)))),
+                max_wall_time_sec=max(10, min(3600, int(body.get("max_wall_time_sec", 600)))),
+                stagnation_threshold=max(1, min(20, int(body.get("stagnation_threshold", 3)))),
+                turn_timeout_sec=max(_MIN_TIMEOUT_SEC, min(_MAX_TIMEOUT_SEC, float(body.get("timeout_sec", 120.0)))),
             )
             return jsonify(result), 200
         except (ValueError, RuntimeError) as err:
@@ -400,7 +424,12 @@ def create_app(
         auth_err = _require_auth()
         if auth_err is not None:
             return auth_err
-        max_events = request.args.get("max_events", type=int)
+        raw_max_events = request.args.get("max_events", type=int)
+        max_events = max(1, min(1000, raw_max_events)) if raw_max_events is not None else None
+        with sse_lock:
+            if active_sse[0] >= _MAX_SSE_SUBSCRIBERS:
+                return jsonify({"error": "too many concurrent SSE subscribers"}), 429
+            active_sse[0] += 1
 
         def _stream() -> Iterator[str]:
             sub_q = engine_service.subscribe_events()
@@ -419,6 +448,8 @@ def create_app(
                         yield ": keepalive\n\n"
             finally:
                 engine_service.unsubscribe_events(sub_q)
+                with sse_lock:
+                    active_sse[0] = max(0, active_sse[0] - 1)
 
         return Response(stream_with_context(_stream()), mimetype="text/event-stream")
 
@@ -433,7 +464,8 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser.add_argument("--about", action="store_true", help="Print metadata and exit")
     parser.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=5050, help="Bind port (default: 5050)")
-    parser.add_argument("--token", default="", help="Optional API token (X-Agent-Token / Bearer)")
+    parser.add_argument("--token", default="", help="API token (X-Agent-Token / Bearer); or set MODERN_AGENT_API_TOKEN")
+    parser.add_argument("--allow-unauthenticated", action="store_true", help="Explicitly allow starting the HTTP server without an API token")
     return parser.parse_args(argv)
 
 
@@ -453,8 +485,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         print("Endpoints: /api/health, /api/ready, /api/engines, /api/sessions, /api/sessions/<uuid>/turn, /api/sessions/<uuid>/goal, /api/sessions/<uuid>/autonomous, /api/heartbeat, /api/heartbeat/killswitch, /api/heartbeat/stop, /api/confirmations, /api/events")
         return 0
 
+    effective_token = (args.token or os.environ.get("MODERN_AGENT_API_TOKEN", "")).strip()
+    if not effective_token and not args.allow_unauthenticated:
+        sys.stderr.write(
+            "ERROR: Refusing to start unauthenticated Flask server. "
+            "Pass --token, set MODERN_AGENT_API_TOKEN, or pass --allow-unauthenticated.\n"
+        )
+        return 2
     service = ModernAgentEngineService(version_tag=VERSION)
-    app = create_app(service=service, api_token=args.token or None, auto_start=True)
+    app = create_app(service=service, api_token=effective_token or None, auto_start=True)
     try:
         app.run(host=args.host, port=args.port, debug=False, threaded=True, use_reloader=False)
     except KeyboardInterrupt:

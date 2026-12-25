@@ -3,6 +3,8 @@
 lib_bejson_modern_agent_engine_hud_mobile_tuipref.py | 57-col Mobile TUI-PREF 7-Laws HUD renderer with cbreak MobileInputBuffer and 44-col submenus | 10109 | 2026-12-03 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 6d07a05a-bca8-4ded-8dd8-41a0b09d55b9
 """
 from __future__ import annotations
+import logging
+_AST_AUDIT_LOG = logging.getLogger(__name__)
 
 import asyncio
 import os
@@ -296,8 +298,8 @@ class MobileTuiPrefHudEngine(HudEngineInterface):
             if termios is not None and self._stdin_fd is not None:
                 try:
                     termios.tcflush(self._stdin_fd, termios.TCIFLUSH)
-                except Exception:
-                    pass
+                except Exception as _exc:
+                    _AST_AUDIT_LOG.debug("suppressed error in %s:%d: %s", __name__, 299, _exc)
         self._had_pending_confirm = has_pending
 
     def render_frame_string(self, snapshot: HudSnapshot) -> str:
@@ -403,8 +405,8 @@ class MobileTuiPrefHudEngine(HudEngineInterface):
         if self._loop is not None and self._reader_fd is not None:
             try:
                 self._loop.remove_reader(self._reader_fd)
-            except Exception:
-                pass
+            except Exception as _exc:
+                _AST_AUDIT_LOG.debug("suppressed error in %s:%d: %s", __name__, 406, _exc)
             self._reader_fd = None
         pending = [t for t in list(self._command_tasks) if not t.done()]
         for task in pending:
@@ -415,8 +417,8 @@ class MobileTuiPrefHudEngine(HudEngineInterface):
         if termios is not None and self._saved_termios is not None and self._stdin_fd is not None:
             try:
                 termios.tcsetattr(self._stdin_fd, termios.TCSADRAIN, self._saved_termios)
-            except Exception:
-                pass
+            except Exception as _exc:
+                _AST_AUDIT_LOG.debug("suppressed error in %s:%d: %s", __name__, 418, _exc)
             self._saved_termios = None
 
     async def hud_eject(self) -> None:

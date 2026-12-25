@@ -1,6 +1,6 @@
 # Domains: [global, python, bejson105, libraries_105]
 """
-lib_bejson_modern_agent_gatekeeper.py | Unified security gatekeeper: shlex risk classifier, symlink-resolved path confinement, dual-path confinement, confirmation dispatch, capability token enforcement, live dry-run/gate controls, and single-use bypass guard | 10109 | 2026-12-19 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 3c7c142e-9c73-44d5-aac6-3a326a0930a5
+lib_bejson_modern_agent_gatekeeper.py | Unified security gatekeeper: shlex risk classifier, symlink-resolved path confinement, dual-path confinement, confirmation dispatch, capability token enforcement, live dry-run/gate controls, and single-use bypass guard | 10109 | 2026-12-19 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 996d49cd-1a52-496f-b633-2e91fae872d0
 """
 import asyncio
 import hashlib
@@ -356,6 +356,18 @@ class DefaultGatekeeper(GatekeeperInterface):
                     simulated_cwd,
                     token,
                 )
+            elif not token.startswith("-"):
+                try:
+                    rel_cand = simulated_cwd / token
+                    if rel_cand.is_symlink():
+                        resolve_confined_path(
+                            action_request.workspace_root_path,
+                            simulated_cwd,
+                            token,
+                        )
+                except OSError as exc:
+                    import logging
+                    logging.getLogger("modern_agent.gatekeeper").debug("relative symlink check skipped for %r: %s", token, exc)
             idx += 1
         return None, simulated_cwd, first_executable
 

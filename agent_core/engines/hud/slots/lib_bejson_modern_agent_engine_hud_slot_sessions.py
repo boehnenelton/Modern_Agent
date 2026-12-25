@@ -3,6 +3,8 @@
 lib_bejson_modern_agent_engine_hud_slot_sessions.py | Active Slot 2: In-process session switching, read-only TURNS hydration, compact_session feature-detection (D13) | 10109 | 2026-12-02 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
 from __future__ import annotations
+import logging
+_AST_AUDIT_LOG = logging.getLogger(__name__)
 
 from pathlib import Path
 from typing import Any, List, Optional, Tuple
@@ -28,7 +30,8 @@ def hydrate_turns_readonly(storage_stack: Any, session_uuid: str, data_root: Opt
         return ()
     try:
         shards = shard_store.load_shards(session_uuid, "TURNS")
-    except Exception:
+    except Exception as _exc:
+        _AST_AUDIT_LOG.debug("suppressed error in %s:%d: %s", __name__, 31, _exc)
         return ()
     base_data = Path(data_root) if data_root else (PROJECT_ROOT_PATH / "data")
     entries: List[Tuple[str, str, str]] = []

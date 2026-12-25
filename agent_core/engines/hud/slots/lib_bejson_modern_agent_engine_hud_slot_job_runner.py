@@ -3,6 +3,8 @@
 lib_bejson_modern_agent_engine_hud_slot_job_runner.py | Active JobRunnerSlotEngine wired to vendored lib/Job (job_core, job_validator) for inspecting BEJSON JobMaker job files and vendored AI_Extensions status | 10109 | 2026-12-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 5e9c1a73-3b48-4d62-8f19-2a7e4c6b9d03
 """
 from __future__ import annotations
+import logging
+_AST_AUDIT_LOG = logging.getLogger(__name__)
 
 import sys
 from typing import Any, List, Optional, Tuple
@@ -30,7 +32,8 @@ def _load_job_validator() -> Optional[Any]:
     try:
         import lib_bejson_Job_job_validator as job_validator  # type: ignore
         return job_validator
-    except Exception:
+    except Exception as _exc:
+        _AST_AUDIT_LOG.debug("suppressed error in %s:%d: %s", __name__, 33, _exc)
         return None
 
 

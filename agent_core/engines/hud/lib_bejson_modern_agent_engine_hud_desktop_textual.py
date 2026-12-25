@@ -3,6 +3,8 @@
 lib_bejson_modern_agent_engine_hud_desktop_textual.py | Optional Textual Desktop HUD renderer (>=100 cols, textual>=8.0.0 / pin 8.2.8, Policy 8.1 TCSS) | 10109 | 2026-12-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 61e51a5b-aeca-4479-b137-559b418b58c0
 """
 from __future__ import annotations
+import logging
+_AST_AUDIT_LOG = logging.getLogger(__name__)
 
 import asyncio
 import importlib
@@ -204,8 +206,8 @@ class DesktopTextualHudEngine(HudEngineInterface):
                         update_fn = getattr(widget, "update", None)
                         if callable(update_fn):
                             update_fn(content)
-                    except Exception:
-                        pass
+                    except Exception as _exc:
+                        _AST_AUDIT_LOG.debug("suppressed error in %s:%d: %s", __name__, 207, _exc)
 
             async def on_input_submitted(self, event: Any) -> None:
                 val = str(getattr(event, "value", ""))
@@ -213,8 +215,8 @@ class DesktopTextualHudEngine(HudEngineInterface):
                 if inp is not None:
                     try:
                         inp.value = ""
-                    except Exception:
-                        pass
+                    except Exception as _exc:
+                        _AST_AUDIT_LOG.debug("suppressed error in %s:%d: %s", __name__, 216, _exc)
                 cmd = engine_ref._parse_input_to_command(val)
                 if cmd is not None and engine_ref._command_sink is not None:
                     await engine_ref._command_sink(cmd)
@@ -238,8 +240,8 @@ class DesktopTextualHudEngine(HudEngineInterface):
             if callable(apply_fn):
                 try:
                     apply_fn(snapshot)
-                except Exception:
-                    pass
+                except Exception as _exc:
+                    _AST_AUDIT_LOG.debug("suppressed error in %s:%d: %s", __name__, 241, _exc)
 
     async def hud_stop(self) -> None:
         if self._app is not None:
@@ -250,8 +252,11 @@ class DesktopTextualHudEngine(HudEngineInterface):
             self._app_task.cancel()
             try:
                 await self._app_task
-            except (asyncio.CancelledError, Exception):
+            except asyncio.CancelledError:
                 pass
+            except Exception as exc:  # noqa: BLE001
+                import logging
+                logging.getLogger("modern_agent.hud.textual").debug("textual app stop failed: %s", exc)
         self._app_task = None
         self._app = None
 

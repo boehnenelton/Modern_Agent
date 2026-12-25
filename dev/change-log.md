@@ -293,3 +293,42 @@
 
 ## V10110-PKG158 (2026-12-22)
 - PKG158: Full-spectrum audit remediation: normalized 120 data_bejson -> bejson105 domain header aliases and added canonical # Domains: headers to all 71 missing files (194/194 ok, 0 alias, 0 missing, 0 error); extracted DEFAULT_SEEDED_HOOKS into agent_core/action/lib_bejson_modern_agent_seeded_hooks.py (reducing hook_runner.py from 1,090 to 970 LOC with full re-export compatibility); replaced silent except: pass cleanup blocks in hook_runner.py with DEBUG logging; preserved newer vendored libraries_105 V5.9.25-PKG167 instead of downgrading to uploaded PKG165 (349/349 PASS).
+
+## V10110-PKG159 (2026-12-23)
+- PKG159: Decomposed the remaining top 2 oversized agent_core modules with zero behavior drift and full re-export compatibility: split tool_handlers.py (1,145 -> 756 LOC) into lib_bejson_modern_agent_tool_handlers_bejson.py (BEJSON CRUD, syntax, checklist) and lib_bejson_modern_agent_tool_handlers_search.py (find, fuzzy_find, search, count_matches); split slash_commands.py (939 -> 584 LOC) into lib_bejson_modern_agent_slash_governance.py (/plan, /hooks, /domains) and lib_bejson_modern_agent_slash_session_ops.py (/export, /compact) (349/349 PASS, 198/198 canonical domain headers ok).
+
+## V10110-PKG160 (2026-12-24)
+- V10110-PKG160: Red team audit remediation across 8 files (hmac.compare_digest + MAX_CONTENT_LENGTH + numeric bounds + SSE cap in flask_wrapper.py; SSRF private/loopback/metadata IP blocking + 1MB body cap in verifier_judge.py; relative symlink resolution in gatekeeper.py; _SAFE_HOOK_ENV_KEYS override blocking in hook_runner.py; consistent ./ target-path prefix + broader secret regex in seeded_hooks.py; symlink/lstat/size guard on /plan reads in slash_governance.py; 4KB NUL short-read pre-check in tool_handlers_search.py; explicit symlink refusal on transcript export in slash_session_ops.py) + 6 regression tests (355/355 PASS).
+- Files modified: `flask_wrapper.py`, `agent_core/autonomous/lib_bejson_modern_agent_verifier_judge.py`, `agent_core/action/lib_bejson_modern_agent_gatekeeper.py`, `agent_core/action/lib_bejson_modern_agent_hook_runner.py`, `agent_core/action/lib_bejson_modern_agent_seeded_hooks.py`, `agent_core/hud/lib_bejson_modern_agent_slash_governance.py`, `agent_core/action/lib_bejson_modern_agent_tool_handlers_search.py`, `agent_core/hud/lib_bejson_modern_agent_slash_session_ops.py`.
+- Tests added: `dev/tests/test_pkg160_redteam_remediation.py` (6/6 PASS; full suite 355/355 PASS).
+
+## V10110-PKG161 (2026-12-24)
+- V10110-PKG161: Deferred security hardening across 4 modules (--allow-unauthenticated opt-in gate for tokenless flask_wrapper.py server startup; StaticVerificationGate command deny-list and workspace confinement in verifier_judge.py; strict_mfdb fail-closed option on BejsonHookRunner.from_default(); default secret redaction on Markdown and BEJSON 105a transcript exports) + 4 regression tests and updated version invariant test (359/359 PASS).
+- Files modified: `flask_wrapper.py`, `agent_core/autonomous/lib_bejson_modern_agent_verifier_judge.py`, `agent_core/action/lib_bejson_modern_agent_hook_runner.py`, `agent_core/hud/lib_bejson_modern_agent_slash_session_ops.py`, `dev/tests/test_phase10_integration_invariants.py`.
+- Tests added: `dev/tests/test_pkg161_deferred_security.py` (4/4 PASS; full suite 359/359 PASS).
+
+## V10110-PKG162 (2026-12-24)
+- V10110-PKG162: Added /commands domain-grouped listing and flag-aware /help (--domain, --flag, --file with workspace confinement & # Domains: header lookup, --search, --examples, plus /help <command> detail cards) in agent_core/hud/lib_bejson_modern_agent_slash_help.py + 4 regression tests (363/363 PASS).
+- Files added: `agent_core/hud/lib_bejson_modern_agent_slash_help.py`, `dev/tests/test_pkg162_slash_help_commands.py`.
+- Files modified: `agent_core/hud/lib_bejson_modern_agent_slash_commands.py`, `dev/tests/test_phase10_integration_invariants.py`.
+
+## V10110-PKG163 (2026-12-24)
+- V10110-PKG163: Round-2 red team audit remediations across 6 files (StaticVerificationGate relative symlink, wrapper-unwrapping, and KEY=VAL RHS checks + RuntimeProbeHarness DNS fail-closed and redirect SSRF re-validation in verifier_judge.py; protected reserved MODERN_AGENT_* env vars in hook_runner.py; raw symlink refusal on /help --file and target+filter conflict error in slash_help.py; DEBUG logging on gatekeeper relative symlink OSError; extended secret-redaction regex for glpat_/npm_/PEM/key=val in slash_session_ops.py; clamped SSE max_events >= 1 in flask_wrapper.py) + 5 regression tests (368/368 PASS).
+- Files modified: `agent_core/autonomous/lib_bejson_modern_agent_verifier_judge.py`, `agent_core/action/lib_bejson_modern_agent_hook_runner.py`, `agent_core/hud/lib_bejson_modern_agent_slash_help.py`, `agent_core/action/lib_bejson_modern_agent_gatekeeper.py`, `agent_core/hud/lib_bejson_modern_agent_slash_session_ops.py`, `flask_wrapper.py`, `dev/tests/test_phase10_integration_invariants.py`.
+- Tests added: `dev/tests/test_pkg163_redteam_round2.py` (5/5 PASS; full suite 368/368 PASS).
+
+## V10110-PKG164 (2026-12-24)
+- Reused vendored `libraries_105` helpers via `core_bootstrap.py` (`lib_bejson_Core_bejson_path_guard.bejson_safe_join`, `lib_bejson_AI_Core_local_guard.redact_secrets`, `is_public_address`, `_build_guarded_opener`, `validate_fetch_url`, `LocalGuardError`) without modifying `lib/`.
+- `slash_session_ops.py`: chained `local_guard.redact_secrets()` (with full-length cap) + supplementary PEM/`glpat-`/`npm_`/`AKIA`/`xoxb-`/quoted key-value regex, and wrapped transcript writes with canonical `ResilientPIDLock`.
+- `verifier_judge.py`: routed SSRF checks & HTTP opener through `local_guard_is_public_address` and `local_guard_build_guarded_opener` (connect-time anti-TOCTOU DNS pinning + proxy stripping + redirect re-check).
+- `flask_wrapper.py`: bumped `PACKAGE_VERSION = 164`, switched `_resolve_confined_workspace()` to `bejson_safe_join`, and switched `atexit` registration to `weakref.ref` to avoid retaining service instances.
+- `event_loop.py`: evicted `self._session_domains` in `release_session()` and attached done-callback on `_shutdown_task`.
+- `engine_service.py`: checked `ready_event.wait(timeout=30.0)` return value before marking started, guarded `call_soon_threadsafe(loop.stop)` against `RuntimeError`, avoided clearing state if `thread.join()` times out, and logged dropped `SERVICE_SHUTDOWN` events on `queue.Full`.
+- `engine_hud_desktop_textual.py`: separated `asyncio.CancelledError` from `Exception` in `hud_stop()`.
+- `hud_logging_bridge.py`: added `dropped_count` tracking and `self.handleError(record)` instead of silent `except Exception: pass`.
+- `tool_handlers_search.py`: replaced unpruned `sorted(base.rglob("*"))` with `os.walk` + in-place `_SKIP_SEARCH_DIRS` pruning and added `_MAX_COUNT_MATCH_FILES` cap to `search_workspace_text()`.
+- `action_tags.py`: cached compiled fence-closing regex via `@lru_cache(maxsize=32)`.
+
+## V10110-PKG165 (2026-12-24)
+- Remediated all 27 MEDIUM findings from the 500-line AST trace audit across 18 modules under `agent_core/`, replacing silent `except Exception: pass` and unlogged sentinel returns with `logger.debug(...)`.
+- Re-verified `0` CRITICAL, `0` HIGH, and `0` MEDIUM AST findings across all 148 runtime files.

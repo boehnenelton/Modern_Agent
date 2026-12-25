@@ -1,6 +1,6 @@
 # Domains: [global, python, bejson105, libraries_105]
 """
-lib_bejson_modern_agent_hook_runner.py | Declarative BEJSON MFDB v1.40 (and legacy 105a fallback) lifecycle hook registry with event-specific BEJSON 105 entity tables, HookRun audit logging, and bounded POSIX subprocess execution | 10110 | 2026-12-21 | Elton Boehnen - boehnenelton2024@gmail.com - boehnenelton2024.pages.dev - github.com/boehnenelton | 7a2d4e81-9c35-4b62-a108-5e9f3c7d2b41
+lib_bejson_modern_agent_hook_runner.py | Declarative BEJSON MFDB v1.40 (and legacy 105a fallback) lifecycle hook registry with event-specific BEJSON 105 entity tables, HookRun audit logging, and bounded POSIX subprocess execution | 10110 | 2026-12-21 | Elton Boehnen - boehnenelton2024@gmail.com - boehnenelton2024.pages.dev - github.com/boehnenelton | 1b1d4b56-fac7-49c6-b286-063edaff6572
 """
 from __future__ import annotations
 
@@ -722,11 +722,17 @@ class BejsonHookRunner:
         legacy_path: Path = DEFAULT_HOOKS_CONFIG_PATH,
         *,
         record_runs: bool = True,
+        strict_mfdb: bool = False,
     ) -> "BejsonHookRunner":
         if mfdb_manifest.is_file():
             try:
                 return cls.from_mfdb(mfdb_manifest, record_runs=record_runs)
             except Exception as exc:  # noqa: BLE001
+                if strict_mfdb:
+                    raise AgentError(
+                        f"strict MFDB hook load failed for {mfdb_manifest}: {exc}",
+                        EXIT_SCHEMA_VALIDATION_FAILURE,
+                    ) from exc
                 LOGGER.warning("failed loading hooks MFDB %s; trying legacy fallback: %s", mfdb_manifest, exc)
         if legacy_path.is_file():
             try:
@@ -792,19 +798,19 @@ class BejsonHookRunner:
         env: Dict[str, str] = {
             k: v for k, v in os.environ.items() if k in _SAFE_HOOK_ENV_KEYS
         }
-        env["MODERN_AGENT_HOOK_ID"] = hook.hook_id
-        env["MODERN_AGENT_HOOK_EVENT"] = hook.event_name
-        env["MODERN_AGENT_HOOK_TOOL"] = tool_name
-        env["MODERN_AGENT_WORKSPACE"] = str(workspace_root)
         if env_extras:
             for k, v in env_extras.items():
                 key = str(k).strip()
-                if not key or key.upper() in _BLOCKED_HOOK_ENV_KEYS or _SECRET_ENV_KEY_RE.search(key):
+                if not key or key.upper() in _BLOCKED_HOOK_ENV_KEYS or key.upper() in _SAFE_HOOK_ENV_KEYS or _SECRET_ENV_KEY_RE.search(key):
                     continue
                 val = str(v)
                 if any(ch in val for ch in ("\x00", "\r", "\n")):
                     continue
                 env[key] = val
+        env["MODERN_AGENT_HOOK_ID"] = hook.hook_id
+        env["MODERN_AGENT_HOOK_EVENT"] = hook.event_name
+        env["MODERN_AGENT_HOOK_TOOL"] = tool_name
+        env["MODERN_AGENT_WORKSPACE"] = str(workspace_root)
 
         proc: Optional[asyncio.subprocess.Process] = None
         timed_out = False

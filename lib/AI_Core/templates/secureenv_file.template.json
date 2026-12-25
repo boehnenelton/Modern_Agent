@@ -1,0 +1,43 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Schema_Name": "GlobalEnv",
+  "Records_Type": [
+    "EnvironmentVariable"
+  ],
+  "Fields": [
+    {
+      "name": "var_name",
+      "type": "string",
+      "description": "The name of the environment variable",
+      "field_uuid": "40e907f6-6a0b-43ef-9cf7-98634d436c38"
+    },
+    {
+      "name": "var_value",
+      "type": "string",
+      "description": "The literal value of the variable",
+      "field_uuid": "e93f6dd0-4dec-4acd-80e0-55931f55662e"
+    },
+    {
+      "name": "var_type",
+      "type": "string",
+      "description": "The data type: string, int, boolean, or secret",
+      "field_uuid": "9a69b458-145f-4e9e-afb0-c4f5e628d1ff"
+    }
+  ],
+  "Values": [
+    [
+      "e81f2cb1-5b5d-4ef2-96d9-a3e83cab2ef0",
+      "GEMINI_KEY_1",
+      "",
+      "secret"
+    ],
+    [
+      "5073ad82-39af-4deb-b5c5-4379b5d230a5",
+      "GEMINI_KEY_2",
+      "",
+      "secret"
+    ]
+  ]
+}

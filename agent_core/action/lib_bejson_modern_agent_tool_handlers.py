@@ -138,41 +138,6 @@ def _raw_candidate_path(cwd_path: Path, raw_arg: str) -> Path:
     return p if p.is_absolute() else (cwd_path / p)
 
 
-def _is_ordered_subsequence(needle: str, haystack: str) -> bool:
-    it = iter(haystack)
-    return all(ch in it for ch in needle)
-
-
-def _fuzzy_score_path(query: str, rel_path: str, basename: str) -> float:
-    """Compute a deterministic relevance score in [0.0, 1.0+] for fuzzy filename matching."""
-    q = query.strip().lower()
-    if not q:
-        return 0.0
-    b_low = basename.lower()
-    r_low = rel_path.lower()
-    if b_low == q or r_low == q:
-        return 1.0
-    if b_low.startswith(q):
-        return 0.95
-    if q in b_low:
-        return 0.88 + 0.05 * (len(q) / max(1, len(b_low)))
-    if q in r_low:
-        return 0.80 + 0.05 * (len(q) / max(1, len(r_low)))
-    tokens = [t for t in re.split(r"[\s_/\\.\-]+", q) if t]
-    if len(tokens) > 1 and all(t in r_low for t in tokens):
-        in_base = sum(1 for t in tokens if t in b_low)
-        return 0.72 + 0.06 * (in_base / len(tokens))
-    q_compact = "".join(tokens)
-    if q_compact and _is_ordered_subsequence(q_compact, b_low):
-        ratio = difflib.SequenceMatcher(None, q_compact, b_low).ratio()
-        return 0.55 + 0.15 * ratio
-    if q_compact and _is_ordered_subsequence(q_compact, r_low):
-        ratio = difflib.SequenceMatcher(None, q_compact, r_low).ratio()
-        return 0.40 + 0.12 * ratio
-    ratio_b = difflib.SequenceMatcher(None, q, b_low).ratio()
-    if ratio_b >= 0.58:
-        return 0.35 * ratio_b
-    return 0.0
 
 
 def verify_python_syntax_path(ws_root: Path, base: Path) -> Tuple[bool, str]:
@@ -653,186 +618,6 @@ def _handle_tree_view(ctx: ToolExecutionContext) -> ToolExecutionResult:
     _walk(target, "", 1)
     return ToolExecutionResult(output_text="\n".join(lines), exit_code=0, duration_ms=ctx.elapsed_ms())
 
-def _handle_find_files(ctx: ToolExecutionContext) -> ToolExecutionResult:
-    args = ctx.args
-    ws_root = ctx.ws_root
-    cwd_path = ctx.cwd_path
-    pattern = str(args.get("pattern", "*")).strip() or "*"
-    base = resolve_confined_path(ws_root, cwd_path, str(args.get("path", ".") or "."))
-    if not base.is_dir():
-        return ToolExecutionResult(output_text=f"error: directory not found: {base.name}", exit_code=1, duration_ms=ctx.elapsed_ms())
-    ok_l, l_val, err_l = _parse_int_arg(args, "max_results", 100)
-    if not ok_l or l_val is None:
-        return ToolExecutionResult(output_text=err_l, exit_code=1, duration_ms=ctx.elapsed_ms())
-    limit = max(1, min(_MAX_FIND_RESULTS, l_val))
-    matches: List[str] = []
-    ws_resolved = ws_root.resolve()
-    for p in sorted(base.rglob("*")):
-        if any(part in _SKIP_SEARCH_DIRS for part in p.relative_to(base).parts):
-            continue
-        if p.is_symlink():
-            continue
-        rel = p.relative_to(ws_resolved).as_posix()
-        if fnmatch.fnmatch(p.name, pattern) or fnmatch.fnmatch(rel, pattern):
-            matches.append(rel)
-            if len(matches) >= limit:
-                break
-    return ToolExecutionResult(output_text="\n".join(matches) if matches else "(no matches)", exit_code=0, duration_ms=ctx.elapsed_ms())
-
-def _handle_fuzzy_find(ctx: ToolExecutionContext) -> ToolExecutionResult:
-    args = ctx.args
-    ws_root = ctx.ws_root
-    cwd_path = ctx.cwd_path
-    query = str(args.get("query", "")).strip()
-    if not query:
-        return ToolExecutionResult(output_text="error: fuzzy_find query cannot be empty", exit_code=1, duration_ms=ctx.elapsed_ms())
-    if len(query) > _MAX_REGEX_LENGTH:
-        return ToolExecutionResult(output_text=f"error: fuzzy_find query exceeds {_MAX_REGEX_LENGTH} chars", exit_code=1, duration_ms=ctx.elapsed_ms())
-    base = resolve_confined_path(ws_root, cwd_path, str(args.get("path", ".") or "."))
-    if not base.is_dir():
-        return ToolExecutionResult(output_text=f"error: directory not found: {base.name}", exit_code=1, duration_ms=ctx.elapsed_ms())
-    ok_l, l_val, err_l = _parse_int_arg(args, "max_results", 20)
-    if not ok_l or l_val is None:
-        return ToolExecutionResult(output_text=err_l, exit_code=1, duration_ms=ctx.elapsed_ms())
-    limit = max(1, min(_MAX_FUZZY_RESULTS, l_val))
-    ws_resolved = ws_root.resolve()
-    scored: List[Tuple[float, str]] = []
-    scanned = 0
-    for p in sorted(base.rglob("*")):
-        if p.is_symlink() or not p.is_file():
-            continue
-        if any(part in _SKIP_SEARCH_DIRS for part in p.relative_to(base).parts):
-            continue
-        scanned += 1
-        if scanned > _MAX_FUZZY_SCAN_ENTRIES:
-            break
-        rel = p.relative_to(ws_resolved).as_posix()
-        sc = _fuzzy_score_path(query, rel, p.name)
-        if sc > 0.0:
-            scored.append((sc, rel))
-    scored.sort(key=lambda item: (-item[0], len(item[1]), item[1]))
-    top = [f"{rel} (score={sc:.2f})" for sc, rel in scored[:limit]]
-    return ToolExecutionResult(output_text="\n".join(top) if top else "(no matches)", exit_code=0, duration_ms=ctx.elapsed_ms())
-
-def search_workspace_text(
-    ws_root: Path,
-    cwd_path: Path,
-    pattern: str,
-    rel_path: str = ".",
-    *,
-    use_regex: bool = True,
-    max_matches: int = 50,
-) -> Tuple[bool, str]:
-    """Workspace-confined text/regex search shared by search_text tool and /grep slash command."""
-    if not pattern:
-        return False, "error: search_text pattern cannot be empty"
-    if len(pattern) > _MAX_REGEX_LENGTH:
-        return False, f"error: search_text pattern exceeds {_MAX_REGEX_LENGTH} chars"
-    base = resolve_confined_path(ws_root, cwd_path, str(rel_path or "."))
-    clamped_max = max(1, min(200, int(max_matches)))
-    try:
-        rx = re.compile(pattern) if use_regex else re.compile(re.escape(pattern))
-    except re.error as exc:
-        return False, f"error: invalid regex: {exc}"
-    files = [base] if base.is_file() else sorted(base.rglob("*")) if base.is_dir() else []
-    ws_resolved = ws_root.resolve()
-    hits: List[str] = []
-    total_bytes = 0
-    for fp in files:
-        if not fp.is_file() or fp.is_symlink():
-            continue
-        if base.is_dir() and any(part in _SKIP_SEARCH_DIRS for part in fp.relative_to(base).parts):
-            continue
-        try:
-            if fp.stat().st_size > _MAX_SEARCH_FILE_BYTES:
-                continue
-        except OSError:
-            continue
-        raw = fp.read_bytes()
-        if b"\x00" in raw[:4096]:
-            continue
-        rel = fp.resolve().relative_to(ws_resolved).as_posix()
-        for lineno, line in enumerate(raw.decode("utf-8", errors="replace").splitlines(), start=1):
-            if rx.search(line):
-                entry = f"{rel}:{lineno}: {line[:240]}"
-                total_bytes += len(entry.encode("utf-8")) + 1
-                if total_bytes > _MAX_SEARCH_OUTPUT_BYTES:
-                    hits.append("... (output capped)")
-                    return True, "\n".join(hits)
-                hits.append(entry)
-                if len(hits) >= clamped_max:
-                    return True, "\n".join(hits)
-    return True, "\n".join(hits) if hits else "(no matches)"
-
-
-def _handle_search_text(ctx: ToolExecutionContext) -> ToolExecutionResult:
-    args = ctx.args
-    pattern = str(args.get("pattern", ""))
-    use_regex = _parse_bool_arg(args, "regex", True)
-    ok_m, m_val, err_m = _parse_int_arg(args, "max_matches", 50)
-    if not ok_m or m_val is None:
-        return ToolExecutionResult(output_text=err_m, exit_code=1, duration_ms=ctx.elapsed_ms())
-    ok, output = search_workspace_text(
-        ctx.ws_root,
-        ctx.cwd_path,
-        pattern,
-        str(args.get("path", ".") or "."),
-        use_regex=use_regex,
-        max_matches=m_val,
-    )
-    return ToolExecutionResult(output_text=output, exit_code=0 if ok else 1, duration_ms=ctx.elapsed_ms())
-
-def _handle_count_matches(ctx: ToolExecutionContext) -> ToolExecutionResult:
-    args = ctx.args
-    ws_root = ctx.ws_root
-    cwd_path = ctx.cwd_path
-    pattern = str(args.get("pattern", ""))
-    if not pattern:
-        return ToolExecutionResult(output_text="error: count_matches pattern cannot be empty", exit_code=1, duration_ms=ctx.elapsed_ms())
-    if len(pattern) > _MAX_REGEX_LENGTH:
-        return ToolExecutionResult(output_text=f"error: count_matches pattern exceeds {_MAX_REGEX_LENGTH} chars", exit_code=1, duration_ms=ctx.elapsed_ms())
-    base = resolve_confined_path(ws_root, cwd_path, str(args.get("path", ".") or "."))
-    use_regex = _parse_bool_arg(args, "regex", True)
-    try:
-        rx = re.compile(pattern) if use_regex else re.compile(re.escape(pattern))
-    except re.error as exc:
-        return ToolExecutionResult(output_text=f"error: invalid regex: {exc}", exit_code=1, duration_ms=ctx.elapsed_ms())
-    files = [base] if base.is_file() else sorted(base.rglob("*")) if base.is_dir() else []
-    ws_resolved = ws_root.resolve()
-    per_file: List[str] = []
-    total_matches = 0
-    matched_files = 0
-    scanned_files = 0
-    truncated = False
-    for fp in files:
-        if not fp.is_file() or fp.is_symlink():
-            continue
-        if base.is_dir() and any(part in _SKIP_SEARCH_DIRS for part in fp.relative_to(base).parts):
-            continue
-        if scanned_files >= _MAX_COUNT_MATCH_FILES:
-            truncated = True
-            break
-        scanned_files += 1
-        try:
-            if fp.stat().st_size > _MAX_SEARCH_FILE_BYTES:
-                continue
-        except OSError:
-            continue
-        raw = fp.read_bytes()
-        if b"\x00" in raw[:4096]:
-            continue
-        cnt = sum(1 for _ in rx.finditer(raw.decode("utf-8", errors="replace")))
-        if cnt > 0:
-            matched_files += 1
-            total_matches += cnt
-            if len(per_file) < 100:
-                rel = fp.resolve().relative_to(ws_resolved).as_posix()
-                per_file.append(f"{rel}: {cnt}")
-    summary = f"Total: {total_matches} match(es) across {matched_files} file(s)"
-    if truncated:
-        summary += f" (scan capped at {_MAX_COUNT_MATCH_FILES} files)"
-    out = "\n".join(per_file + [summary]) if per_file else summary
-    return ToolExecutionResult(output_text=out, exit_code=0, duration_ms=ctx.elapsed_ms())
 
 def _handle_make_dir(ctx: ToolExecutionContext) -> ToolExecutionResult:
     args = ctx.args
@@ -904,206 +689,32 @@ def _handle_restore_file(ctx: ToolExecutionContext) -> ToolExecutionResult:
     ok, msg = restore_backup_or_checkpoint(ws_root, target_id, ctx.atomic_writer)
     return ToolExecutionResult(output_text=msg, exit_code=0 if ok else 1, duration_ms=ctx.elapsed_ms())
 
-def _handle_bejson_create(ctx: ToolExecutionContext) -> ToolExecutionResult:
-    args = ctx.args
-    ws_root = ctx.ws_root
-    cwd_path = ctx.cwd_path
-    raw_path_arg = str(args.get("path", ""))
-    if _raw_candidate_path(cwd_path, raw_path_arg).is_symlink():
-        return ToolExecutionResult(output_text="error: refusing to create BEJSON at symlink target", exit_code=1, duration_ms=ctx.elapsed_ms())
-    target = resolve_confined_path(ws_root, cwd_path, raw_path_arg)
-    rec_type = str(args.get("records_type", ""))
-    raw_fields = args.get("fields_json")
-    v_ok, _, v_err = validate_bejson_create(target, rec_type, raw_fields)
-    if not v_ok:
-        return ToolExecutionResult(output_text=v_err, exit_code=1, duration_ms=ctx.elapsed_ms())
-    if ctx.is_dry_run:
-        return ToolExecutionResult(
-            output_text=f"[DRY-RUN] bejson_create: {target.name} (Records_Type={rec_type})",
-            exit_code=0,
-            duration_ms=ctx.elapsed_ms(),
-        )
-    ok, msg = create_bejson_file(target, rec_type, raw_fields)
-    return ToolExecutionResult(output_text=msg, exit_code=0 if ok else 1, duration_ms=ctx.elapsed_ms())
 
-def _handle_bejson_fields(ctx: ToolExecutionContext) -> ToolExecutionResult:
-    args = ctx.args
-    ws_root = ctx.ws_root
-    cwd_path = ctx.cwd_path
-    target = resolve_confined_path(ws_root, cwd_path, str(args.get("path", "")))
-    ok, msg = inspect_bejson_fields(target)
-    return ToolExecutionResult(output_text=msg, exit_code=0 if ok else 1, duration_ms=ctx.elapsed_ms())
+from agent_core.action.lib_bejson_modern_agent_tool_handlers_bejson import (
+    _handle_bejson_add_field,
+    _handle_bejson_add_row,
+    _handle_bejson_columns,
+    _handle_bejson_create,
+    _handle_bejson_delete_row,
+    _handle_bejson_fields,
+    _handle_bejson_set_value,
+    _handle_bejson_validate,
+    _handle_checklist_add,
+    _handle_checklist_check,
+    _handle_checklist_create,
+    _handle_checklist_view,
+    _handle_verify_python_syntax,
+)
+from agent_core.action.lib_bejson_modern_agent_tool_handlers_search import (
+    _fuzzy_score_path,
+    _handle_count_matches,
+    _handle_find_files,
+    _handle_fuzzy_find,
+    _handle_search_text,
+    _is_ordered_subsequence,
+    search_workspace_text,
+)
 
-def _handle_bejson_validate(ctx: ToolExecutionContext) -> ToolExecutionResult:
-    args = ctx.args
-    ws_root = ctx.ws_root
-    cwd_path = ctx.cwd_path
-    target = resolve_confined_path(ws_root, cwd_path, str(args.get("path", "")))
-    ok, msg = validate_bejson_file(target)
-    return ToolExecutionResult(output_text=msg, exit_code=0 if ok else 1, duration_ms=ctx.elapsed_ms())
-
-def _handle_bejson_columns(ctx: ToolExecutionContext) -> ToolExecutionResult:
-    args = ctx.args
-    ws_root = ctx.ws_root
-    cwd_path = ctx.cwd_path
-    target = resolve_confined_path(ws_root, cwd_path, str(args.get("path", "")))
-    raw_cols = str(args.get("columns", ""))
-    cols = [c.strip() for c in raw_cols.split(",") if c.strip()] if raw_cols else []
-    ok_sr, sr_val, err_sr = _parse_int_arg(args, "start_row", 0)
-    if not ok_sr or sr_val is None:
-        return ToolExecutionResult(output_text=err_sr, exit_code=1, duration_ms=ctx.elapsed_ms())
-    ok_mr, mr_val, err_mr = _parse_int_arg(args, "max_rows", 50)
-    if not ok_mr or mr_val is None:
-        return ToolExecutionResult(output_text=err_mr, exit_code=1, duration_ms=ctx.elapsed_ms())
-    ok, msg = project_bejson_columns(
-        target,
-        cols,
-        start_row=sr_val,
-        max_rows=mr_val,
-    )
-    return ToolExecutionResult(output_text=msg, exit_code=0 if ok else 1, duration_ms=ctx.elapsed_ms())
-
-def _handle_bejson_add_field(ctx: ToolExecutionContext) -> ToolExecutionResult:
-    args = ctx.args
-    ws_root = ctx.ws_root
-    cwd_path = ctx.cwd_path
-    raw_path_arg = str(args.get("path", ""))
-    if _raw_candidate_path(cwd_path, raw_path_arg).is_symlink():
-        return ToolExecutionResult(output_text="error: refusing to mutate symlink BEJSON target directly", exit_code=1, duration_ms=ctx.elapsed_ms())
-    target = resolve_confined_path(ws_root, cwd_path, raw_path_arg)
-    fname_arg = str(args.get("field_name", ""))
-    ftype_arg = str(args.get("field_type", ""))
-    v_ok, _, _, _, v_err = validate_bejson_add_field(target, fname_arg, ftype_arg)
-    if not v_ok:
-        return ToolExecutionResult(output_text=v_err, exit_code=1, duration_ms=ctx.elapsed_ms())
-    if ctx.is_dry_run:
-        return ToolExecutionResult(
-            output_text=f"[DRY-RUN] bejson_add_field: {fname_arg} ({ftype_arg}) -> {target.name}",
-            exit_code=0,
-            duration_ms=ctx.elapsed_ms(),
-        )
-    backup_id = snapshot_before_write(ws_root, target, "bejson_add_field", ctx.atomic_writer)
-    ok, msg = add_bejson_field(target, fname_arg, ftype_arg)
-    suffix = f" (backup={backup_id})" if ok and backup_id else ""
-    return ToolExecutionResult(output_text=msg + suffix, exit_code=0 if ok else 1, duration_ms=ctx.elapsed_ms())
-
-def _handle_bejson_set_value(ctx: ToolExecutionContext) -> ToolExecutionResult:
-    args = ctx.args
-    ws_root = ctx.ws_root
-    cwd_path = ctx.cwd_path
-    raw_path_arg = str(args.get("path", ""))
-    if _raw_candidate_path(cwd_path, raw_path_arg).is_symlink():
-        return ToolExecutionResult(output_text="error: refusing to mutate symlink BEJSON target directly", exit_code=1, duration_ms=ctx.elapsed_ms())
-    target = resolve_confined_path(ws_root, cwd_path, raw_path_arg)
-    ok_ri, ri_val, err_ri = _parse_int_arg(args, "row_index", 0)
-    if not ok_ri or ri_val is None:
-        return ToolExecutionResult(output_text=err_ri, exit_code=1, duration_ms=ctx.elapsed_ms())
-    field_name_arg = str(args.get("field_name", ""))
-    v_ok, _, _, _, _, v_err = validate_bejson_cell_update(target, ri_val, field_name_arg, args.get("value"))
-    if not v_ok:
-        return ToolExecutionResult(output_text=v_err, exit_code=1, duration_ms=ctx.elapsed_ms())
-    if ctx.is_dry_run:
-        return ToolExecutionResult(
-            output_text=f"[DRY-RUN] bejson_set_value: {target.name}[{ri_val}].{field_name_arg}={args.get('value')!r}",
-            exit_code=0,
-            duration_ms=ctx.elapsed_ms(),
-        )
-    backup_id = snapshot_before_write(ws_root, target, "bejson_set_value", ctx.atomic_writer)
-    ok, msg = set_bejson_cell_value(target, ri_val, field_name_arg, args.get("value"))
-    suffix = f" (backup={backup_id})" if ok and backup_id else ""
-    return ToolExecutionResult(output_text=msg + suffix, exit_code=0 if ok else 1, duration_ms=ctx.elapsed_ms())
-
-def _handle_bejson_add_row(ctx: ToolExecutionContext) -> ToolExecutionResult:
-    args = ctx.args
-    ws_root = ctx.ws_root
-    cwd_path = ctx.cwd_path
-    raw_path_arg = str(args.get("path", ""))
-    if _raw_candidate_path(cwd_path, raw_path_arg).is_symlink():
-        return ToolExecutionResult(output_text="error: refusing to mutate symlink BEJSON target directly", exit_code=1, duration_ms=ctx.elapsed_ms())
-    target = resolve_confined_path(ws_root, cwd_path, raw_path_arg)
-    raw_row = args.get("row_json")
-    v_ok, _, _, v_err = validate_bejson_row_append(target, raw_row)
-    if not v_ok:
-        return ToolExecutionResult(output_text=v_err, exit_code=1, duration_ms=ctx.elapsed_ms())
-    if ctx.is_dry_run:
-        return ToolExecutionResult(
-            output_text=f"[DRY-RUN] bejson_add_row: append 1 row -> {target.name}",
-            exit_code=0,
-            duration_ms=ctx.elapsed_ms(),
-        )
-    backup_id = snapshot_before_write(ws_root, target, "bejson_add_row", ctx.atomic_writer)
-    ok, msg = append_bejson_row(target, raw_row)
-    suffix = f" (backup={backup_id})" if ok and backup_id else ""
-    return ToolExecutionResult(output_text=msg + suffix, exit_code=0 if ok else 1, duration_ms=ctx.elapsed_ms())
-
-def _handle_bejson_delete_row(ctx: ToolExecutionContext) -> ToolExecutionResult:
-    args = ctx.args
-    ws_root = ctx.ws_root
-    cwd_path = ctx.cwd_path
-    raw_path_arg = str(args.get("path", ""))
-    if _raw_candidate_path(cwd_path, raw_path_arg).is_symlink():
-        return ToolExecutionResult(output_text="error: refusing to mutate symlink BEJSON target directly", exit_code=1, duration_ms=ctx.elapsed_ms())
-    target = resolve_confined_path(ws_root, cwd_path, raw_path_arg)
-    ok_ri, ri_val, err_ri = _parse_int_arg(args, "row_index", None)
-    if not ok_ri or ri_val is None:
-        return ToolExecutionResult(output_text=err_ri or "error: row_index is required", exit_code=1, duration_ms=ctx.elapsed_ms())
-    v_ok, _, _, v_err = validate_bejson_delete_row(target, ri_val)
-    if not v_ok:
-        return ToolExecutionResult(output_text=v_err, exit_code=1, duration_ms=ctx.elapsed_ms())
-    if ctx.is_dry_run:
-        return ToolExecutionResult(
-            output_text=f"[DRY-RUN] bejson_delete_row: {target.name}[{ri_val}]",
-            exit_code=0,
-            duration_ms=ctx.elapsed_ms(),
-        )
-    backup_id = snapshot_before_write(ws_root, target, "bejson_delete_row", ctx.atomic_writer)
-    ok, msg = delete_bejson_row(target, ri_val)
-    suffix = f" (backup={backup_id})" if ok and backup_id else ""
-    return ToolExecutionResult(output_text=msg + suffix, exit_code=0 if ok else 1, duration_ms=ctx.elapsed_ms())
-
-def _handle_verify_python_syntax(ctx: ToolExecutionContext) -> ToolExecutionResult:
-    args = ctx.args
-    ws_root = ctx.ws_root
-    cwd_path = ctx.cwd_path
-    base = resolve_confined_path(ws_root, cwd_path, str(args.get("path", ".") or "."))
-    ok, msg = verify_python_syntax_path(ws_root, base)
-    return ToolExecutionResult(output_text=msg, exit_code=0 if ok else 1, duration_ms=ctx.elapsed_ms())
-
-def _handle_checklist_create(ctx: ToolExecutionContext) -> ToolExecutionResult:
-    args = ctx.args
-    ws_root = ctx.ws_root
-    title = str(args.get("title", "Session Checklist"))
-    raw_tasks = str(args.get("tasks", ""))
-    parts = [p.strip() for p in re.split(r"[;\n]+", raw_tasks) if p.strip()]
-    if ctx.is_dry_run:
-        return ToolExecutionResult(output_text=f"[DRY-RUN] checklist_create: {title} ({len(parts)} tasks)", exit_code=0, duration_ms=ctx.elapsed_ms())
-    ok, msg = checklist_create(ws_root, title, parts)
-    return ToolExecutionResult(output_text=msg, exit_code=0 if ok else 1, duration_ms=ctx.elapsed_ms())
-
-def _handle_checklist_add(ctx: ToolExecutionContext) -> ToolExecutionResult:
-    args = ctx.args
-    ws_root = ctx.ws_root
-    task_text = str(args.get("task", ""))
-    if ctx.is_dry_run:
-        return ToolExecutionResult(output_text=f"[DRY-RUN] checklist_add: {task_text}", exit_code=0, duration_ms=ctx.elapsed_ms())
-    ok, msg = checklist_add(ws_root, task_text)
-    return ToolExecutionResult(output_text=msg, exit_code=0 if ok else 1, duration_ms=ctx.elapsed_ms())
-
-def _handle_checklist_check(ctx: ToolExecutionContext) -> ToolExecutionResult:
-    args = ctx.args
-    ws_root = ctx.ws_root
-    ok_tid, tid, err_tid = _parse_int_arg(args, "task_id", 0)
-    if not ok_tid or tid is None:
-        return ToolExecutionResult(output_text=err_tid, exit_code=1, duration_ms=ctx.elapsed_ms())
-    done = _parse_bool_arg(args, "done", True)
-    if ctx.is_dry_run:
-        return ToolExecutionResult(output_text=f"[DRY-RUN] checklist_check: #{tid} done={done}", exit_code=0, duration_ms=ctx.elapsed_ms())
-    ok, msg = checklist_check(ws_root, tid, done=done)
-    return ToolExecutionResult(output_text=msg, exit_code=0 if ok else 1, duration_ms=ctx.elapsed_ms())
-
-def _handle_checklist_view(ctx: ToolExecutionContext) -> ToolExecutionResult:
-    ws_root = ctx.ws_root
-    return ToolExecutionResult(output_text=checklist_view(ws_root), exit_code=0, duration_ms=ctx.elapsed_ms())
 
 
 

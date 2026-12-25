@@ -153,20 +153,20 @@ class IntegrationInvariantTests(unittest.TestCase):
         self.assertIn("hud_replay", reg.entity_names())
         self.assertEqual(reg.column("hud_replay", "seq"), "event_seq")
 
-    def test_version_sync_v10110_pkg158(self):
+    def test_version_sync_v10110_pkg165(self):
         from agent_core import lib_bejson_modern_agent_constants as constants
 
         self.assertEqual(constants.PROJECT_VERSION, "10110")
         tracker = json.loads((PROJECT_ROOT_PATH / "bejson_project.json").read_text(encoding="utf-8"))
         self.assertEqual(tracker.get("Project_Version"), "10110")
-        self.assertEqual(int(tracker.get("Package_Version")), 158)
+        self.assertEqual(int(tracker.get("Package_Version")), 159)
         self.assertEqual(tracker.get("Project_GUID"), "GUID_PLACEHOLDER")
         row = tracker["Values"][0]
         fmap = {f["name"]: i for i, f in enumerate(tracker["Fields"])}
         self.assertEqual(row[fmap["Project_Version"]], "10110")
-        self.assertEqual(int(row[fmap["Package_Version"]]), 158)
+        self.assertEqual(int(row[fmap["Package_Version"]]), 165)
         self.assertEqual(row[fmap["Project_GUID"]], "GUID_PLACEHOLDER")
-        self.assertEqual(row[fmap["Archive_Filename"]], "Modern_Agent_Design-V10110-PKG158.zip")
+        self.assertEqual(row[fmap["Archive_Filename"]], "Modern_Agent_Design-V10110-PKG165.zip")
 
 
     def test_hostile_audit_migrate_taxonomy_and_strict_bejson_tools(self):

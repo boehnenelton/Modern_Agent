@@ -3,6 +3,8 @@
 lib_bejson_modern_agent_hud_terminal_guard.py | Chaining SIGINT/SIGTERM/SIGHUP TerminalGuard with termios save/restore and atexit backstop (D12) | 10109 | 2026-12-02 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
 from __future__ import annotations
+import logging
+_AST_AUDIT_LOG = logging.getLogger(__name__)
 
 import atexit
 import signal
@@ -121,13 +123,13 @@ class TerminalGuard:
         if termios is not None and self._saved_termios is not None and self._stdin_fd is not None:
             try:
                 termios.tcsetattr(self._stdin_fd, termios.TCSADRAIN, self._saved_termios)
-            except Exception:
-                pass
+            except Exception as _exc:
+                _AST_AUDIT_LOG.debug("suppressed error in %s:%d: %s", __name__, 124, _exc)
         try:
             self._stdout.write(TERMINAL_RESET_SEQUENCE)
             self._stdout.flush()
-        except Exception:
-            pass
+        except Exception as _exc:
+            _AST_AUDIT_LOG.debug("suppressed error in %s:%d: %s", __name__, 129, _exc)
 
     def uninstall(self) -> None:
         self.restore()
@@ -143,6 +145,6 @@ class TerminalGuard:
             sys.excepthook = self._prior_excepthook
         try:
             atexit.unregister(self.restore)
-        except Exception:
-            pass
+        except Exception as _exc:
+            _AST_AUDIT_LOG.debug("suppressed error in %s:%d: %s", __name__, 146, _exc)
         self._installed = False

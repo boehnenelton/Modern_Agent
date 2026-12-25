@@ -3,6 +3,8 @@
 lib_bejson_modern_agent_domain_registry.py | Canonical BEJSON MFDB v1.40 DomainRegistry loader, alias normalizer, fail-closed allowlist validator, Reuse-Before-Creation similarity gate, and file header parser | 10110 | 2026-12-21 | Elton Boehnen - boehnenelton2024@gmail.com - boehnenelton2024.pages.dev - github.com/boehnenelton | 9e4b1c72-6a3d-4f18-b52e-8c0d9a7f31e6
 """
 from __future__ import annotations
+import logging
+_AST_AUDIT_LOG = logging.getLogger(__name__)
 
 import difflib
 import json
@@ -592,7 +594,8 @@ def parse_file_domain_header(file_path: Path) -> Tuple[str, ...]:
             if file_path.stat().st_size > 1_048_576:
                 return ()
             obj = json.loads(file_path.read_text(encoding="utf-8", errors="replace"))
-        except Exception:  # noqa: BLE001
+        except Exception as _exc:  # noqa: BLE001
+            _AST_AUDIT_LOG.debug("suppressed error in %s:%d: %s", __name__, 595, _exc)
             return ()
         if isinstance(obj, Mapping):
             doms = obj.get("Domains")

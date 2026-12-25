@@ -292,8 +292,8 @@ class RestProviderTransport(ProviderTransportInterface):
                 retry_after_header = http_err.headers.get("Retry-After") if http_err.headers else None
                 try:
                     http_err.close()
-                except Exception:
-                    pass
+                except Exception as _exc:
+                    LOGGER.debug("suppressed error in %s:%d: %s", __name__, 295, _exc)
                 if status_code not in RETRYABLE_HTTP_STATUS_CODES:
                     self._record_failure()
                     raise AgentError(

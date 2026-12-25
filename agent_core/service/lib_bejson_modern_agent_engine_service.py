@@ -37,7 +37,7 @@ class ModernAgentEngineService:
         *,
         project_root: Optional[Path] = None,
         orchestrator_factory: Optional[Callable[[], Any]] = None,
-        version_tag: str = "V10110-PKG158",
+        version_tag: str = "V10110-PKG159",
         require_credentials: bool = False,
     ) -> None:
         self._config = config
@@ -121,11 +121,13 @@ class ModernAgentEngineService:
                 daemon=True,
             )
             self._thread.start()
-            ready_event.wait(timeout=30.0)
+            ready = ready_event.wait(timeout=30.0)
             if startup_error:
                 self._thread.join(timeout=2.0)
                 self._thread = None
                 raise startup_error[0]
+            if not ready:
+                raise RuntimeError("ModernAgentEngineService startup timed out after 30.0s.")
             if self._loop is None:
                 raise RuntimeError("ModernAgentEngineService failed to start background event loop.")
             self._started_monotonic = time.monotonic()
@@ -148,24 +150,34 @@ class ModernAgentEngineService:
                 LOGGER.warning("heartbeat stop warning: %s", exc)
 
         if loop is not None and not loop.is_closed():
-            loop.call_soon_threadsafe(loop.stop)
+            try:
+                loop.call_soon_threadsafe(loop.stop)
+            except RuntimeError:
+                LOGGER.debug("event loop closed before call_soon_threadsafe(loop.stop)")
         if thread is not None and thread.is_alive():
             thread.join(timeout=10.0)
+        still_alive = thread is not None and thread.is_alive()
+        if still_alive:
+            LOGGER.warning("background event loop thread did not exit within 10.0s; retaining references")
 
+        dropped_shutdown_events = 0
         with self._sub_lock:
             for sub_q in self._subscribers:
                 try:
                     sub_q.put_nowait({"event_type": "SERVICE_SHUTDOWN", "payload": {}})
                 except queue.Full:
-                    pass
+                    dropped_shutdown_events += 1
             self._subscribers.clear()
+        if dropped_shutdown_events:
+            LOGGER.debug("SERVICE_SHUTDOWN event dropped for %d full subscriber queue(s)", dropped_shutdown_events)
 
-        with self._state_lock:
-            self._thread = None
-            self._orchestrator = None
-            self._router = None
-            self._session_stack = None
-            self._confirmation_bridge = None
+        if not still_alive:
+            with self._state_lock:
+                self._thread = None
+                self._orchestrator = None
+                self._router = None
+                self._session_stack = None
+                self._confirmation_bridge = None
         LOGGER.info("ModernAgentEngineService stopped.")
 
     def __enter__(self) -> "ModernAgentEngineService":

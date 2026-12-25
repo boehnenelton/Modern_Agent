@@ -33,6 +33,11 @@ class HudLoggingBridgeHandler(logging.Handler):
         self._logger_name = logger_name
         self._detached_handlers: List[logging.Handler] = []
         self._attached = False
+        self._dropped_count = 0
+
+    @property
+    def dropped_count(self) -> int:
+        return self._dropped_count
 
     def install(self) -> None:
         if self._attached:
@@ -74,4 +79,5 @@ class HudLoggingBridgeHandler(logging.Handler):
                 )
             )
         except Exception:
-            pass
+            self._dropped_count += 1
+            self.handleError(record)

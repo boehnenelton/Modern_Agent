@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modern Agent Design (V10110-PKG159) - Architecture Diagrams</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --ink: #000000;
+    --accent: #DE2626;
+    --surface: #f7f7f7;
+    --border: #000000;
+    --muted: #444444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 28px 32px 64px 32px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+  }
+  header {
+    border-top: 5px solid var(--accent);
+    border-bottom: 2px solid var(--ink);
+    padding: 16px 0 18px 0;
+    margin-bottom: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 28px;
+    letter-spacing: -0.02em;
+  }
+  .tag {
+    background: var(--accent);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .diagram-card {
+    border: 2px solid var(--ink);
+    background: #ffffff;
+    margin-bottom: 36px;
+  }
+  .card-head {
+    background: var(--ink);
+    color: #ffffff;
+    padding: 12px 18px;
+    border-bottom: 3px solid var(--accent);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-head h2 {
+    margin: 0;
+    font-size: 17px;
+    letter-spacing: 0.02em;
+  }
+  .card-head span {
+    font-size: 12px;
+    color: #f0f0f0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .svg-wrap {
+    padding: 16px;
+    background: #ffffff;
+    overflow-x: auto;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-width: 820px;
+  }
+  .caption {
+    border-top: 1px solid #d4d4d4;
+    background: var(--surface);
+    padding: 12px 18px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .caption strong { color: var(--ink); }
+  @media (max-width: 720px) {
+    body { padding: 16px 14px 40px 14px; }
+    h1 { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Modern Agent Design &mdash; System Diagrams</h1>
+      <div style="font-size:13px;color:#444;margin-top:4px;">Elton Boehnen &middot; BEJSON 105 / MFDB v1.40 &middot; Vendored libraries_105 V5.9.25 PKG167</div>
+    </div>
+    <span class="tag">V10110-PKG159 &middot; 349/349 PASS</span>
+  </header>
+
+  <!-- DIAGRAM 1: 7-TIER SYSTEM ARCHITECTURE -->
+  <section class="diagram-card">
+    <div class="card-head">
+      <h2>Diagram 1: Layered System Architecture &amp; Module Map</h2>
+      <span>run_agent.py &rarr; agent_core/ &rarr; lib/</span>
+    </div>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 1120 680" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Modern Agent Design layered system architecture">
+        <defs>
+          <marker id="arr-blk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
+          </marker>
+          <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#DE2626"/>
+          </marker>
+        </defs>
+
+        <!-- Background grid frame -->
+        <rect x="0" y="0" width="1120" height="680" fill="#ffffff"/>
+
+        <!-- Layer 1: Entrypoints -->
+        <rect x="30" y="20" width="1060" height="92" fill="#f7f7f7" stroke="#000000" stroke-width="2"/>
+        <rect x="30" y="20" width="190" height="92" fill="#000000"/>
+        <text x="125" y="60" fill="#ffffff" font-size="13" font-weight="800" text-anchor="middle" letter-spacing="1">ENTRYPOINTS</text>
+        <text x="125" y="80" fill="#DE2626" font-size="11" font-weight="700" text-anchor="middle">4 SURFACES</text>
+
+        <rect x="240" y="38" width="190" height="56" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+        <text x="335" y="62" font-size="13" font-weight="800" text-anchor="middle">run_agent.py</text>
+        <text x="335" y="80" font-size="11" fill="#444444" text-anchor="middle">CLI &middot; 13 flags &middot; HUD</text>
+
+        <rect x="450" y="38" width="195" height="56" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+        <text x="547" y="62" font-size="13" font-weight="800" text-anchor="middle">advanced_launcher.py</text>
+        <text x="547" y="80" font-size="11" fill="#444444" text-anchor="middle">Operator Menu</text>
+
+        <rect x="665" y="38" width="195" height="56" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+        <text x="762" y="62" font-size="13" font-weight="800" text-anchor="middle">flask_wrapper.py</text>
+        <text x="762" y="80" font-size="11" fill="#444444" text-anchor="middle">HTTP API &middot; 15 routes</text>
+
+        <rect x="880" y="38" width="190" height="56" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+        <text x="975" y="62" font-size="13" font-weight="800" text-anchor="middle">heartbeat_runner.py</text>
+        <text x="975" y="80" font-size="11" fill="#444444" text-anchor="middle">Goal Daemon &middot; Killswitch</text>
+
+        <!-- Down arrows L1 -> L2 -->
+        <line x1="560" y1="112" x2="560" y2="138" stroke="#000000" stroke-width="2" marker-end="url(#arr-blk)"/>
+
+        <!-- Layer 2: Service & Autonomous Control -->
+        <rect x="30" y="140" width="1060" height="92" fill="#f7f7f7" stroke="#000000" stroke-width="2"/>
+        <rect x="30" y="140" width="190" height="92" fill="#000000"/>
+        <text x="125" y="178" fill="#ffffff" font-size="13" font-weight="800" text-anchor="middle" letter-spacing="1">SERVICE &amp;</text>
+        <text x="125" y="196" fill="#ffffff" font-size="13" font-weight="800" text-anchor="middle" letter-spacing="1">AUTONOMY</text>
+
+        <rect x="240" y="158" width="265" height="56" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+        <text x="372" y="182" font-size="13" font-weight="800" text-anchor="middle">agent_core/service/</text>
+        <text x="372" y="200" font-size="11" fill="#444444" text-anchor="middle">EngineService &middot; HeartbeatRunner</text>
+
+        <rect x="525" y="158" width="265" height="56" fill="#ffffff" stroke="#DE2626" stroke-width="2"/>
+        <text x="657" y="182" font-size="13" font-weight="800" text-anchor="middle">agent_core/autonomous/</text>
+        <text x="657" y="200" font-size="11" fill="#444444" text-anchor="middle">8-State FSM &middot; VerifierJudge &middot; VFS</text>
+
+        <rect x="810" y="158" width="260" height="56" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+        <text x="940" y="182" font-size="13" font-weight="800" text-anchor="middle">agent_core/registry/</text>
+        <text x="940" y="200" font-size="11" fill="#444444" text-anchor="middle">9 Composers &middot; ComponentRouter</text>
+
+        <!-- Down arrows L2 -> L3 -->
+        <line x1="560" y1="232" x2="560" y2="258" stroke="#000000" stroke-width="2" marker-end="url(#arr-blk)"/>
+
+        <!-- Layer 3: Orchestrator & Sessions -->
+        <rect x="30" y="260" width="1060" height="92" fill="#ffffff" stroke="#DE2626" stroke-width="2.5"/>
+        <rect x="30" y="260" width="190" height="92" fill="#DE2626"/>
+        <text x="125" y="298" fill="#ffffff" font-size="13" font-weight="800" text-anchor="middle" letter-spacing="1">ORCHESTRATOR</text>
+        <text x="125" y="316" fill="#ffffff" font-size="11" font-weight="700" text-anchor="middle">EVENT LOOP</text>
+
+        <rect x="240" y="278" width="390" height="56" fill="#f7f7f7" stroke="#000000" stroke-width="2"/>
+        <text x="435" y="302" font-size="13" font-weight="800" text-anchor="middle">MultiSessionOrchestrator + Compactor</text>
+        <text x="435" y="320" font-size="11" fill="#444444" text-anchor="middle">agent_core/event_loop/ &middot; 5-Stage Pre-Call Compaction</text>
+
+        <rect x="650" y="278" width="420" height="56" fill="#f7f7f7" stroke="#000000" stroke-width="2"/>
+        <text x="860" y="302" font-size="13" font-weight="800" text-anchor="middle">SessionManager &amp; AuditTrail</text>
+        <text x="860" y="320" font-size="11" fill="#444444" text-anchor="middle">agent_core/session/ &middot; Hash-Chained State Machine</text>
+
+        <!-- Branch arrows L3 -> L4 -->
+        <line x1="360" y1="352" x2="360" y2="378" stroke="#000000" stroke-width="2" marker-end="url(#arr-blk)"/>
+        <line x1="760" y1="352" x2="760" y2="378" stroke="#DE2626" stroke-width="2" marker-end="url(#arr-red)"/>
+
+        <!-- Layer 4: Provider & Action (split columns) -->
+        <!-- Left: Provider -->
+        <rect x="30" y="380" width="420" height="128" fill="#f7f7f7" stroke="#000000" stroke-width="2"/>
+        <rect x="30" y="380" width="420" height="30" fill="#000000"/>
+        <text x="240" y="400" fill="#ffffff" font-size="12" font-weight="800" text-anchor="middle" letter-spacing="1">PROVIDER LAYER (agent_core/provider/)</text>
+        <text x="50" y="432" font-size="12" font-weight="700">&bull; AI_Core &amp; Interactions API Transport</text>
+        <text x="50" y="454" font-size="12" font-weight="700">&bull; 401 Quarantine &middot; 429 Cooldown &middot; 503 Failover</text>
+        <text x="50" y="476" font-size="12" font-weight="700">&bull; Context Bubble &middot; Action Tags &middot; Free Models</text>
+        <text x="50" y="496" font-size="11" fill="#444444">8 modules &middot; zero plaintext key persistence</text>
+
+        <!-- Right: Action -->
+        <rect x="470" y="380" width="620" height="128" fill="#f7f7f7" stroke="#DE2626" stroke-width="2"/>
+        <rect x="470" y="380" width="620" height="30" fill="#DE2626"/>
+        <text x="780" y="400" fill="#ffffff" font-size="12" font-weight="800" text-anchor="middle" letter-spacing="1">ACTION &amp; GOVERNANCE LAYER (agent_core/action/ &middot; 16 modules)</text>
+
+        <rect x="488" y="422" width="185" height="72" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+        <text x="580" y="444" font-size="12" font-weight="800" text-anchor="middle">Gatekeeper</text>
+        <text x="580" y="462" font-size="10.5" fill="#444444" text-anchor="middle">PLAN_ONLY &middot; Risk Gate</text>
+        <text x="580" y="478" font-size="10.5" fill="#444444" text-anchor="middle">resolve_confined_path()</text>
+
+        <rect x="688" y="422" width="185" height="72" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+        <text x="780" y="444" font-size="12" font-weight="800" text-anchor="middle">34 Built-In Tools</text>
+        <text x="780" y="462" font-size="10.5" fill="#444444" text-anchor="middle">FS &middot; Search &middot; BEJSON</text>
+        <text x="780" y="478" font-size="10.5" fill="#444444" text-anchor="middle">Backup &middot; Checklist</text>
+
+        <rect x="888" y="422" width="185" height="72" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+        <text x="980" y="444" font-size="12" font-weight="800" text-anchor="middle">Hooks &amp; Domains</text>
+        <text x="980" y="462" font-size="10.5" fill="#444444" text-anchor="middle">MFDB v1.40 &middot; 10 Hooks</text>
+        <text x="980" y="478" font-size="10.5" fill="#444444" text-anchor="middle">29 Canonical Domains</text>
+
+        <!-- Down arrows L4 -> L5 -->
+        <line x1="240" y1="508" x2="240" y2="534" stroke="#000000" stroke-width="2" marker-end="url(#arr-blk)"/>
+        <line x1="780" y1="508" x2="780" y2="534" stroke="#000000" stroke-width="2" marker-end="url(#arr-blk)"/>
+
+        <!-- Layer 5: Process & HUD -->
+        <rect x="30" y="536" width="520" height="58" fill="#f7f7f7" stroke="#000000" stroke-width="2"/>
+        <text x="290" y="560" font-size="12.5" font-weight="800" text-anchor="middle">agent_core/process/ (4 modules)</text>
+        <text x="290" y="578" font-size="11" fill="#444444" text-anchor="middle">POSIX Process Groups &middot; SIGKILL Reaping &middot; ProbeChannel</text>
+
+        <rect x="570" y="536" width="520" height="58" fill="#f7f7f7" stroke="#000000" stroke-width="2"/>
+        <text x="830" y="560" font-size="12.5" font-weight="800" text-anchor="middle">agent_core/hud/ (14 modules)</text>
+        <text x="830" y="578" font-size="11" fill="#444444" text-anchor="middle">4 Viewports &middot; Redactor &middot; 25 Slash Commands &middot; Replay</text>
+
+        <!-- Down arrows L5 -> L6 -->
+        <line x1="560" y1="594" x2="560" y2="612" stroke="#000000" stroke-width="2" marker-end="url(#arr-blk)"/>
+
+        <!-- Layer 6: Primitives & Vendored Core -->
+        <rect x="30" y="614" width="1060" height="50" fill="#000000"/>
+        <text x="560" y="636" fill="#ffffff" font-size="12.5" font-weight="800" text-anchor="middle" letter-spacing="0.5">PRIMITIVES &amp; SPI (atomic_writer, path_lock, row_digest, core_bootstrap) &nbsp;|&nbsp; VENDORED lib/ (libraries_105 V5.9.25 PKG167, 101 SHA-256 entries)</text>
+        <text x="560" y="654" fill="#DE2626" font-size="11" font-weight="700" text-anchor="middle">config/hooks/105a.mfdb.bejson (8 entity tables, strict_fk=True) &middot; 198/198 Domain Headers OK &middot; 80/80 BEJSON Valid</text>
+      </svg>
+    </div>
+    <div class="caption">
+      <strong>Figure 1:</strong> Complete vertical slice of <code>Modern_Agent_Design</code> (<code>V10110-PKG159</code>). All subsystem wiring routes through <code>agent_core/registry/</code> composers and immutable <code>agent_core/spi/</code> contracts; the vendored <code>lib/</code> directory is read-only and SHA-256 manifest-verified.
+    </div>
+  </section>
+
+  <!-- DIAGRAM 2: TOOL EXECUTION, PLAN MODE, HOOKS & AUDIT PIPELINE -->
+  <section class="diagram-card">
+    <div class="card-head">
+      <h2>Diagram 2: Fail-Closed Tool Execution, Lifecycle Hooks &amp; Audit Pipeline</h2>
+      <span>PreToolUse &rarr; Handler &rarr; PostToolUse &rarr; HookRun MFDB</span>
+    </div>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 1120 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tool execution security and lifecycle hook pipeline">
+        <defs>
+          <marker id="a-blk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
+          </marker>
+          <marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#DE2626"/>
+          </marker>
+        </defs>
+
+        <rect x="0" y="0" width="1120" height="460" fill="#ffffff"/>
+
+        <!-- Step 1: Tool Request -->
+        <rect x="26" y="70" width="150" height="100" fill="#000000"/>
+        <text x="101" y="102" fill="#DE2626" font-size="11" font-weight="800" text-anchor="middle">STEP 1</text>
+        <text x="101" y="124" fill="#ffffff" font-size="13" font-weight="800" text-anchor="middle">Tool Request</text>
+        <text x="101" y="144" fill="#dddddd" font-size="10.5" text-anchor="middle">Model / Operator</text>
+        <text x="101" y="158" fill="#dddddd" font-size="10.5" text-anchor="middle">ActionRequest</text>
+
+        <line x1="176" y1="120" x2="206" y2="120" stroke="#000000" stroke-width="2" marker-end="url(#a-blk)"/>
+
+        <!-- Step 2: Gatekeeper -->
+        <rect x="208" y="50" width="190" height="140" fill="#f7f7f7" stroke="#DE2626" stroke-width="2.5"/>
+        <rect x="208" y="50" width="190" height="26" fill="#DE2626"/>
+        <text x="303" y="67" fill="#ffffff" font-size="11" font-weight="800" text-anchor="middle">STEP 2 &middot; GATEKEEPER</text>
+        <text x="220" y="96" font-size="11.5" font-weight="700">1. resolve_confined_path()</text>
+        <text x="220" y="116" font-size="11.5" font-weight="700">2. PLAN_ONLY check</text>
+        <text x="220" y="132" font-size="10" fill="#444444">   (is_read_only=False denied)</text>
+        <text x="220" y="152" font-size="11.5" font-weight="700">3. Risk threshold gate</text>
+        <text x="220" y="172" font-size="11.5" font-weight="700">4. Dry-run preview flag</text>
+
+        <!-- Fail branch down from Gatekeeper -->
+        <line x1="303" y1="190" x2="303" y2="246" stroke="#DE2626" stroke-width="2" marker-end="url(#a-red)"/>
+        <rect x="218" y="248" width="170" height="58" fill="#ffffff" stroke="#DE2626" stroke-width="2"/>
+        <text x="303" y="272" fill="#DE2626" font-size="12" font-weight="800" text-anchor="middle">DENY (FAIL-CLOSED)</text>
+        <text x="303" y="290" fill="#444444" font-size="10.5" text-anchor="middle">Escape / PLAN_ONLY / Unauth</text>
+
+        <line x1="398" y1="120" x2="428" y2="120" stroke="#000000" stroke-width="2" marker-end="url(#a-blk)"/>
+
+        <!-- Step 3: PreToolUse Hooks -->
+        <rect x="430" y="50" width="185" height="140" fill="#f7f7f7" stroke="#000000" stroke-width="2"/>
+        <rect x="430" y="50" width="185" height="26" fill="#000000"/>
+        <text x="522" y="67" fill="#ffffff" font-size="11" font-weight="800" text-anchor="middle">STEP 3 &middot; PRE-TOOL HOOKS</text>
+        <text x="442" y="96" font-size="11.5" font-weight="700">&bull; Global + Domain filter</text>
+        <text x="442" y="116" font-size="11.5" font-weight="700">&bull; Safe env allowlist only</text>
+        <text x="442" y="136" font-size="11.5" font-weight="700">&bull; start_new_session=True</text>
+        <text x="442" y="156" font-size="11.5" font-weight="700">&bull; Timeout SIGKILL (124)</text>
+        <text x="442" y="176" font-size="10.5" fill="#444444">e.g. hook_pre_guid_protection</text>
+
+        <!-- Block branch down from PreToolUse -->
+        <line x1="522" y1="190" x2="522" y2="246" stroke="#DE2626" stroke-width="2" marker-end="url(#a-red)"/>
+        <rect x="438" y="248" width="168" height="58" fill="#ffffff" stroke="#DE2626" stroke-width="2"/>
+        <text x="522" y="272" fill="#DE2626" font-size="12" font-weight="800" text-anchor="middle">BLOCKED (exit != 0)</text>
+        <text x="522" y="290" fill="#444444" font-size="10.5" text-anchor="middle">fail_mode=block / timeout</text>
+
+        <line x1="615" y1="120" x2="645" y2="120" stroke="#000000" stroke-width="2" marker-end="url(#a-blk)"/>
+
+        <!-- Step 4: Backup & Tool Handler -->
+        <rect x="647" y="50" width="190" height="140" fill="#ffffff" stroke="#000000" stroke-width="2.5"/>
+        <rect x="647" y="50" width="190" height="26" fill="#000000"/>
+        <text x="742" y="67" fill="#ffffff" font-size="11" font-weight="800" text-anchor="middle">STEP 4 &middot; EXECUTE</text>
+        <text x="660" y="96" font-size="11.5" font-weight="700">&bull; Pre-write SHA-256</text>
+        <text x="660" y="112" font-size="11" fill="#444444">  backup snapshot</text>
+        <text x="660" y="134" font-size="11.5" font-weight="700">&bull; Atomic temp+replace</text>
+        <text x="660" y="156" font-size="11.5" font-weight="700">&bull; TOOL_HANDLERS[name]</text>
+        <text x="660" y="176" font-size="10.5" fill="#444444">Core / BEJSON / Search</text>
+
+        <line x1="837" y1="120" x2="867" y2="120" stroke="#000000" stroke-width="2" marker-end="url(#a-blk)"/>
+
+        <!-- Step 5: PostToolUse Hooks -->
+        <rect x="869" y="50" width="225" height="140" fill="#f7f7f7" stroke="#000000" stroke-width="2"/>
+        <rect x="869" y="50" width="225" height="26" fill="#DE2626"/>
+        <text x="981" y="67" fill="#ffffff" font-size="11" font-weight="800" text-anchor="middle">STEP 5 &middot; POST-TOOL HOOKS</text>
+        <text x="882" y="96" font-size="11.5" font-weight="700">&bull; python: py_compile check</text>
+        <text x="882" y="116" font-size="11.5" font-weight="700">&bull; shell: sh -n -- check</text>
+        <text x="882" y="136" font-size="11.5" font-weight="700">&bull; bejson105/104: json.tool</text>
+        <text x="882" y="156" font-size="11.5" font-weight="700">&bull; security: secret grep scan</text>
+        <text x="882" y="176" font-size="11.5" font-weight="700">&bull; web_global: DOM sink check</text>
+
+        <!-- Feedback loop back from PostToolUse -->
+        <line x1="981" y1="190" x2="981" y2="246" stroke="#000000" stroke-width="2" marker-end="url(#a-blk)"/>
+        <rect x="884" y="248" width="194" height="58" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+        <text x="981" y="272" font-size="12" font-weight="800" text-anchor="middle">MODEL FEEDBACK</text>
+        <text x="981" y="290" fill="#444444" font-size="10.5" text-anchor="middle">inject_stdout_to_model (4KB cap)</text>
+
+        <!-- Bottom Persistent Audit Spine -->
+        <line x1="522" y1="306" x2="522" y2="346" stroke="#000000" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#a-blk)"/>
+        <line x1="742" y1="190" x2="742" y2="346" stroke="#000000" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#a-blk)"/>
+        <line x1="981" y1="306" x2="981" y2="346" stroke="#000000" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#a-blk)"/>
+
+        <rect x="208" y="348" width="886" height="84" fill="#000000"/>
+        <rect x="208" y="348" width="886" height="6" fill="#DE2626"/>
+        <text x="651" y="378" fill="#ffffff" font-size="13" font-weight="800" text-anchor="middle" letter-spacing="1">PERSISTENT BEJSON / MFDB v1.40 AUDIT &amp; ROLLBACK SPINE</text>
+        <text x="370" y="408" fill="#f0f0f0" font-size="11.5" font-weight="600" text-anchor="middle">HookRun Table (data/hook_runs.bejson)</text>
+        <text x="651" y="408" fill="#f0f0f0" font-size="11.5" font-weight="600" text-anchor="middle">Pre-Write Backup Store (/diff &middot; /rollback)</text>
+        <text x="932" y="408" fill="#f0f0f0" font-size="11.5" font-weight="600" text-anchor="middle">Hash-Chained Session AuditTrail</text>
+      </svg>
+    </div>
+    <div class="caption">
+      <strong>Figure 2:</strong> End-to-end execution path for every tool call through <code>DefaultGatekeeper</code>, domain-filtered <code>BejsonHookRunner</code> (<code>MFDB v1.40</code>), atomic pre-write backups, and persistent audit logging. Any escape, unauthorized mutation during <code>PLAN_ONLY</code>, or failing <code>block</code> hook halts execution fail-closed.
+    </div>
+  </section>
+</body>
+</html>
