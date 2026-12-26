@@ -4,11 +4,13 @@ dev/test_live_multiturn.py | Multi-turn live API and tool verification suite for
 """
 import asyncio
 import os
+import shutil
 import sys
+import tempfile
 import time
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
 
 from agent_core.primitives.lib_bejson_modern_agent_config import ModularConfig
@@ -16,30 +18,102 @@ from agent_core.registry.lib_bejson_modern_agent_action_composer import compose_
 from agent_core.registry.lib_bejson_modern_agent_component_router import ComponentRouter
 from agent_core.registry.lib_bejson_modern_agent_event_loop_composer import compose_event_loop_stack
 from agent_core.registry.lib_bejson_modern_agent_process_composer import compose_process_stack
-from agent_core.registry.lib_bejson_modern_agent_provider_composer import compose_provider_stack
+from agent_core.registry.lib_bejson_modern_agent_provider_composer import (
+    ProviderStack,
+    compose_provider_stack,
+)
 from agent_core.registry.lib_bejson_modern_agent_session_composer import compose_session_stack
 from agent_core.registry.lib_bejson_modern_agent_storage_composer import compose_storage_stack
+from agent_core.spi.lib_bejson_modern_agent_interfaces import (
+    ACTOR_ROLE_TOOL,
+    CredentialResolverInterface,
+    ProviderRequest,
+    ProviderResponse,
+    ProviderTransportInterface,
+    ToolCallRequest,
+)
 
 
-async def run_multiturn_test():
+class _MockCredentialResolver(CredentialResolverInterface):
+    def resolve(self) -> tuple:
+        return ("x-goog-api-key", "mock-multiturn-key")
+
+
+class _MockMultiturnTransport(ProviderTransportInterface):
+    """Deterministic transport exercising real write_file, read_file, and bash tools."""
+
+    async def complete(self, request: ProviderRequest) -> ProviderResponse:
+        last_msg = request.messages[-1] if request.messages else None
+        if last_msg is not None and last_msg.actor_role_enum == ACTOR_ROLE_TOOL:
+            return ProviderResponse(
+                narrative_text=f"Tool result: {last_msg.content_text.strip()}",
+                tool_calls=(),
+                finish_reason="STOP",
+            )
+        prompt_text = last_msg.content_text if last_msg is not None else ""
+        if "live_multiturn_proof.txt" in prompt_text and "write" in prompt_text.lower():
+            return ProviderResponse(
+                narrative_text="",
+                tool_calls=(
+                    ToolCallRequest(
+                        "call_write_1",
+                        "write_file",
+                        {
+                            "path": "live_multiturn_proof.txt",
+                            "content": "MODERN_AGENT_MULTITURN_PASSED_42\n",
+                        },
+                    ),
+                ),
+                finish_reason="STOP",
+            )
+        if "read" in prompt_text.lower():
+            return ProviderResponse(
+                narrative_text="",
+                tool_calls=(
+                    ToolCallRequest(
+                        "call_read_2",
+                        "read_file",
+                        {"path": "live_multiturn_proof.txt"},
+                    ),
+                ),
+                finish_reason="STOP",
+            )
+        return ProviderResponse(
+            narrative_text="",
+            tool_calls=(
+                ToolCallRequest(
+                    "call_bash_3",
+                    "bash",
+                    {"command": "rm -f live_multiturn_proof.txt && echo CLEANUP_SUCCESS"},
+                ),
+            ),
+            finish_reason="STOP",
+        )
+
+
+async def run_multiturn_test(use_live: bool = False):
     print("=" * 49)
-    print("MODERN_AGENT LIVE MULTI-TURN VERIFICATION")
+    mode_label = "LIVE" if use_live else "MOCKED TRANSPORT"
+    print(f"MODERN_AGENT MULTI-TURN VERIFICATION ({mode_label})")
     print("=" * 49)
 
     config = ModularConfig.from_file()
     router = ComponentRouter(config)
-    data_dir = REPO_ROOT / "data"
-    db_dir = REPO_ROOT / "db"
+    tmp_dir = None if use_live else Path(tempfile.mkdtemp(prefix="modern_agent_multiturn_")).resolve()
+    data_dir = (REPO_ROOT / "data") if use_live else (tmp_dir / "data")
+    db_dir = (REPO_ROOT / "db") if use_live else (tmp_dir / "db")
 
     storage = compose_storage_stack(router, db_dir)
     process = compose_process_stack(router, storage)
     session = compose_session_stack(router, storage, process, data_dir)
     action = compose_action_stack(router, storage, process)
-    provider = compose_provider_stack(router)
-
-    # Validate credential resolution
-    provider.credential_resolver.resolve()
-    print("[✓] Provider credential resolved successfully.")
+    if use_live:
+        provider = compose_provider_stack(router)
+        provider.credential_resolver.resolve()
+        print("[✓] Provider credential resolved successfully.")
+    else:
+        provider = ProviderStack(_MockCredentialResolver(), _MockMultiturnTransport())
+        print("[✓] Mocked provider transport initialized.")
 
     loop = compose_event_loop_stack(router, session, provider, action, data_dir)
     orchestrator = loop.orchestrator
@@ -103,6 +177,8 @@ async def run_multiturn_test():
 
     finally:
         await orchestrator.shutdown()
+        if tmp_dir is not None:
+            shutil.rmtree(tmp_dir, ignore_errors=True)
         print("\n[✓] Orchestrator shutdown complete.")
 
     print("\n" + "=" * 49)
@@ -120,4 +196,5 @@ async def run_multiturn_test():
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run_multiturn_test()))
+    live_flag = "--live" in sys.argv[1:] or os.environ.get("MODERN_AGENT_LIVE") == "1"
+    sys.exit(asyncio.run(run_multiturn_test(use_live=live_flag)))
