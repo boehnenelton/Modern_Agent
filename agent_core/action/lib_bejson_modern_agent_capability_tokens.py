@@ -37,6 +37,8 @@ class HmacCapabilityTokenManager(CapabilityTokenInterface):
         elif isinstance(signing_secret, str):
             signing_secret = signing_secret.encode("utf-8")
         self._signing_secret = bytes(signing_secret)
+        self._revoked_nonces: set[str] = set()
+        self._max_revoked_nonces = 4096
 
     def _sign(self, payload_b64: bytes) -> str:
         return hmac.new(self._signing_secret, payload_b64, hashlib.sha256).hexdigest()
@@ -85,18 +87,44 @@ class HmacCapabilityTokenManager(CapabilityTokenInterface):
         signature = self._sign(payload_b64)
         return f"{payload_b64.decode('ascii')}.{signature}"
 
+    def revoke_nonce(self, token_nonce: str) -> None:
+        """Revoke a capability token nonce to prevent replay."""
+        nonce = str(token_nonce or "").strip()
+        if not nonce:
+            return
+        if len(self._revoked_nonces) >= self._max_revoked_nonces:
+            self._revoked_nonces.clear()
+        self._revoked_nonces.add(nonce)
+
     def verify(self, token_text: str) -> Mapping[str, Any]:
-        if not token_text or "." not in token_text:
+        if not isinstance(token_text, str) or not token_text or "." not in token_text:
             raise AgentError("malformed capability token", E_AGENT_CAPABILITY_TOKEN_INVALID)
         payload_part, _, signature_part = token_text.partition(".")
-        expected_sig = self._sign(payload_part.encode("ascii"))
+        try:
+            payload_bytes = payload_part.encode("ascii")
+        except UnicodeEncodeError as exc:
+            raise AgentError("non-ASCII capability token payload", E_AGENT_CAPABILITY_TOKEN_INVALID) from exc
+        expected_sig = self._sign(payload_bytes)
         if not hmac.compare_digest(expected_sig, signature_part):
             raise AgentError("capability token HMAC signature mismatch", E_AGENT_CAPABILITY_TOKEN_INVALID)
         try:
-            raw_json = base64.urlsafe_b64decode(payload_part.encode("ascii"))
+            raw_json = base64.urlsafe_b64decode(payload_bytes)
             claims = json.loads(raw_json.decode("utf-8"))
         except Exception as exc:
             raise AgentError(f"invalid capability token payload: {exc}", E_AGENT_CAPABILITY_TOKEN_INVALID) from exc
-        if time.time() > float(claims.get("expires_at", 0)):
+        if not isinstance(claims, dict):
+            raise AgentError("capability token claims must be a JSON object", E_AGENT_CAPABILITY_TOKEN_INVALID)
+        nonce = str(claims.get("token_nonce", "")).strip()
+        if nonce and nonce in self._revoked_nonces:
+            raise AgentError("capability token has been revoked", E_AGENT_CAPABILITY_TOKEN_INVALID)
+        now_epoch = time.time()
+        try:
+            issued_at = float(claims.get("issued_at", 0))
+            expires_at = float(claims.get("expires_at", 0))
+        except (TypeError, ValueError) as exc:
+            raise AgentError("capability token timestamps are invalid", E_AGENT_CAPABILITY_TOKEN_INVALID) from exc
+        if issued_at > now_epoch + 60.0:
+            raise AgentError("capability token issued_at is in the future", E_AGENT_CAPABILITY_TOKEN_INVALID)
+        if now_epoch > expires_at:
             raise AgentError("capability token has expired", E_AGENT_CAPABILITY_TOKEN_INVALID)
         return claims

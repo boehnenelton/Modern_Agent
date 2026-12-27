@@ -1,0 +1,37 @@
+# Standard Project .gitignore Template (POL_08_24A)
+# Author: Elton Boehnen - License: PolyForm Noncommercial 1.0.0
+
+# Python & Build Artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+
+# Runtime, Temp, Lock & Journal Files
+*.tmp
+*.lock
+.mfdb_tx_journal.json
+.DS_Store
+
+# Logs & Development Documents (POL_08_24A)
+*.log
+logs/
+dev/
+
+# Agent Context & Non-README/LICENSE Markdown (POL_08_24A)
+*.md
+*.MD
+!README.md
+!README.MD
+!LICENSE.md
+!LICENSE.MD
+AGENTS.md
+AGENTS.MD
+GEMINI.md
+GEMINI.MD
+CLAUDE.md
+CLAUDE.MD

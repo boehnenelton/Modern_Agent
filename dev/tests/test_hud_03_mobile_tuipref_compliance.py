@@ -127,7 +127,7 @@ class TestHud03MobileTuiPrefCompliance(unittest.TestCase):
         for _ in range(20):
             eng.render_snapshot(snap)
         self.assertEqual(eng.input_buffer.text(), "hello world")
-        self.assertIn("Action > hello world", out.getvalue())
+        self.assertIn("Action > hello world", strip_ansi(out.getvalue()))
 
     def test_terminal_guard_restore_idempotent(self) -> None:
         out = io.StringIO()

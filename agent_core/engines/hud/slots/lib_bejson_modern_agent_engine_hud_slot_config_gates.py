@@ -42,7 +42,7 @@ class ConfigGatesSlotEngine(HudPanelSlotInterface):
         lines: List[str] = []
         settings = getattr(self._config, "_settings", {})
         for key in sorted(settings):
-            if key.startswith(("subsystem.", "hud.", "gatekeeper_")):
+            if key.startswith(("subsystem.", "hud.", "gatekeeper_", "gate.")):
                 safe_val = self._redactor.redact_value(settings[key], key_hint=key)
                 lines.append(clip_visible(f"{key}={safe_val}", max_width))
         return tuple(lines[:12])

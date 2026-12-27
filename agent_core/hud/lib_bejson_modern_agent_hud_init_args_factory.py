@@ -118,6 +118,9 @@ class ComponentInitArgsFactory:
                 "gatekeeper": self.action_stack.gatekeeper,
                 "tool_executor": self.action_stack.tool_executor,
                 "data_root_path": self.data_root_path,
+                "loop_detector_enabled": c.gate_enabled("gate.execution.loop_detector_enabled", default=True),
+                "concurrent_read_batching_enabled": c.gate_enabled("gate.execution.concurrent_read_batching_enabled", default=True),
+                "three_tier_memory_enabled": c.gate_enabled("gate.storage.three_tier_memory_enabled", default=True),
             }
 
         return {}

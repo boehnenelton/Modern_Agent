@@ -8,6 +8,7 @@ _AST_AUDIT_LOG = logging.getLogger(__name__)
 
 import asyncio
 import os
+import re
 import sys
 from typing import Awaitable, Callable, List, Optional, Sequence, Tuple
 
@@ -44,6 +45,25 @@ from agent_core.spi.lib_bejson_modern_agent_hud_interfaces import (
 from agent_core.spi.lib_bejson_modern_agent_interfaces import EngineHealthReport
 
 VERSION = 10109
+
+_HOTKEY_TOK_RE = re.compile(r"\b(1-9|[A-Z])\)")
+_BODY_LABEL_RE = re.compile(r"^([A-Za-z][A-Za-z0-9_/-]{0,14}:|[UM] \d\d:\d\d)(.*)$")
+
+
+def _style_hotkeys(text: str, red: str, rst: str) -> str:
+    if not red:
+        return text
+    return _HOTKEY_TOK_RE.sub(lambda m: f"{red}{m.group(0)}{rst}", text)
+
+
+def _style_body_label(text: str, red: str, rst: str) -> str:
+    if not red:
+        return text
+    m = _BODY_LABEL_RE.match(text)
+    if m:
+        return f"{red}{m.group(1)}{rst}{m.group(2)}"
+    return text
+
 
 MAIN_EQ_RULE = "=" * HUD_MOBILE_MAX_COLS
 MAIN_DASH_RULE = "-" * HUD_MOBILE_MAX_COLS
@@ -189,10 +209,12 @@ class MobileTuiPrefHudEngine(HudEngineInterface):
         title_line = f"{red}{title_left}{rst}" + (" " * gap) + f"{bw}{title_right}{rst}"
 
         selected_plain = clip_visible(
-            f"  [ Selected: {sess_short} | {snapshot.active_model_name} | {state_badge} ]",
+            f"  [ Session: {sess_short} | {snapshot.active_model_name} | {state_badge} ]",
             HUD_MOBILE_MAX_COLS,
         )
-        ctrl_plain = clip_visible(" - S) Select - A) Action - M) Desktop - X) Exit", HUD_MOBILE_MAX_COLS)
+        selected_styled = f"{red}{selected_plain}{rst}" if color_depth > 0 else selected_plain
+        ctrl_plain = clip_visible(" - Type to chat | 1-9) Slot | M) Desk | X) Exit", HUD_MOBILE_MAX_COLS)
+        ctrl_styled = _style_hotkeys(ctrl_plain, red if color_depth > 0 else "", rst)
         strip_hdr, strip_val = self.build_telemetry_strip_rows(snapshot)
         strip_hdr_ansi = f"{red}{strip_hdr}{rst}"
         fb_line = "  " + format_feedback_ansi(snapshot.feedback, HUD_MOBILE_MAX_COLS - 2, color_depth, force_16)
@@ -215,16 +237,17 @@ class MobileTuiPrefHudEngine(HudEngineInterface):
                 row_cells.append(cell_ansi)
             grid_lines.append(" " + "".join(row_cells).rstrip())
 
+        main_dash_ansi = f"{red}{MAIN_DASH_RULE}{rst}"
         lines: List[str] = [
             f"{red}{MAIN_EQ_RULE}{rst}",
             title_line,
-            MAIN_DASH_RULE,
-            selected_plain,
-            ctrl_plain,
-            MAIN_DASH_RULE,
+            main_dash_ansi,
+            selected_styled,
+            ctrl_styled,
+            main_dash_ansi,
             strip_hdr_ansi,
             strip_val,
-            MAIN_DASH_RULE,
+            main_dash_ansi,
             fb_line,
         ]
         if snapshot.pending_confirmation is not None:
@@ -235,7 +258,12 @@ class MobileTuiPrefHudEngine(HudEngineInterface):
         lines.append(f"{red}{MAIN_EQ_RULE}{rst}")
         lines.extend(grid_lines)
         lines.append(f"{red}{MAIN_EQ_RULE}{rst}")
-        prompt_line = clip_visible(f" Action > {self._input_buffer.text()}", HUD_MOBILE_MAX_COLS)
+        prompt_plain = clip_visible(f" Action > {self._input_buffer.text()}", HUD_MOBILE_MAX_COLS)
+        prompt_line = (
+            f" {red}Action >{rst}{prompt_plain[len(' Action >'):]}"
+            if color_depth > 0 and prompt_plain.startswith(" Action >")
+            else prompt_plain
+        )
         lines.append(prompt_line)
 
         if self._strict_guard_enabled():
@@ -260,7 +288,7 @@ class MobileTuiPrefHudEngine(HudEngineInterface):
         red = accent_ansi(color_depth, force_16)
         rst = RESET if color_depth > 0 else ""
 
-        hdr_text = f" {title.upper()} [44-COL] "
+        hdr_text = f" {title.upper()} "
         pad_total = max(0, HUD_SUBMENU_FRAME_COLS - visible_width(hdr_text))
         left_eq = "=" * (pad_total // 2)
         right_eq = "=" * (pad_total - len(left_eq))
@@ -268,18 +296,46 @@ class MobileTuiPrefHudEngine(HudEngineInterface):
         if visible_width(top_rule) < HUD_SUBMENU_FRAME_COLS:
             top_rule = top_rule + ("=" * (HUD_SUBMENU_FRAME_COLS - visible_width(top_rule)))
 
+        is_chat = title.strip().lower() == "conversation"
+        expand_gated_on = (
+            True
+            if self._config is None
+            else bool(self._config.gate_enabled("gate.hud.chat_expand_toggle_enabled", default=True))
+        )
+        if is_chat and expand_gated_on:
+            e_lbl = "E)Fold" if snapshot.responses_expanded else "E)Full"
+            sub_ctrl = f"- Type to chat - {e_lbl} - B)Back - X)Exit"
+        elif is_chat:
+            sub_ctrl = "- Type to chat - B) Back - X) Exit"
+        else:
+            sub_ctrl = "- Type input - B) Back - X) Exit"
+        prompt_label = "Chat" if is_chat else "Choice"
+        sub_dash_ansi = f"{red}{SUB_DASH_RULE}{rst}"
+        sel_plain = clip_visible(f" [ {selected_label} ]", HUD_SUBMENU_MAX_COLS)
+        sel_styled = f"{red}{sel_plain}{rst}" if color_depth > 0 else sel_plain
+        ctrl_clipped = clip_visible(sub_ctrl, HUD_SUBMENU_MAX_COLS)
+        ctrl_styled = _style_hotkeys(ctrl_clipped, red if color_depth > 0 else "", rst)
         lines: List[str] = [
             f"{red}{top_rule}{rst}",
-            clip_visible(f" [ Selected: {selected_label} ]", HUD_SUBMENU_MAX_COLS),
-            clip_visible("- S) Select - A) Apply - B) Back - X) Exit", HUD_SUBMENU_MAX_COLS),
-            SUB_DASH_RULE,
+            sel_styled,
+            ctrl_styled,
+            sub_dash_ansi,
         ]
+        body_red = red if color_depth > 0 else ""
         for b in body_lines:
-            lines.append(" " + clip_visible(str(b), HUD_SUBMENU_MAX_COLS - 1))
-        lines.append(SUB_DASH_RULE)
+            clipped_body = clip_visible(str(b), HUD_SUBMENU_MAX_COLS - 1)
+            lines.append(" " + _style_body_label(clipped_body, body_red, rst))
+        lines.append(sub_dash_ansi)
         lines.append(" " + format_feedback_ansi(snapshot.feedback, HUD_SUBMENU_MAX_COLS - 1, color_depth, force_16))
         lines.append(f"{red}{SUB_EQ_RULE}{rst}")
-        lines.append(clip_visible(f"Choice > {self._input_buffer.text()}", HUD_SUBMENU_MAX_COLS))
+        sub_prompt_prefix = f"{prompt_label} >"
+        sub_prompt_plain = clip_visible(f"{sub_prompt_prefix} {self._input_buffer.text()}", HUD_SUBMENU_MAX_COLS)
+        sub_prompt_styled = (
+            f"{red}{sub_prompt_prefix}{rst}{sub_prompt_plain[len(sub_prompt_prefix):]}"
+            if color_depth > 0 and sub_prompt_plain.startswith(sub_prompt_prefix)
+            else sub_prompt_plain
+        )
+        lines.append(sub_prompt_styled)
 
         if self._strict_guard_enabled():
             for ln in lines:
@@ -305,9 +361,15 @@ class MobileTuiPrefHudEngine(HudEngineInterface):
     def render_frame_string(self, snapshot: HudSnapshot) -> str:
         self._flush_tcflush_on_confirm_transition(snapshot)
         if self._active_submenu_title is not None:
+            is_chat = self._active_submenu_title.strip().lower() == "conversation"
+            if is_chat:
+                mode_tag = "FULL" if snapshot.responses_expanded else "FOLD"
+                header_label = f"Direct Chat [{mode_tag}]"
+            else:
+                header_label = snapshot.active_slot_id
             lines = self.build_submenu_frame_lines(
                 self._active_submenu_title,
-                snapshot.active_slot_id,
+                header_label,
                 self._active_submenu_lines,
                 snapshot,
             )
@@ -326,21 +388,20 @@ class MobileTuiPrefHudEngine(HudEngineInterface):
         if self._reader_fd is None or self._last_snapshot is None:
             return
         try:
-            raw = os.read(self._reader_fd, 1)
+            raw = os.read(self._reader_fd, 64)
         except OSError:
             return
         if not raw:
             return
-        ch = raw.decode('utf-8', errors='ignore')
-        submitted = self._input_buffer.feed_char(ch)
-        if submitted is None:
-            self.render_snapshot(self._last_snapshot)
-            return
-        cmd = self.parse_mobile_command(submitted, self._last_snapshot)
-        if cmd is not None and self._command_sink is not None and self._loop is not None and not self._loop.is_closed():
-            task = self._loop.create_task(self._command_sink(cmd))
-            self._command_tasks.add(task)
-            task.add_done_callback(self._command_tasks.discard)
+        text_chunk = raw.decode('utf-8', errors='ignore')
+        for ch in text_chunk:
+            submitted = self._input_buffer.feed_char(ch)
+            if submitted is not None:
+                cmd = self.parse_mobile_command(submitted, self._last_snapshot)
+                if cmd is not None and self._command_sink is not None and self._loop is not None and not self._loop.is_closed():
+                    task = self._loop.create_task(self._command_sink(cmd))
+                    self._command_tasks.add(task)
+                    task.add_done_callback(self._command_tasks.discard)
         self.render_snapshot(self._last_snapshot)
 
     def render_snapshot(self, snapshot: HudSnapshot) -> None:
@@ -360,16 +421,24 @@ class MobileTuiPrefHudEngine(HudEngineInterface):
         if snapshot.pending_confirmation is not None:
             return HudCommand("confirm_decision", {"raw_input": text})
         up = text.upper()
-        if up == "R":
-            return HudCommand("refresh", {})
-        if up == "M":
-            return HudCommand("switch_viewport", {"target": HUD_VIEWPORT_DESKTOP})
         if up == "B":
             self._active_submenu_title = None
             self._active_submenu_lines = ()
             return HudCommand("refresh", {})
-        if text.isdigit() and len(text) == 1 and "1" <= text <= "9":
-            return HudCommand("select_slot", {"hotkey": text})
+        in_chat = (self._active_submenu_title or "").strip().lower() == "conversation"
+        if in_chat and up == "E":
+            if self._config is None or self._config.gate_enabled("gate.hud.chat_expand_toggle_enabled", default=True):
+                return HudCommand("toggle_chat_expand", {})
+        if not in_chat:
+            if up == "R":
+                return HudCommand("refresh", {})
+            if up == "M":
+                return HudCommand("switch_viewport", {"target": HUD_VIEWPORT_DESKTOP})
+            if text.isdigit() and len(text) == 1 and "1" <= text <= "9":
+                return HudCommand("select_slot", {"hotkey": text})
+        if text.startswith("/"):
+            from agent_core.hud.lib_bejson_modern_agent_slash_commands import parse_operator_slash_command
+            return parse_operator_slash_command(text, snapshot)
         return HudCommand("prompt", {"text": text, "session_uuid": snapshot.active_session_uuid})
 
     async def hud_start(

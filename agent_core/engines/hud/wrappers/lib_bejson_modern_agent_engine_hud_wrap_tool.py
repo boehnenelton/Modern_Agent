@@ -53,12 +53,22 @@ class ToolTelemetryWrapper(EngineLifecycleMixin, ToolExecutorInterface):
         call_id = str(action_request.tool_call.call_identifier)
         tool_name = str(action_request.tool_call.tool_name)
         risk_level = str(decision.assessment.risk_level_enum)
+        args_obj = action_request.tool_call.arguments
+        cmd_text = ""
+        if isinstance(args_obj, Mapping):
+            for k in ("command", "cmd", "script", "argv"):
+                v = args_obj.get(k)
+                if v is not None:
+                    cmd_text = " ".join(str(x) for x in v) if isinstance(v, (list, tuple)) else str(v)
+                    break
+        cmd_text = " ".join(cmd_text.splitlines()).strip()[:160]
         self._emit(
             HUD_EVENT_TOOL_STARTED,
             {
                 "call_id": call_id,
                 "tool_name": tool_name,
-                "target_summary": str(action_request.tool_call.arguments)[:120],
+                "target_summary": str(args_obj)[:120],
+                "command_text": cmd_text,
                 "risk_level": risk_level,
             },
             action_request.session_uuid,

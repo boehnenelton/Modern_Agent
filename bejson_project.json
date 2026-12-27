@@ -4,7 +4,7 @@
   "Format_Creator": "Elton Boehnen",
   "Session_Id": "575374f3-b211-427d-8d9a-a6ebb6feba3f",
   "Project_Name": "Modern_Agent_Design",
-  "Project_Modified_Date": "2026-12-23",
+  "Project_Modified_Date": "2026-12-27",
   "Project_Description": "Config-routed, fail-closed agent runtime with process supervision, hash-chained sessions and a Gatekeeper.",
   "Schema_Version": "1.7.0",
   "Project_Version": "10110",
@@ -134,7 +134,7 @@
     [
       "Modern_Agent_Design",
       "10110",
-      "165",
+      "173",
       "/storage/emulated/0/Admin/Dev/Repos/Modern_Agent",
       "GUID_PLACEHOLDER",
       "ea782051-010b-4f46-ac2e-1fe4b8b1af4b",
@@ -149,7 +149,7 @@
       "run_agent.py",
       "python3",
       "320",
-      "Modern_Agent_Design-V10110-PKG165.zip",
+      "Modern_Agent_Design-V10110-PKG173.zip",
       "",
       "MARKER_PATH_PLACEHOLDER",
       "/storage/emulated/0",
@@ -157,7 +157,7 @@
       "2026-12-18",
       "Template_Initialization",
       "{}",
-      "V10110-PKG165: Remediated all 27 MEDIUM findings from the 500-line AST trace audit across 18 runtime modules (replaced silent except Exception: pass and unlogged sentinel returns with module logger.debug() calls; 0 CRITICAL, 0 HIGH, 0 MEDIUM remaining).",
+      "V10110-PKG173: Local-first subfolder registry logging & cross-device portability - added lib_bejson_modern_agent_local_registry.py (data/registry/project_registration.105a.bejson & data/registry/registry_log.105a.bejson), config gates (gate.registry.local_only_default=true, gate.registry.external_sync_enabled=false, registry.local_dir=data/registry), local-by-default run_agent.py --register with portable definitions lookup and graceful external fallback, advanced_launcher.py data/registry/launcher_registry.105a.bejson with legacy migration, and session_manager.py cross-device workspace path fallback.",
       "Interactions provider unsupported (server-side state). OpenRouter/Groq deferred to AI_Core Phase 5.",
       "None recorded."
     ]

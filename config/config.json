@@ -1216,6 +1216,86 @@
       "[\"agent_core.engines.hud.wrappers.lib_bejson_modern_agent_engine_hud_wrap_orchestrator.OrchestratorTelemetryWrapper\"]",
       "HUD telemetry wrapper (D11).",
       "COMPONENT"
+    ],
+    [
+      "2b6fb0b0-db77-413b-9bc9-796c9ed671e5",
+      "gate.execution.loop_detector_enabled",
+      "boolean",
+      "true",
+      "Gate enabling rolling SHA-256 LoopDetector (repeat, oscillation, error streak) during turns.",
+      "EXECUTION"
+    ],
+    [
+      "56f51a8e-79d6-435d-a457-3884626f590f",
+      "gate.execution.concurrent_read_batching_enabled",
+      "boolean",
+      "true",
+      "Gate enabling concurrent asyncio.gather() batching for contiguous read-only tool calls.",
+      "EXECUTION"
+    ],
+    [
+      "50b820ea-cc3b-43ff-8b2e-1d325304829f",
+      "gate.hud.chat_expand_toggle_enabled",
+      "boolean",
+      "true",
+      "Gate enabling the E letter toggle for collapsed vs expanded responses in Direct Chat.",
+      "COMPONENT"
+    ],
+    [
+      "bb07c3a5-0347-435f-b912-aa55b273ebad",
+      "gate.hud.chat_exec_cmd_row_enabled",
+      "boolean",
+      "true",
+      "Gate enabling the dedicated Exec command status row in Direct Chat.",
+      "COMPONENT"
+    ],
+    [
+      "1ac1cebe-2218-4194-8201-b67987bf5bee",
+      "hud.chat_expand_default",
+      "boolean",
+      "true",
+      "Default Direct Chat response display mode (true=expanded wrapped, false=collapsed single-line).",
+      "COMPONENT"
+    ],
+    [
+      "cdde5285-2653-4837-abfb-48de8449bd2c",
+      "gate.storage.three_tier_memory_enabled",
+      "boolean",
+      "true",
+      "Gate enabling Three-Tier Skeptical Memory pointer index and system preamble injection.",
+      "STORAGE"
+    ],
+    [
+      "0109f58b-68fb-4ccc-a882-1e62110651c4",
+      "gate.storage.memory_idle_consolidation_enabled",
+      "boolean",
+      "true",
+      "Gate enabling /memory dream idle consolidation, deduplication, and stale-path pruning.",
+      "STORAGE"
+    ],
+    [
+      "d1b17b8c-0428-45d6-b6c9-d85619f67905",
+      "gate.registry.local_only_default",
+      "boolean",
+      "true",
+      "Gate keeping registration and registry logging local inside data/registry/ by default across devices.",
+      "STORAGE"
+    ],
+    [
+      "edf0a3e2-e55f-442c-b345-20bff3f40613",
+      "gate.registry.external_sync_enabled",
+      "boolean",
+      "false",
+      "Opt-in gate allowing --register to forward to external PROJECT_CHUNKER/PROJECT_INDEX_ROOT registries.",
+      "STORAGE"
+    ],
+    [
+      "f421a5f4-63a4-41cf-9b0f-054acb1c0abe",
+      "registry.local_dir",
+      "string",
+      "data/registry",
+      "Relative local subfolder under project root for local registry logs, registrations, and launcher state.",
+      "STORAGE"
     ]
   ]
 }

@@ -107,10 +107,15 @@ class ArtifactDeliveryPublisher:
         file_count = 0
         with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
             for item in sorted(self.workspace_root.rglob("*")):
+                if item.is_symlink():
+                    continue
                 resolved = item.resolve()
                 if resolved == self.deliveries_dir or self.deliveries_dir in resolved.parents:
                     continue
-                rel_parts = resolved.relative_to(self.workspace_root).parts
+                try:
+                    rel_parts = resolved.relative_to(self.workspace_root).parts
+                except ValueError:
+                    continue
                 if any(part in DEFAULT_SKIP_DIRS for part in rel_parts):
                     continue
                 if resolved.is_file() and resolved.suffix not in DEFAULT_SKIP_SUFFIXES:

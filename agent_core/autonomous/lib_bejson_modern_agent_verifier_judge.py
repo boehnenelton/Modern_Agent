@@ -18,9 +18,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence
 
+from agent_core.action.lib_bejson_modern_agent_env_scrub import scrub_environment
 from agent_core.action.lib_bejson_modern_agent_confinement_helpers import (
     DENIED_COMMAND_SUBSTRINGS,
     DENIED_SHELL_EXECUTABLES,
+    path_has_symlink_component,
     resolve_confined_path,
 )
 from agent_core.primitives.lib_bejson_modern_agent_core_bootstrap import (
@@ -43,14 +45,8 @@ def compute_error_signature(text: str) -> str:
 
 
 def _scrubbed_env() -> Dict[str, str]:
-    """Return a copy of os.environ with secret/API-key variables stripped for safe verification runs."""
-    clean: Dict[str, str] = {}
-    for key, val in os.environ.items():
-        upper = key.upper()
-        if any(frag in upper for frag in _SENSITIVE_ENV_FRAGMENTS):
-            continue
-        clean[key] = val
-    return clean
+    """Return a copy of os.environ scrubbed via canonical Tier 5 env_scrub."""
+    return scrub_environment(os.environ)
 
 
 @dataclass
@@ -104,8 +100,7 @@ class StaticVerificationGate:
                 return f"blocked command: {exc}"
         elif token and not token.startswith("-"):
             try:
-                rel_cand = self.workspace_root / token
-                if rel_cand.is_symlink():
+                if path_has_symlink_component(self.workspace_root, self.workspace_root, token):
                     resolve_confined_path(self.workspace_root, self.workspace_root, token)
             except AgentError as exc:
                 return f"blocked command: {exc}"

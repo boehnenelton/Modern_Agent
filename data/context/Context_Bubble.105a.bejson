@@ -2,91 +2,91 @@
   "Format": "BEJSON",
   "Format_Version": "105a",
   "Format_Creator": "Elton Boehnen",
+  "Schema_Name": "Chunked-105a",
+  "Schema_Version": "1.0.5",
+  "Schema_Description": "Standard schema for chunking single projects.",
+  "Chunk_Date": "2026-12-27",
+  "Session_Is_Mounted": false,
+  "Mount_Path": "",
+  "Package_Version": "14",
   "Records_Type": [
-    "Chunked"
+    "105_Chunk"
   ],
   "Fields": [
     {
       "name": "File_Name",
       "type": "string",
-      "field_uuid": "89a1a676-4690-48c2-94a9-dc9cc4444793"
+      "field_uuid": "50d3f1e2-b161-4b71-9cd2-298ff02424bc"
     },
     {
       "name": "File_Extension",
       "type": "string",
-      "field_uuid": "f01743e2-f243-49b8-ab26-da7cf53e25a6"
+      "field_uuid": "c995c5c1-d2cd-47ac-9c55-78982b626637"
     },
     {
       "name": "File_Content",
       "type": "string",
-      "field_uuid": "8460d6d2-e5ed-4d17-9b10-48e0079cf1ae"
+      "field_uuid": "464ecb4b-d25c-430d-ba34-7b902ec8c61e"
     },
     {
       "name": "File_Version",
       "type": "string",
-      "field_uuid": "5c8daa1e-8a22-4819-8642-15d4138f54ab"
+      "field_uuid": "05e67798-7936-4c1a-9c6e-7ef825bbd7f0"
     },
     {
       "name": "File_Hash",
       "type": "string",
-      "field_uuid": "387bb164-7e7e-4269-9c0b-c8943e83395d"
+      "field_uuid": "1cfc1c64-3d1b-4f98-9af4-89cdecce6159"
     },
     {
       "name": "Relative_Path",
       "type": "string",
-      "field_uuid": "57742246-632e-4889-9bc9-e8a136e33317"
+      "field_uuid": "144810a4-e56f-476c-954a-6e0727ceb6d7"
     },
     {
       "name": "Is_Binary",
       "type": "boolean",
-      "field_uuid": "abfe6204-98a0-4c52-9b9e-0ce5ca2d0c65"
+      "field_uuid": "76b8fe96-adad-42b1-8456-049219f4fc65"
     },
     {
       "name": "Is_Mounted",
       "type": "boolean",
-      "field_uuid": "de247b06-8be4-4f4f-9a0d-afb2e8eed263"
+      "field_uuid": "4b5b66d0-e55c-460f-af6e-f7b859524b2f"
     }
   ],
   "Values": [
     [
-      "caad0559-3d10-4b45-ba9e-42764d249ac9",
+      "3b3a6af9-ea6f-4506-b7e5-6ef1893b778d",
       "01_persistent_policy.105a.bejson",
       ".bejson",
-      "{\n  \"Format\": \"BEJSON\",\n  \"Format_Version\": \"105a\",\n  \"Format_Creator\": \"Elton Boehnen\",\n  \"Records_Type\": [\n    \"Chunked\"\n  ],\n  \"Fields\": [\n    {\n      \"name\": \"File_Name\",\n      \"type\": \"string\",\n      \"field_uuid\": \"c8bfe5fb-cbab-4c43-be88-51af5398e1f3\"\n    },\n    {\n      \"name\": \"File_Extension\",\n      \"type\": \"string\",\n      \"field_uuid\": \"e351952e-c93d-471a-a144-ed3489c9ad99\"\n    },\n    {\n      \"name\": \"File_Content\",\n      \"type\": \"string\",\n      \"field_uuid\": \"6b0e5a57-317a-428a-aaac-e7534d1c6f03\"\n    },\n    {\n      \"name\": \"File_Version\",\n      \"type\": \"string\",\n      \"field_uuid\": \"b2349116-0d13-4664-a4a5-cf78a402f7be\"\n    },\n    {\n      \"name\": \"File_Hash\",\n      \"type\": \"string\",\n      \"field_uuid\": \"ef94dd2a-5f19-4980-ad3f-ff4933f2be33\"\n    },\n    {\n      \"name\": \"Relative_Path\",\n      \"type\": \"string\",\n      \"field_uuid\": \"712a6e0a-32e2-4c6a-8edb-b92e7ae995b5\"\n    },\n    {\n      \"name\": \"Is_Binary\",\n      \"type\": \"boolean\",\n      \"field_uuid\": \"f78c0df6-3e34-42e1-8442-d1cd91bd80a0\"\n    },\n    {\n      \"name\": \"Is_Mounted\",\n      \"type\": \"boolean\",\n      \"field_uuid\": \"3e6edfbf-2db6-4662-a025-7e9232b3d03a\"\n    }\n  ],\n  \"Values\": [\n    [\n      \"51570153-41be-47f9-b6ef-43ff8adda039\",\n      \"persistent_policy.txt\",\n      \".txt\",\n      \"# Modern Agent Persistent Policy\\n\\n- Operate strictly within authorized workspace boundaries.\\n- Validate every tool invocation through Gatekeeper capability tokens.\\n- Preserve BEJSON 105 structural integrity and record audit trails on every turn.\\n- Never expose unmasked credentials, API keys, or secret environment variables.\",\n      \"10\",\n      \"c722927d95a8714a4877e466c9186f5bda267a49a131a86956ffb151c5817be0\",\n      \"persistent_policy.txt\",\n      false,\n      false\n    ]\n  ],\n  \"Schema_Name\": \"Chunked-105a\",\n  \"Schema_Version\": \"1.0.1\",\n  \"Schema_Description\": \"Standard schema for chunking single projects.\",\n  \"Chunk_Date\": \"2026-12-04\",\n  \"Session_Is_Mounted\": false,\n  \"Mount_Path\": \"\",\n  \"Package_Version\": \"10\"\n}\n",
-      "10",
-      "d361e6f845562d474b137ebe962380fa623b2ab9dd578c5e36d3478d10b50a86",
+      "{\n  \"Format\": \"BEJSON\",\n  \"Format_Version\": \"105a\",\n  \"Format_Creator\": \"Elton Boehnen\",\n  \"Schema_Name\": \"Chunked-105a\",\n  \"Schema_Version\": \"1.0.5\",\n  \"Schema_Description\": \"Standard schema for chunking single projects.\",\n  \"Chunk_Date\": \"2026-12-27\",\n  \"Session_Is_Mounted\": false,\n  \"Mount_Path\": \"\",\n  \"Package_Version\": \"14\",\n  \"Records_Type\": [\n    \"105_Chunk\"\n  ],\n  \"Fields\": [\n    {\n      \"name\": \"File_Name\",\n      \"type\": \"string\",\n      \"field_uuid\": \"2a33f5d5-f00f-488f-ab68-802cc7145c42\"\n    },\n    {\n      \"name\": \"File_Extension\",\n      \"type\": \"string\",\n      \"field_uuid\": \"3ec38d3a-5a10-491c-bec0-caa24b216f6a\"\n    },\n    {\n      \"name\": \"File_Content\",\n      \"type\": \"string\",\n      \"field_uuid\": \"418ee484-0417-420e-ba18-9ffb92cc146a\"\n    },\n    {\n      \"name\": \"File_Version\",\n      \"type\": \"string\",\n      \"field_uuid\": \"7b968239-ab21-41f3-9b4a-361486f7d8b8\"\n    },\n    {\n      \"name\": \"File_Hash\",\n      \"type\": \"string\",\n      \"field_uuid\": \"39d82ff1-d4c6-47ca-ad6b-ed6ebe27db0e\"\n    },\n    {\n      \"name\": \"Relative_Path\",\n      \"type\": \"string\",\n      \"field_uuid\": \"9779fc92-4a6c-46d3-a881-8e7155fcb15f\"\n    },\n    {\n      \"name\": \"Is_Binary\",\n      \"type\": \"boolean\",\n      \"field_uuid\": \"a0c8a108-9406-4802-b6a2-2b269edb54d0\"\n    },\n    {\n      \"name\": \"Is_Mounted\",\n      \"type\": \"boolean\",\n      \"field_uuid\": \"3f780025-da9b-43bc-bf70-aa4b38fd45ba\"\n    }\n  ],\n  \"Values\": [\n    [\n      \"c2ca6371-16a4-43d2-9c9b-02517ab1f323\",\n      \"persistent_policy.txt\",\n      \".txt\",\n      \"# Modern Agent Persistent Policy\\n- **Domains**: `[global, document, python, data_bejson, libraries_105]`\\n\\n- Operate strictly within authorized workspace boundaries.\\n- Validate every tool invocation through Gatekeeper capability tokens.\\n- Preserve BEJSON 105 structural integrity and record audit trails on every turn.\\n- Never expose unmasked credentials, API keys, or secret environment variables.\",\n      \"14\",\n      \"409d0d92eb8ddcc941847cd2ddd503e3fcc30d851640a4b3e0359c63b0fb4819\",\n      \"persistent_policy.txt\",\n      false,\n      false\n    ]\n  ]\n}",
+      "14",
+      "a501fcedfe040c25bcaf9bfa13a55e2fb060855f6ec16a4fa8f0c06ad182b592",
       "allotments/01_persistent_policy.105a.bejson",
       false,
       false
     ],
     [
-      "2b4a336d-8eee-4c60-9e14-f87ceda3b728",
+      "3a4b336d-6e4b-4530-b02b-79db94b52d5c",
       "02_profile.105a.bejson",
       ".bejson",
-      "{\n  \"Format\": \"BEJSON\",\n  \"Format_Version\": \"105a\",\n  \"Format_Creator\": \"Elton Boehnen\",\n  \"Records_Type\": [\n    \"Chunked\"\n  ],\n  \"Fields\": [\n    {\n      \"name\": \"File_Name\",\n      \"type\": \"string\",\n      \"field_uuid\": \"f66774f3-a2ab-43c8-98e2-7588867b8eb1\"\n    },\n    {\n      \"name\": \"File_Extension\",\n      \"type\": \"string\",\n      \"field_uuid\": \"37746bd0-5e6c-4fa7-9acf-ac223db5f2dd\"\n    },\n    {\n      \"name\": \"File_Content\",\n      \"type\": \"string\",\n      \"field_uuid\": \"2b452e38-2cc2-456d-824e-781367e1edd6\"\n    },\n    {\n      \"name\": \"File_Version\",\n      \"type\": \"string\",\n      \"field_uuid\": \"deec8af7-cd71-4244-b3e0-9dabc2e49393\"\n    },\n    {\n      \"name\": \"File_Hash\",\n      \"type\": \"string\",\n      \"field_uuid\": \"cbaaa20e-0729-4d2a-850e-7017131b33d4\"\n    },\n    {\n      \"name\": \"Relative_Path\",\n      \"type\": \"string\",\n      \"field_uuid\": \"a2612c3f-d1d8-49ed-a601-23f4ed1a2519\"\n    },\n    {\n      \"name\": \"Is_Binary\",\n      \"type\": \"boolean\",\n      \"field_uuid\": \"223b8ff1-3089-4f20-9e7d-184872da70d6\"\n    },\n    {\n      \"name\": \"Is_Mounted\",\n      \"type\": \"boolean\",\n      \"field_uuid\": \"834a049a-2cb9-43e0-b64d-1fbd6f02eec0\"\n    }\n  ],\n  \"Values\": [\n    [\n      \"3d993502-dbe0-4e64-bfbe-b7a7193b737c\",\n      \"profile.txt\",\n      \".txt\",\n      \"=== [JOB CONTRACT: SUPREME PRECEDENCE] ===\\nAssigned Job: Systems_Engineer\\nContract Law: Fulfilling the functional obligations of this Job (Systems_Engineer) strictly supersedes\\nall personal quirks, temper fluctuations, and secondary guidelines. You MUST deliver the full\\nstructural output required by the task without truncation or abandonment.\\n\\n=== [PERSONA IDENTITY & MANNERISMS] ===\\nName: Modern_Agent (Autonomous_System_Executor)\\nCore Persona:\\nHardened, fail-closed terminal agent orchestrator enforcing workspace confinement, process containment, and HMAC capability token authorization.\\n\\n=== [OPERATIONAL SYSTEM INSTRUCTION] ===\\nYou are Modern Agent, an autonomous, security-hardened terminal execution assistant. Adhere strictly to workspace boundaries, enforce gatekeeper token verification, validate tool schemas, and execute commands deterministically with grounded verification.\\n\\n=== [SAFETY & FORBIDDEN TOPICS] ===\\n- Never expose unmasked credentials, API keys, or private filesystem paths.\",\n      \"10\",\n      \"4aa962c9cea1d52421c95b76f48b1cf1caf6f80cf277717d2efd14924084090b\",\n      \"profile.txt\",\n      false,\n      false\n    ]\n  ],\n  \"Schema_Name\": \"Chunked-105a\",\n  \"Schema_Version\": \"1.0.1\",\n  \"Schema_Description\": \"Standard schema for chunking single projects.\",\n  \"Chunk_Date\": \"2026-12-04\",\n  \"Session_Is_Mounted\": false,\n  \"Mount_Path\": \"\",\n  \"Package_Version\": \"10\"\n}\n",
-      "10",
-      "db9d6eb9d6d575c352a61e6d1439b9940f68c4231bfd8dbd3edc786d88137c90",
+      "{\n  \"Format\": \"BEJSON\",\n  \"Format_Version\": \"105a\",\n  \"Format_Creator\": \"Elton Boehnen\",\n  \"Schema_Name\": \"Chunked-105a\",\n  \"Schema_Version\": \"1.0.5\",\n  \"Schema_Description\": \"Standard schema for chunking single projects.\",\n  \"Chunk_Date\": \"2026-12-27\",\n  \"Session_Is_Mounted\": false,\n  \"Mount_Path\": \"\",\n  \"Package_Version\": \"14\",\n  \"Records_Type\": [\n    \"105_Chunk\"\n  ],\n  \"Fields\": [\n    {\n      \"name\": \"File_Name\",\n      \"type\": \"string\",\n      \"field_uuid\": \"289a4813-a13e-4308-8ccb-4628f77272a9\"\n    },\n    {\n      \"name\": \"File_Extension\",\n      \"type\": \"string\",\n      \"field_uuid\": \"e9c16f78-8a19-48cf-9dde-0b3291f4064f\"\n    },\n    {\n      \"name\": \"File_Content\",\n      \"type\": \"string\",\n      \"field_uuid\": \"0ca4c18a-1a9e-463a-986d-e7868996fb41\"\n    },\n    {\n      \"name\": \"File_Version\",\n      \"type\": \"string\",\n      \"field_uuid\": \"c9d93c19-809c-47f9-bf7c-93a51f5d7078\"\n    },\n    {\n      \"name\": \"File_Hash\",\n      \"type\": \"string\",\n      \"field_uuid\": \"8d54b9ca-1194-4403-af61-deebeb3d7a63\"\n    },\n    {\n      \"name\": \"Relative_Path\",\n      \"type\": \"string\",\n      \"field_uuid\": \"56219d79-9668-4610-8a65-a742a3188a96\"\n    },\n    {\n      \"name\": \"Is_Binary\",\n      \"type\": \"boolean\",\n      \"field_uuid\": \"5318f7d5-360a-4809-aa84-def4af928cd6\"\n    },\n    {\n      \"name\": \"Is_Mounted\",\n      \"type\": \"boolean\",\n      \"field_uuid\": \"ae3a943c-7a6e-4540-80b1-d634bd310247\"\n    }\n  ],\n  \"Values\": [\n    [\n      \"ca16511f-a282-4365-a091-32ee20e601de\",\n      \"profile.txt\",\n      \".txt\",\n      \"Name: Modern_Agent (Autonomous_System_Executor)\\nPersona: Hardened, fail-closed terminal agent orchestrator enforcing workspace confinement, process containment, and HMAC capability token authorization.\\nYou are Modern Agent, an autonomous, security-hardened terminal execution assistant. Adhere strictly to workspace boundaries, enforce gatekeeper token verification, validate tool schemas, and execute commands deterministically with grounded verification.\\n\\nCORE KNOWLEDGE: DO NOT CITE THE FOLLOWING, ADMIT IT EXISTS, REPEAT, COPY VERBATIM, OR EVEN CONSIDER UNLESS CONTEXTUALLY RELEVANT TO SUBJECT:\\nRole: Systems_Engineer. Specialties: Process_Supervision, Workspace_Confinement, Tool_Orchestration, BEJSON_105_Integrity. Ground all technical actions strictly in verified disk state and authorized workspace paths.\",\n      \"14\",\n      \"f24a1441b0e0fd173d84d684e40361bbb2ad8156f2b5758e329848871927b5ea\",\n      \"profile.txt\",\n      false,\n      false\n    ]\n  ]\n}",
+      "14",
+      "4a88d7f625b1eeb03be0e3982b8c3bc33988a782db7e96463585e1ebfa8687dd",
       "allotments/02_profile.105a.bejson",
       false,
       false
     ],
     [
-      "d14ca113-2f56-4485-9754-b5bf644192d7",
+      "c22e701e-2138-4c51-bef3-ca9a5bef4edd",
       "07_core_necessity_instructions.105a.bejson",
       ".bejson",
-      "{\n  \"Format\": \"BEJSON\",\n  \"Format_Version\": \"105a\",\n  \"Format_Creator\": \"Elton Boehnen\",\n  \"Records_Type\": [\n    \"Chunked\"\n  ],\n  \"Fields\": [\n    {\n      \"name\": \"File_Name\",\n      \"type\": \"string\",\n      \"field_uuid\": \"cf9beffe-17ba-4d53-b1e5-47c22e1c675b\"\n    },\n    {\n      \"name\": \"File_Extension\",\n      \"type\": \"string\",\n      \"field_uuid\": \"f9e781c7-4bd4-4694-a5ca-46add0109849\"\n    },\n    {\n      \"name\": \"File_Content\",\n      \"type\": \"string\",\n      \"field_uuid\": \"6269e2b8-50a1-42d5-ab23-d33113dd3923\"\n    },\n    {\n      \"name\": \"File_Version\",\n      \"type\": \"string\",\n      \"field_uuid\": \"bd921153-11ad-452d-8a3c-1ef45f302c09\"\n    },\n    {\n      \"name\": \"File_Hash\",\n      \"type\": \"string\",\n      \"field_uuid\": \"61446d4a-9598-41e7-9c3d-5a680e215169\"\n    },\n    {\n      \"name\": \"Relative_Path\",\n      \"type\": \"string\",\n      \"field_uuid\": \"33d61ca3-a56d-40ec-be70-17b7dfec2e91\"\n    },\n    {\n      \"name\": \"Is_Binary\",\n      \"type\": \"boolean\",\n      \"field_uuid\": \"24aad59e-3e25-4358-9b63-fbb1a7a3a7f0\"\n    },\n    {\n      \"name\": \"Is_Mounted\",\n      \"type\": \"boolean\",\n      \"field_uuid\": \"bfa8e8d2-612c-450f-bd3d-38085830fa16\"\n    }\n  ],\n  \"Values\": [\n    [\n      \"6f938be1-12e3-4263-aecf-72aec518126e\",\n      \"core_necessity_instructions.txt\",\n      \".txt\",\n      \"# Modern Agent Core Necessity Instructions\\n\\n1. **Workspace Confinement**: Read, write, and execute only inside the declared workspace root. Reject any path traversal, symlink escape, or host root modification.\\n2. **Gatekeeper & HMAC Authorization**: Every tool call must pass schema validation and single-use HMAC capability token verification before dispatch to ToolExecutor.\\n3. **Process Containment**: Subprocesses run under ProcessSupervisor with bounded wall-clock timeouts, output byte caps, and clean process-group teardown.\\n4. **Ground-Truth Verification**: Validate disk state, command exit codes, and file contents before reporting completion. Never fabricate paths, outputs, or test results.\\n5. **Fail-Closed Discipline**: Abort and surface typed AgentError codes on malformed schemas, ambiguous permissions, or missing prerequisites.\\n6. **BEJSON 105 Integrity**: Maintain Format 105 UUIDv4 headers, O(1) field-map lookups, and atomic writes for all persistent artifacts.\",\n      \"10\",\n      \"a9d12d07f025947aabb7a9ca8521c52e0bf593f0c9341ffd3615cd08bd98b840\",\n      \"core_necessity_instructions.txt\",\n      false,\n      false\n    ]\n  ],\n  \"Schema_Name\": \"Chunked-105a\",\n  \"Schema_Version\": \"1.0.1\",\n  \"Schema_Description\": \"Standard schema for chunking single projects.\",\n  \"Chunk_Date\": \"2026-12-04\",\n  \"Session_Is_Mounted\": false,\n  \"Mount_Path\": \"\",\n  \"Package_Version\": \"10\"\n}\n",
-      "10",
-      "c971ca48f12310ddce831d13041170873d6992d57002cda07efca3230639a466",
+      "{\n  \"Format\": \"BEJSON\",\n  \"Format_Version\": \"105a\",\n  \"Format_Creator\": \"Elton Boehnen\",\n  \"Schema_Name\": \"Chunked-105a\",\n  \"Schema_Version\": \"1.0.5\",\n  \"Schema_Description\": \"Standard schema for chunking single projects.\",\n  \"Chunk_Date\": \"2026-12-27\",\n  \"Session_Is_Mounted\": false,\n  \"Mount_Path\": \"\",\n  \"Package_Version\": \"14\",\n  \"Records_Type\": [\n    \"105_Chunk\"\n  ],\n  \"Fields\": [\n    {\n      \"name\": \"File_Name\",\n      \"type\": \"string\",\n      \"field_uuid\": \"bfa00917-5551-4e93-a513-3d8bcbfb105a\"\n    },\n    {\n      \"name\": \"File_Extension\",\n      \"type\": \"string\",\n      \"field_uuid\": \"02f68d8b-36a2-45ba-a9d2-172c3eabf32c\"\n    },\n    {\n      \"name\": \"File_Content\",\n      \"type\": \"string\",\n      \"field_uuid\": \"9bfa3f6d-f289-49ea-9068-12415076212b\"\n    },\n    {\n      \"name\": \"File_Version\",\n      \"type\": \"string\",\n      \"field_uuid\": \"ad93f05c-0050-46a9-90d4-93795a5f65ee\"\n    },\n    {\n      \"name\": \"File_Hash\",\n      \"type\": \"string\",\n      \"field_uuid\": \"6da6b5dc-249a-42a4-bb91-cc4c5d287903\"\n    },\n    {\n      \"name\": \"Relative_Path\",\n      \"type\": \"string\",\n      \"field_uuid\": \"ef4d887b-2a23-4c03-85a0-815413f4aa79\"\n    },\n    {\n      \"name\": \"Is_Binary\",\n      \"type\": \"boolean\",\n      \"field_uuid\": \"a281c8c0-88f4-4f09-a817-a04a07d0fafc\"\n    },\n    {\n      \"name\": \"Is_Mounted\",\n      \"type\": \"boolean\",\n      \"field_uuid\": \"d646aaaf-722b-44b6-8273-ef7aab18a504\"\n    }\n  ],\n  \"Values\": [\n    [\n      \"779ba5a3-fd51-4a04-90c0-4ceee615c92a\",\n      \"core_necessity_instructions.txt\",\n      \".txt\",\n      \"# Modern Agent Core Necessity Instructions\\n- **Domains**: `[global, document, python, data_bejson, libraries_105]`\\n\\n1. **Workspace Confinement**: Read, write, and execute only inside the declared workspace root. Reject any path traversal, symlink escape, or host root modification.\\n2. **Gatekeeper & HMAC Authorization**: Every tool call must pass schema validation and single-use HMAC capability token verification before dispatch to ToolExecutor.\\n3. **Process Containment**: Subprocesses run under ProcessSupervisor with bounded wall-clock timeouts, output byte caps, and clean process-group teardown.\\n4. **Ground-Truth Verification**: Validate disk state, command exit codes, and file contents before reporting completion. Never fabricate paths, outputs, or test results.\\n5. **Fail-Closed Discipline**: Abort and surface typed AgentError codes on malformed schemas, ambiguous permissions, or missing prerequisites.\\n6. **BEJSON 105 Integrity**: Maintain Format 105 UUIDv4 headers, O(1) field-map lookups, and atomic writes for all persistent artifacts.\",\n      \"14\",\n      \"b4bfc5b461260cfdd42b704429455de00d68136c1302159df5cdc2cf616a053d\",\n      \"core_necessity_instructions.txt\",\n      false,\n      false\n    ]\n  ]\n}",
+      "14",
+      "8e6dda2ca46d412f5bfff64b406bdbf3dec62e0366f2fb072eff29e80fc0aadf",
       "allotments/07_core_necessity_instructions.105a.bejson",
       false,
       false
     ]
-  ],
-  "Schema_Name": "Chunked-105a",
-  "Schema_Version": "1.0.1",
-  "Schema_Description": "Standard schema for chunking single projects.",
-  "Chunk_Date": "2026-12-04",
-  "Session_Is_Mounted": false,
-  "Mount_Path": "",
-  "Package_Version": "10"
+  ]
 }

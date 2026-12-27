@@ -1,15 +1,15 @@
 {
-  "turn": 46,
-  "turns_since_rebuild": 0,
-  "rebuild_count": 10,
-  "package_version": "10",
+  "turn": 64,
+  "turns_since_rebuild": 2,
+  "rebuild_count": 14,
+  "package_version": "14",
   "stable": {
-    "persistent_policy": "c722927d95a8714a4877e466c9186f5bda267a49a131a86956ffb151c5817be0",
-    "profile": "4aa962c9cea1d52421c95b76f48b1cf1caf6f80cf277717d2efd14924084090b",
+    "persistent_policy": "409d0d92eb8ddcc941847cd2ddd503e3fcc30d851640a4b3e0359c63b0fb4819",
+    "profile": "f24a1441b0e0fd173d84d684e40361bbb2ad8156f2b5758e329848871927b5ea",
     "attachments": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "context": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "url_context": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "core_necessity_instructions": "a9d12d07f025947aabb7a9ca8521c52e0bf593f0c9341ffd3615cd08bd98b840"
+    "core_necessity_instructions": "b4bfc5b461260cfdd42b704429455de00d68136c1302159df5cdc2cf616a053d"
   },
   "volatile": {
     "chat_history": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"

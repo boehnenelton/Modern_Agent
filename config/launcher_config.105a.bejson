@@ -1,0 +1,47 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "ModernAgentLauncherConfig"
+  ],
+  "Tool_Name": "modern-agent-advanced-launcher",
+  "Tool_Version": "V10110-PKG143",
+  "Fields": [
+    {
+      "name": "default_mode",
+      "type": "string",
+      "field_uuid": "f437fad0-6ee2-422c-992a-7d60d2a89ed3"
+    },
+    {
+      "name": "flask_host",
+      "type": "string",
+      "field_uuid": "62935c12-5e2c-4765-a16f-6ba2e42fd353"
+    },
+    {
+      "name": "flask_port",
+      "type": "integer",
+      "field_uuid": "41893eb2-13ef-48d6-b28e-1df5328352a4"
+    },
+    {
+      "name": "hud_format",
+      "type": "string",
+      "field_uuid": "a4cf6493-3b38-4f20-aa12-e72a2a9b1c9b"
+    },
+    {
+      "name": "heartbeat_interval_sec",
+      "type": "number",
+      "field_uuid": "f9e779e8-49e3-4405-b68e-7f5a313a015c"
+    }
+  ],
+  "Values": [
+    [
+      "7bcaa0ce-871c-4f83-93e2-f439bb3880f4",
+      "auto",
+      "127.0.0.1",
+      5050,
+      "text",
+      2.0
+    ]
+  ]
+}

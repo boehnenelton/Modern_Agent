@@ -5,6 +5,7 @@ lib_bejson_modern_agent_hook_runner.py | Declarative BEJSON MFDB v1.40 (and lega
 from __future__ import annotations
 
 import asyncio
+import threading
 import fnmatch
 import logging
 import os
@@ -601,6 +602,26 @@ def _matches_tool(matcher: str, tool_name: str) -> bool:
     return False
 
 
+_MAX_HOOK_CAPTURE_BYTES = 16384
+
+
+async def _read_capped_stream(stream: Optional[asyncio.StreamReader], max_bytes: int = _MAX_HOOK_CAPTURE_BYTES) -> bytes:
+    """Read at most max_bytes into memory while draining remaining output to EOF to avoid OOM and pipe stalls."""
+    if stream is None:
+        return b""
+    chunks: List[bytes] = []
+    captured = 0
+    while True:
+        chunk = await stream.read(4096)
+        if not chunk:
+            break
+        if captured < max_bytes:
+            take = min(len(chunk), max_bytes - captured)
+            chunks.append(chunk[:take])
+            captured += take
+    return b"".join(chunks)
+
+
 def _truncate_output(text: str) -> str:
     cleaned = text.strip()
     if len(cleaned) <= MAX_HOOK_OUTPUT_CHARS:
@@ -673,6 +694,7 @@ class BejsonHookRunner:
         self._hooks: Tuple[HookDefinition, ...] = tuple(hooks)
         self._manifest_path: Optional[Path] = manifest_path
         self._record_runs: bool = bool(record_runs and manifest_path is not None)
+        self._record_lock = threading.RLock()
         self._source_label: str = source_label
         self._domain_registry: DomainRegistry = (
             domain_registry
@@ -830,8 +852,16 @@ class BejsonHookRunner:
                 start_new_session=True,
             )
             try:
+                async def _bounded_communicate() -> Tuple[bytes, bytes]:
+                    out_b, err_b = await asyncio.gather(
+                        _read_capped_stream(proc.stdout),
+                        _read_capped_stream(proc.stderr),
+                    )
+                    await proc.wait()
+                    return out_b, err_b
+
                 raw_out, raw_err = await asyncio.wait_for(
-                    proc.communicate(), timeout=hook.timeout_seconds
+                    _bounded_communicate(), timeout=hook.timeout_seconds
                 )
                 stdout_text = _truncate_output(raw_out.decode("utf-8", errors="replace"))
                 stderr_text = _truncate_output(raw_err.decode("utf-8", errors="replace"))
@@ -877,9 +907,15 @@ class BejsonHookRunner:
         if not self._record_runs or self._manifest_path is None:
             return
         try:
-            record_hook_run_to_mfdb(self._manifest_path, res, tool_name=tool_name)
+            with self._record_lock:
+                record_hook_run_to_mfdb(self._manifest_path, res, tool_name=tool_name)
         except Exception as exc:  # noqa: BLE001
             LOGGER.warning("failed recording HookRun for %s to MFDB %s: %s", res.hook_id, self._manifest_path, exc)
+
+    async def _maybe_record_run_async(self, res: HookExecutionResult, tool_name: str) -> None:
+        if not self._record_runs or self._manifest_path is None:
+            return
+        await asyncio.to_thread(self._maybe_record_run, res, tool_name)
 
 
     def reload(self) -> int:
@@ -921,7 +957,7 @@ class BejsonHookRunner:
                 ) from exc
         extras = {"MODERN_AGENT_TARGET_PATH": confined_rel} if confined_rel else None
         res = await self._run_single_hook(target, workspace_root, tool_name, extras)
-        self._maybe_record_run(res, tool_name)
+        await self._maybe_record_run_async(res, tool_name)
         return res
 
     async def run_event(
@@ -945,7 +981,7 @@ class BejsonHookRunner:
         for hook in candidates:
             res = await self._run_single_hook(hook, workspace_root, tool_name, env_extras)
             executions.append(res)
-            self._maybe_record_run(res, tool_name)
+            await self._maybe_record_run_async(res, tool_name)
             combined = "\n".join(part for part in (res.stdout_text, res.stderr_text) if part).strip()
             if res.blocked:
                 blocked = True

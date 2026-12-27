@@ -49,3 +49,21 @@ def resolve_confined_path(workspace_root_path: Path, working_directory_path: Pat
             E_AGENT_PATH_CONFINEMENT_VIOLATION,
         ) from exc
     return resolved_candidate
+def path_has_symlink_component(workspace_root_path: Path, working_directory_path: Path,
+                               raw_target_path: str) -> bool:
+    """Return True if raw_target_path or any intermediate directory component beneath workspace is a symlink."""
+    resolved_workspace = Path(workspace_root_path).resolve()
+    base_dir = Path(working_directory_path).resolve()
+    candidate = Path(raw_target_path)
+    cur = candidate if candidate.is_absolute() else (base_dir / candidate)
+    # Walk from candidate up to workspace_root checking every component without resolving symlinks.
+    while True:
+        try:
+            if cur.is_symlink():
+                return True
+        except OSError:
+            return False
+        if cur == resolved_workspace or cur == cur.parent:
+            break
+        cur = cur.parent
+    return False

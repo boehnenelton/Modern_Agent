@@ -47,38 +47,59 @@ def _parse_bounded_limit(
         return None, f"{command_name} error: invalid limit {args[0]!r}"
 
 
+def _read_confined_regular_text(ws_root: Path, rel_path: Path, max_bytes: int) -> tuple[Optional[str], Optional[str]]:
+    """Safely read a regular file confined to ws_root using parent confinement + O_NOFOLLOW."""
+    raw_target = ws_root / rel_path
+    if raw_target.is_symlink():
+        return None, "symlink"
+    try:
+        confined = resolve_confined_path(ws_root, ws_root, rel_path.as_posix())
+    except Exception as exc:
+        return None, f"confinement violation ({exc})"
+    if not confined.exists():
+        return None, "missing"
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        fd = os.open(str(confined), flags)
+    except OSError as exc:
+        return None, f"open failed ({exc})"
+    try:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode):
+            os.close(fd)
+            return None, "not a regular file"
+        with os.fdopen(fd, "r", encoding="utf-8", errors="replace") as fh:
+            return fh.read(max_bytes), None
+    except OSError as exc:
+        return None, f"read failed ({exc})"
+
+
 def _cmd_plan(sc: _SlashContext) -> str:
     gk = sc.gatekeeper
     plan_path = sc.ws_root / ACTIVE_PLAN_REL_PATH
     action = sc.args[0].lower().strip() if sc.args else "status"
 
     if action == "show":
-        if plan_path.is_symlink():
-            return f"plan show denied: {ACTIVE_PLAN_REL_PATH.as_posix()} is a symlink"
-        if not plan_path.is_file():
+        text, err = _read_confined_regular_text(sc.ws_root, ACTIVE_PLAN_REL_PATH, _MAX_PLAN_READ_BYTES)
+        if err == "missing":
             return f"No active plan drafted yet at {ACTIVE_PLAN_REL_PATH.as_posix()}."
-        try:
-            st = os.lstat(plan_path)
-            if not stat.S_ISREG(st.st_mode):
-                return f"plan show denied: {ACTIVE_PLAN_REL_PATH.as_posix()} is not a regular file"
-            with plan_path.open("r", encoding="utf-8", errors="replace") as fh:
-                text = fh.read(_MAX_PLAN_READ_BYTES)
-        except OSError as exc:
-            return f"plan show error: {exc}"
+        if err is not None:
+            return f"plan show denied: {ACTIVE_PLAN_REL_PATH.as_posix()} ({err})"
+        assert text is not None
         if len(text) > 16000:
             return text[:16000] + f"\n... [truncated {len(text) - 16000} chars]"
         return text or f"{ACTIVE_PLAN_REL_PATH.as_posix()} is empty."
 
     if action == "status":
         plan_on = bool(getattr(gk, "plan_mode", False)) if gk is not None else False
-        if plan_path.is_symlink():
-            plan_info = f"{ACTIVE_PLAN_REL_PATH.as_posix()} (DENIED: symlink)"
-        elif plan_path.is_file():
-            with plan_path.open("r", encoding="utf-8", errors="replace") as fh:
-                content = fh.read(_MAX_PLAN_READ_BYTES)
-            plan_info = f"{ACTIVE_PLAN_REL_PATH.as_posix()} ({len(content.splitlines())} lines, {len(content)} chars)"
-        else:
+        content, err = _read_confined_regular_text(sc.ws_root, ACTIVE_PLAN_REL_PATH, _MAX_PLAN_READ_BYTES)
+        if err == "missing":
             plan_info = f"{ACTIVE_PLAN_REL_PATH.as_posix()} (not yet created)"
+        elif err is not None:
+            plan_info = f"{ACTIVE_PLAN_REL_PATH.as_posix()} (DENIED: {err})"
+        else:
+            assert content is not None
+            plan_info = f"{ACTIVE_PLAN_REL_PATH.as_posix()} ({len(content.splitlines())} lines, {len(content)} chars)"
         return f"plan_mode: {'ON (PLAN_ONLY)' if plan_on else 'OFF'} | plan: {plan_info}"
 
     if gk is None or not hasattr(gk, "set_plan_mode"):

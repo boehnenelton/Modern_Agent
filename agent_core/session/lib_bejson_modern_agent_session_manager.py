@@ -3,6 +3,7 @@
 lib_bejson_modern_agent_session_manager.py | Multi-session concurrency, CAS context swaps, turn commits, and revert enforcement | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 684cce77-0975-4290-a3cd-7fc7a9a04977
 """
 import asyncio
+import threading
 import logging
 import os
 import uuid
@@ -52,6 +53,7 @@ class MultiSessionManager(SessionManagerInterface):
         self.session_registry_path = self.database_root_path / "entities" / "session_registry.105.bejson"
 
         self._session_contexts: Dict[str, SessionStateContext] = {}
+        self._ctx_lock = threading.RLock()
         self._session_locks: Dict[str, asyncio.Lock] = {}
 
     def _lock_for_session(self, session_uuid: str) -> asyncio.Lock:
@@ -119,6 +121,15 @@ class MultiSessionManager(SessionManagerInterface):
                 for row in registry_doc.get("Values", []):
                     if row[0] == session_uuid:
                         cwd = Path(row[field_map[prefix + "working_directory_path"]])
+                        if not cwd.exists():
+                            local_ws = (self.data_root_path / "sessions" / session_uuid / "workspace").resolve()
+                            LOGGER.debug(
+                                "Session %s workspace %s not present on this device; falling back to %s",
+                                session_uuid,
+                                cwd,
+                                local_ws,
+                            )
+                            cwd = local_ws
                         state = row[field_map[prefix + "state_enum"]]
                         head = row[field_map[prefix + "head_turn_uuid"]]
                         pid = row[field_map[prefix + "owner_pid"]]
@@ -135,10 +146,12 @@ class MultiSessionManager(SessionManagerInterface):
                             owner_start_ticks=ticks,
                             head_turn_uuid=head,
                         )
-                        self._session_contexts[session_uuid] = ctx
+                        with self._ctx_lock:
+                            self._session_contexts[session_uuid] = ctx
                         return ctx
             raise AgentError(f"session {session_uuid} not found", E_AGENT_SESSION_ISOLATION_BREACH)
-        return self._session_contexts[session_uuid]
+        with self._ctx_lock:
+            return self._session_contexts[session_uuid]
 
     async def swap_context(self, expected_context: SessionStateContext, new_context: SessionStateContext) -> None:
         """Compare-and-swap on context_version; raises E_AGENT_SESSION_ISOLATION_BREACH on stale context."""
@@ -153,7 +166,7 @@ class MultiSessionManager(SessionManagerInterface):
 
             updated = new_context.with_updates(context_version=current.context_version + 1)
 
-            async with TwoTierPathLock(self.session_registry_path):
+            def _persist_swap() -> None:
                 registry_doc = self._load_registry_document()
                 field_map = core_get_field_map(registry_doc)
                 prefix = self.registry.entity_prefix(SESSION_REGISTRY_ENTITY) + "_"
@@ -169,11 +182,16 @@ class MultiSessionManager(SessionManagerInterface):
                 verify_document(registry_doc)
                 write_document_atomically(self.session_registry_path, registry_doc)
 
-            self._session_contexts[session_uuid] = updated
+            async with TwoTierPathLock(self.session_registry_path):
+                await asyncio.to_thread(_persist_swap)
+
+            with self._ctx_lock:
+                self._session_contexts[session_uuid] = updated
 
     def release_session(self, session_uuid: str) -> None:
         """Evict cached in-memory locks/contexts/shard-pointers for a terminated session."""
-        self._session_contexts.pop(session_uuid, None)
+        with self._ctx_lock:
+            self._session_contexts.pop(session_uuid, None)
         self._session_locks.pop(session_uuid, None)
         if hasattr(self.state_machine, "reset_session"):
             self.state_machine.reset_session(session_uuid)
@@ -272,7 +290,7 @@ class MultiSessionManager(SessionManagerInterface):
                 context_version=current.context_version + 1,
             )
 
-            async with TwoTierPathLock(self.session_registry_path):
+            def _persist_commit() -> None:
                 registry_doc = self._load_registry_document()
                 field_map = core_get_field_map(registry_doc)
                 prefix = self.registry.entity_prefix(SESSION_REGISTRY_ENTITY) + "_"
@@ -286,7 +304,11 @@ class MultiSessionManager(SessionManagerInterface):
                 verify_document(registry_doc)
                 write_document_atomically(self.session_registry_path, registry_doc)
 
-            self._session_contexts[session_uuid] = updated_ctx
+            async with TwoTierPathLock(self.session_registry_path):
+                await asyncio.to_thread(_persist_commit)
+
+            with self._ctx_lock:
+                self._session_contexts[session_uuid] = updated_ctx
             return turn_uuid
 
     async def record_intent(self, session_uuid: str, intent_request: AuditIntentRequest) -> str:

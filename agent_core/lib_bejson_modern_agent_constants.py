@@ -410,6 +410,30 @@ GATE_REGISTRY: Dict[str, GateDescriptor] = {
         default_enabled=True,
         description="Gate enforcing async lock + ResilientPIDLock two-tier synchronization.",
     ),
+    "gate.storage.three_tier_memory_enabled": GateDescriptor(
+        key="gate.storage.three_tier_memory_enabled",
+        discriminator=DISCRIMINATOR_STORAGE,
+        default_enabled=True,
+        description="Gate enabling Three-Tier Skeptical Memory pointer index and system preamble injection.",
+    ),
+    "gate.storage.memory_idle_consolidation_enabled": GateDescriptor(
+        key="gate.storage.memory_idle_consolidation_enabled",
+        discriminator=DISCRIMINATOR_STORAGE,
+        default_enabled=True,
+        description="Gate enabling /memory dream idle consolidation, deduplication, and stale-path pruning.",
+    ),
+    "gate.registry.local_only_default": GateDescriptor(
+        key="gate.registry.local_only_default",
+        discriminator=DISCRIMINATOR_STORAGE,
+        default_enabled=True,
+        description="Gate keeping registration and registry logging local inside data/registry/ by default across devices.",
+    ),
+    "gate.registry.external_sync_enabled": GateDescriptor(
+        key="gate.registry.external_sync_enabled",
+        discriminator=DISCRIMINATOR_STORAGE,
+        default_enabled=False,
+        description="Opt-in gate allowing --register to forward to external PROJECT_CHUNKER/PROJECT_INDEX_ROOT registries.",
+    ),
 
     # --- EXECUTION GATES (Event loop bounds and signal handling) ---
     "gate.execution.signal_handlers_enabled": GateDescriptor(
@@ -423,6 +447,30 @@ GATE_REGISTRY: Dict[str, GateDescriptor] = {
         discriminator=DISCRIMINATOR_EXECUTION,
         default_enabled=True,
         description="Gate enforcing maximum tool loop iteration depth per turn.",
+    ),
+    "gate.execution.loop_detector_enabled": GateDescriptor(
+        key="gate.execution.loop_detector_enabled",
+        discriminator=DISCRIMINATOR_EXECUTION,
+        default_enabled=True,
+        description="Gate enabling rolling SHA-256 LoopDetector (repeat, oscillation, error streak) during turns.",
+    ),
+    "gate.execution.concurrent_read_batching_enabled": GateDescriptor(
+        key="gate.execution.concurrent_read_batching_enabled",
+        discriminator=DISCRIMINATOR_EXECUTION,
+        default_enabled=True,
+        description="Gate enabling concurrent asyncio.gather() batching for contiguous read-only tool calls.",
+    ),
+    "gate.hud.chat_expand_toggle_enabled": GateDescriptor(
+        key="gate.hud.chat_expand_toggle_enabled",
+        discriminator=DISCRIMINATOR_COMPONENT,
+        default_enabled=True,
+        description="Gate enabling the E letter toggle for collapsed vs expanded responses in Direct Chat.",
+    ),
+    "gate.hud.chat_exec_cmd_row_enabled": GateDescriptor(
+        key="gate.hud.chat_exec_cmd_row_enabled",
+        discriminator=DISCRIMINATOR_COMPONENT,
+        default_enabled=True,
+        description="Gate enabling the dedicated Exec command status row in Direct Chat.",
     ),
 }
 
@@ -444,10 +492,10 @@ def get_gates_by_discriminator(discriminator: str) -> Dict[str, GateDescriptor]:
 
 PROJECT_VERSION = "10110"                  # single source for HUD version tag; repo sync PR 4 (D8)
 
-HUD_MOBILE_MAX_COLS = 53
-HUD_SUBMENU_FRAME_COLS = 44                # D5: fixed outer frame within 30-46 law
+HUD_MOBILE_MAX_COLS = 57
+HUD_SUBMENU_FRAME_COLS = 57                # 57-col unified mobile TUI frame
 HUD_SUBMENU_MIN_FRAME_COLS = 30
-HUD_SUBMENU_MAX_COLS = 46
+HUD_SUBMENU_MAX_COLS = 57
 HUD_CLI_MAX_COLS = 49
 
 HUD_DESKTOP_MIN_COLS = 80

@@ -52,10 +52,13 @@ CORE_DIR = LIB_DIR / "Core"
 CONFIG_PATH = SCRIPT_PATH / "config" / "launcher_config.105a.bejson"
 DATA_DIR = SCRIPT_PATH / "data"
 LOG_DIR = SCRIPT_PATH / "logs"
-REGISTRY_PATH = DATA_DIR / "launcher_registry.105a.bejson"
+REGISTRY_DIR = DATA_DIR / "registry"
+REGISTRY_PATH = REGISTRY_DIR / "launcher_registry.105a.bejson"
+LEGACY_REGISTRY_PATH = DATA_DIR / "launcher_registry.105a.bejson"
 
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 LOG_DIR.mkdir(parents=True, exist_ok=True)
+REGISTRY_DIR.mkdir(parents=True, exist_ok=True)
 
 LAUNCHER_LOG_MAX_BYTES = 1_048_576
 SLOT_LOG_MAX_BYTES = 5 * 1024 * 1024
@@ -298,12 +301,16 @@ def save_registry() -> None:
 
 
 def reconcile_registry_on_start() -> None:
-    """Load prior worker slots from BEJSON 105a registry and verify live PIDs."""
-    if not REGISTRY_PATH.is_file():
-        return
+    """Load prior worker slots from BEJSON 105a registry (data/registry/) and verify live PIDs."""
+    source_path = REGISTRY_PATH
+    if not source_path.is_file():
+        if LEGACY_REGISTRY_PATH.is_file():
+            source_path = LEGACY_REGISTRY_PATH
+        else:
+            return
     try:
-        with core_lock(REGISTRY_PATH):
-            doc = core_load(REGISTRY_PATH)
+        with core_lock(source_path):
+            doc = core_load(source_path)
         fmap = core_field_map(doc)
         for row in doc.get("Values") or []:
             slot_id = str(row[fmap["slot_id"]])
@@ -485,6 +492,38 @@ def spawn_background_mode(
     return f"Slot #{slot_id} spawned ({mode}, PID {proc.pid})."
 
 
+_TERM_ESCAPE_RE = re.compile(
+    r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\)|[PX^_][^\x07\x1b]*(?:\x07|\x1b\\)|[@-Z\\-_a-z]|[78])"
+    r"|\x9b[0-?]*[ -/]*[@-~]"
+    r"|[\x90\x9d\x9e\x9f][^\x07\x9c]*(?:\x07|\x9c)"
+    r"|[\x80-\x9f]|\x1b|\r"
+)
+
+
+def _sanitize_terminal_text(text: str) -> str:
+    """Strip ANSI/OSC/DCS/C1 terminal control sequences from untrusted log or registry text."""
+    return _TERM_ESCAPE_RE.sub("", str(text or ""))
+
+
+def _is_expected_worker_pid(pid: int) -> bool:
+    """Verify pid is not our own process group and matches a Modern_Agent worker cmdline where /proc is available."""
+    try:
+        pgid = os.getpgid(pid)
+        if pgid in (0, 1, os.getpgid(0)):
+            return False
+    except OSError:
+        return False
+    cmdline_path = Path(f"/proc/{pid}/cmdline")
+    if cmdline_path.is_file():
+        try:
+            cmdline = cmdline_path.read_bytes().decode("utf-8", errors="replace").replace("\x00", " ")
+            if cmdline and not any(tok in cmdline for tok in ("run_agent.py", "flask_wrapper.py", "heartbeat_runner.py", "advanced_launcher.py", "python")):
+                return False
+        except OSError:
+            return False
+    return True
+
+
 def kill_worker(slot_id: str) -> str:
     """Stop a single background process slot using SIGTERM followed by SIGKILL fallback."""
     with _lock:
@@ -500,6 +539,13 @@ def kill_worker(slot_id: str) -> str:
         save_registry()
         return f"Slot #{slot_id} is not running."
 
+    if not _is_expected_worker_pid(pid):
+        with _lock:
+            info["pid"] = 0
+            info["last_status"] = "STOP"
+        save_registry()
+        return f"Slot #{slot_id} PID {pid} failed process-group safety check; refusing killpg."
+
     try:
         os.killpg(os.getpgid(pid), signal.SIGTERM)
     except (ProcessLookupError, PermissionError):
@@ -508,7 +554,7 @@ def kill_worker(slot_id: str) -> str:
         if not _pid_alive(pid):
             break
         time.sleep(0.1)
-    if _pid_alive(pid):
+    if _pid_alive(pid) and _is_expected_worker_pid(pid):
         try:
             os.killpg(os.getpgid(pid), signal.SIGKILL)
         except (ProcessLookupError, PermissionError):
@@ -544,7 +590,7 @@ def tail_worker_log(slot_id: str, lines_count: int = 24) -> None:
     else:
         log_lines = Path(info["log_file"]).read_text(errors="replace").splitlines()[-lines_count:]
         for l_row in log_lines:
-            line(f" {l_row[:55]}", DIM)
+            line(f" {_sanitize_terminal_text(l_row)[:55]}", DIM)
     line(DIV_MAIN, RED)
 
 
@@ -576,7 +622,7 @@ def render_menu(last_msg: str = "Ready.") -> None:
     # Header Strip (57 columns)
     line(DIV_MAIN, RED)
     header_left = "MODERN AGENT LAUNCHER"
-    header_right = "data/..registry.105a.bejson"
+    header_right = "data/registry/..105a.bejson"
     print(f" {RED}{header_left:<24}{RESET} {DIM}{header_right:>30}{RESET}")
     line(DIV_SUB, DIM)
 
@@ -802,11 +848,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     last_status = "Invalid port number."
             elif cmd == "e":
                 line(f"\n{DIV_MAIN}", RED)
-                line(" BEJSON 105a LAUNCHER REGISTRY (data/)", RED)
+                line(" BEJSON 105a LAUNCHER REGISTRY (data/registry/)", RED)
                 line(DIV_SUB, DIM)
                 if REGISTRY_PATH.is_file():
                     with core_lock(REGISTRY_PATH):
-                        print(f"{DIM}{REGISTRY_PATH.read_text(encoding='utf-8')}{RESET}")
+                        print(f"{DIM}{_sanitize_terminal_text(REGISTRY_PATH.read_text(encoding='utf-8'))}{RESET}")
                 else:
                     line(" Registry file not yet created.", DIM)
                 line(DIV_MAIN, RED)

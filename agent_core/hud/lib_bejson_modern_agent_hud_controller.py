@@ -22,13 +22,17 @@ from agent_core.hud.lib_bejson_modern_agent_hud_slot_registry import HudSlotRegi
 from agent_core.hud.lib_bejson_modern_agent_hud_terminal_guard import TERMINAL_RESET_SEQUENCE, TerminalGuard
 from agent_core.lib_bejson_modern_agent_constants import (
     HUD_MAX_REFRESH_HZ,
+    HUD_SUBMENU_FRAME_COLS,
     HUD_VIEWPORT_HEADLESS,
 )
 from agent_core.lib_bejson_modern_agent_errors import E_AGENT_HUD_SWAP_FAILED, AgentError
 from agent_core.registry.lib_bejson_modern_agent_component_router import ComponentRouter
 from agent_core.registry.lib_bejson_modern_agent_engine_switcher import EngineSwitchCoordinator
 from agent_core.spi.lib_bejson_modern_agent_hud_interfaces import (
+    HUD_EVENT_CHAT_EXPAND_TOGGLED,
     HUD_EVENT_CONFIRM_REQUESTED,
+    HUD_EVENT_FEEDBACK_SET,
+    HUD_EVENT_LOG_RECORD,
     HUD_EVENT_CONFIRM_RESOLVED,
     HUD_EVENT_ENGINE_SWAPPED,
     HUD_EVENT_SESSION_CREATED,
@@ -57,6 +61,7 @@ IMMEDIATE_FLUSH_EVENTS = frozenset({
     HUD_EVENT_CONFIRM_REQUESTED,
     HUD_EVENT_CONFIRM_RESOLVED,
     HUD_EVENT_VIEWPORT_RESIZED,
+    HUD_EVENT_CHAT_EXPAND_TOGGLED,
 })
 
 
@@ -128,6 +133,8 @@ class HudController:
         self.bus = bus
         self.renderer = renderer
         self.snapshot = initial_snapshot
+        if router is not None and router.config.get("hud.chat_expand_default") is False:
+            self.snapshot = replace(self.snapshot, responses_expanded=False)
         self.slot_registry = slot_registry
         self.bridge = confirmation_bridge
         self.replay_ledger = replay_ledger
@@ -231,8 +238,26 @@ class HudController:
         self.logging_bridge.uninstall()
         self.terminal_guard.uninstall()
 
+    def _resolve_active_cwd(self) -> str:
+        sid = self.snapshot.active_session_uuid
+        orch = getattr(self, "orchestrator", None)
+        if orch is not None and sid:
+            sm = getattr(orch, "session_manager", None)
+            if sm is not None:
+                try:
+                    ctx = sm.get_session(sid)
+                    wd = str(getattr(ctx, "working_directory_path", "") or "")
+                    if wd:
+                        return wd
+                except Exception:
+                    pass
+        return self.snapshot.working_directory
+
     def _on_event(self, event: HudEvent) -> None:
         self.snapshot = reduce_hud_state(self.snapshot, event)
+        cwd_now = self._resolve_active_cwd()
+        if cwd_now and cwd_now != self.snapshot.working_directory:
+            self.snapshot = replace(self.snapshot, working_directory=cwd_now)
         if self.slot_registry is not None:
             self.snapshot = replace(self.snapshot, slots=self.slot_registry.build_view_models(self.snapshot))
         if self.bridge is not None and event.event_type in (HUD_EVENT_SESSION_CREATED, HUD_EVENT_SESSION_SELECTED):
@@ -242,6 +267,12 @@ class HudController:
                 self.replay_ledger.append_event(event, agent_state=self.snapshot.agent_state)
             except Exception as exc:
                 LOGGER.warning("hud replay ledger append failed: %s", exc)
+        active_sub = getattr(self.renderer, "_active_submenu_title", None)
+        if active_sub is not None and self.slot_registry is not None and hasattr(self.renderer, "open_submenu"):
+            slot_id = self.snapshot.active_slot_id
+            eng = self.slot_registry.engine_for(slot_id)
+            if eng is not None and slot_id.replace("slot.", "") == active_sub:
+                self.renderer.open_submenu(active_sub, eng.render_mobile_submenu_lines(self.snapshot, HUD_SUBMENU_FRAME_COLS))
         force = event.event_type in IMMEDIATE_FLUSH_EVENTS
         self.scheduler.maybe_render(self.renderer, self.snapshot, force=force)
 
@@ -343,11 +374,12 @@ class HudController:
             if not slot_id and p.get("hotkey") and self.slot_registry is not None:
                 slot_id = self.slot_registry.slot_id_for_hotkey(str(p.get("hotkey"))) or ""
             if slot_id:
-                self.snapshot = replace(self.snapshot, active_slot_id=slot_id)
+                cwd_now = self._resolve_active_cwd()
+                self.snapshot = replace(self.snapshot, active_slot_id=slot_id, working_directory=cwd_now)
                 if self.slot_registry is not None and hasattr(self.renderer, "open_submenu"):
                     eng = self.slot_registry.engine_for(slot_id)
                     if eng is not None:
-                        lines = eng.render_mobile_submenu_lines(self.snapshot, 44)
+                        lines = eng.render_mobile_submenu_lines(self.snapshot, HUD_SUBMENU_FRAME_COLS)
                         self.renderer.open_submenu(slot_id.replace("slot.", ""), lines)
                 self.scheduler.maybe_render(self.renderer, self.snapshot, force=True)
             return
@@ -380,6 +412,23 @@ class HudController:
             return
         if ct == "toggle_thinking":
             self.bus.emit_nowait(HudEvent(0.0, "", 0, self.snapshot.active_session_uuid, "T7", HUD_EVENT_THINKING_TOGGLED, payload={}))
+            await self.bus.drain()
+            return
+        if ct == "toggle_chat_expand":
+            cfg = getattr(getattr(self, "router", None), "config", None)
+            if cfg is not None and not cfg.gate_enabled("gate.hud.chat_expand_toggle_enabled", default=True):
+                self.bus.emit_nowait(
+                    HudEvent(
+                        0.0, "", 0, self.snapshot.active_session_uuid, "T7",
+                        HUD_EVENT_FEEDBACK_SET,
+                        payload={"kind": "INFO", "raw_message": "Expand toggle is config-gated off."},
+                    )
+                )
+                await self.bus.drain()
+                return
+            self.bus.emit_nowait(
+                HudEvent(0.0, "", 0, self.snapshot.active_session_uuid, "T7", HUD_EVENT_CHAT_EXPAND_TOGGLED, payload={})
+            )
             await self.bus.drain()
             return
         if ct == "clear_transcript":
@@ -433,7 +482,7 @@ class HudController:
                 list(p.get("args", [])),
                 orchestrator=self.orchestrator,
                 session_uuid=sid,
-                config=self.config,
+                config=getattr(getattr(self, 'router', None), 'config', None),
                 raw=str(p.get("raw", "")),
             )
             self._last_slash_output = out_msg

@@ -517,10 +517,12 @@ class ModernAgentHeartbeatRunner:
         try:
             while True:
                 if self.is_halted():
+                    halt_reason = str(self.read_killswitch().get("reason", "Killswitch armed"))
                     with self._lock:
                         self._status = "HALTED"
-                        self._next_step = str(self.read_killswitch().get("reason", "Killswitch armed"))
-                    self._publish("GOAL_HALTED", {"session_uuid": target_session, "turns": self._turn_count})
+                        self._next_step = halt_reason
+                        turns_done = self._turn_count
+                    self._publish("GOAL_HALTED", {"session_uuid": target_session, "turns": turns_done})
                     break
 
                 if self._goal_stop.is_set():
@@ -666,27 +668,37 @@ class ModernAgentHeartbeatRunner:
         with self._lock:
             if self._goal_running:
                 raise RuntimeError("A goal loop is already running.")
-        target_session = (session_uuid or "").strip()
-        if not target_session:
-            target_session = str(self._service.create_session()["session_uuid"])
+            self._goal_running = True
+        try:
+            target_session = (session_uuid or "").strip()
+            if not target_session:
+                target_session = str(self._service.create_session()["session_uuid"])
 
-        def _worker() -> None:
-            try:
-                self.run_goal(
-                    goal,
-                    session_uuid=target_session,
-                    max_turns=max_turns,
-                    turn_timeout_sec=turn_timeout_sec,
-                )
-            except Exception as exc:  # noqa: BLE001
-                LOGGER.exception("Background goal runner failed: %s", exc)
+            def _worker() -> None:
+                try:
+                    self.run_goal(
+                        goal,
+                        session_uuid=target_session,
+                        max_turns=max_turns,
+                        turn_timeout_sec=turn_timeout_sec,
+                    )
+                except Exception as exc:  # noqa: BLE001
+                    LOGGER.exception("Background goal runner failed: %s", exc)
+                    with self._lock:
+                        self._goal_running = False
 
-        self._goal_thread = threading.Thread(
-            target=_worker,
-            name="modern-agent-goal-runner",
-            daemon=True,
-        )
-        self._goal_thread.start()
+            worker_thread = threading.Thread(
+                target=_worker,
+                name="modern-agent-goal-runner",
+                daemon=True,
+            )
+            with self._lock:
+                self._goal_thread = worker_thread
+            worker_thread.start()
+        except BaseException:
+            with self._lock:
+                self._goal_running = False
+            raise
         return {
             "session_uuid": target_session,
             "goal": goal.strip(),

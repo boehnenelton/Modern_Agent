@@ -2,69 +2,69 @@
   "Format": "BEJSON",
   "Format_Version": "105a",
   "Format_Creator": "Elton Boehnen",
+  "Schema_Name": "Chunked-105a",
+  "Schema_Version": "1.0.5",
+  "Schema_Description": "Standard schema for chunking single projects.",
+  "Chunk_Date": "2026-12-27",
+  "Session_Is_Mounted": false,
+  "Mount_Path": "",
+  "Package_Version": "14",
   "Records_Type": [
-    "Chunked"
+    "105_Chunk"
   ],
   "Fields": [
     {
       "name": "File_Name",
       "type": "string",
-      "field_uuid": "cf9beffe-17ba-4d53-b1e5-47c22e1c675b"
+      "field_uuid": "bfa00917-5551-4e93-a513-3d8bcbfb105a"
     },
     {
       "name": "File_Extension",
       "type": "string",
-      "field_uuid": "f9e781c7-4bd4-4694-a5ca-46add0109849"
+      "field_uuid": "02f68d8b-36a2-45ba-a9d2-172c3eabf32c"
     },
     {
       "name": "File_Content",
       "type": "string",
-      "field_uuid": "6269e2b8-50a1-42d5-ab23-d33113dd3923"
+      "field_uuid": "9bfa3f6d-f289-49ea-9068-12415076212b"
     },
     {
       "name": "File_Version",
       "type": "string",
-      "field_uuid": "bd921153-11ad-452d-8a3c-1ef45f302c09"
+      "field_uuid": "ad93f05c-0050-46a9-90d4-93795a5f65ee"
     },
     {
       "name": "File_Hash",
       "type": "string",
-      "field_uuid": "61446d4a-9598-41e7-9c3d-5a680e215169"
+      "field_uuid": "6da6b5dc-249a-42a4-bb91-cc4c5d287903"
     },
     {
       "name": "Relative_Path",
       "type": "string",
-      "field_uuid": "33d61ca3-a56d-40ec-be70-17b7dfec2e91"
+      "field_uuid": "ef4d887b-2a23-4c03-85a0-815413f4aa79"
     },
     {
       "name": "Is_Binary",
       "type": "boolean",
-      "field_uuid": "24aad59e-3e25-4358-9b63-fbb1a7a3a7f0"
+      "field_uuid": "a281c8c0-88f4-4f09-a817-a04a07d0fafc"
     },
     {
       "name": "Is_Mounted",
       "type": "boolean",
-      "field_uuid": "bfa8e8d2-612c-450f-bd3d-38085830fa16"
+      "field_uuid": "d646aaaf-722b-44b6-8273-ef7aab18a504"
     }
   ],
   "Values": [
     [
-      "6f938be1-12e3-4263-aecf-72aec518126e",
+      "779ba5a3-fd51-4a04-90c0-4ceee615c92a",
       "core_necessity_instructions.txt",
       ".txt",
-      "# Modern Agent Core Necessity Instructions\n\n1. **Workspace Confinement**: Read, write, and execute only inside the declared workspace root. Reject any path traversal, symlink escape, or host root modification.\n2. **Gatekeeper & HMAC Authorization**: Every tool call must pass schema validation and single-use HMAC capability token verification before dispatch to ToolExecutor.\n3. **Process Containment**: Subprocesses run under ProcessSupervisor with bounded wall-clock timeouts, output byte caps, and clean process-group teardown.\n4. **Ground-Truth Verification**: Validate disk state, command exit codes, and file contents before reporting completion. Never fabricate paths, outputs, or test results.\n5. **Fail-Closed Discipline**: Abort and surface typed AgentError codes on malformed schemas, ambiguous permissions, or missing prerequisites.\n6. **BEJSON 105 Integrity**: Maintain Format 105 UUIDv4 headers, O(1) field-map lookups, and atomic writes for all persistent artifacts.",
-      "10",
-      "a9d12d07f025947aabb7a9ca8521c52e0bf593f0c9341ffd3615cd08bd98b840",
+      "# Modern Agent Core Necessity Instructions\n- **Domains**: `[global, document, python, data_bejson, libraries_105]`\n\n1. **Workspace Confinement**: Read, write, and execute only inside the declared workspace root. Reject any path traversal, symlink escape, or host root modification.\n2. **Gatekeeper & HMAC Authorization**: Every tool call must pass schema validation and single-use HMAC capability token verification before dispatch to ToolExecutor.\n3. **Process Containment**: Subprocesses run under ProcessSupervisor with bounded wall-clock timeouts, output byte caps, and clean process-group teardown.\n4. **Ground-Truth Verification**: Validate disk state, command exit codes, and file contents before reporting completion. Never fabricate paths, outputs, or test results.\n5. **Fail-Closed Discipline**: Abort and surface typed AgentError codes on malformed schemas, ambiguous permissions, or missing prerequisites.\n6. **BEJSON 105 Integrity**: Maintain Format 105 UUIDv4 headers, O(1) field-map lookups, and atomic writes for all persistent artifacts.",
+      "14",
+      "b4bfc5b461260cfdd42b704429455de00d68136c1302159df5cdc2cf616a053d",
       "core_necessity_instructions.txt",
       false,
       false
     ]
-  ],
-  "Schema_Name": "Chunked-105a",
-  "Schema_Version": "1.0.1",
-  "Schema_Description": "Standard schema for chunking single projects.",
-  "Chunk_Date": "2026-12-04",
-  "Session_Is_Mounted": false,
-  "Mount_Path": "",
-  "Package_Version": "10"
+  ]
 }

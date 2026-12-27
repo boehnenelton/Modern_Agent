@@ -2,69 +2,69 @@
   "Format": "BEJSON",
   "Format_Version": "105a",
   "Format_Creator": "Elton Boehnen",
+  "Schema_Name": "Chunked-105a",
+  "Schema_Version": "1.0.5",
+  "Schema_Description": "Standard schema for chunking single projects.",
+  "Chunk_Date": "2026-12-27",
+  "Session_Is_Mounted": false,
+  "Mount_Path": "",
+  "Package_Version": "14",
   "Records_Type": [
-    "Chunked"
+    "105_Chunk"
   ],
   "Fields": [
     {
       "name": "File_Name",
       "type": "string",
-      "field_uuid": "c8bfe5fb-cbab-4c43-be88-51af5398e1f3"
+      "field_uuid": "2a33f5d5-f00f-488f-ab68-802cc7145c42"
     },
     {
       "name": "File_Extension",
       "type": "string",
-      "field_uuid": "e351952e-c93d-471a-a144-ed3489c9ad99"
+      "field_uuid": "3ec38d3a-5a10-491c-bec0-caa24b216f6a"
     },
     {
       "name": "File_Content",
       "type": "string",
-      "field_uuid": "6b0e5a57-317a-428a-aaac-e7534d1c6f03"
+      "field_uuid": "418ee484-0417-420e-ba18-9ffb92cc146a"
     },
     {
       "name": "File_Version",
       "type": "string",
-      "field_uuid": "b2349116-0d13-4664-a4a5-cf78a402f7be"
+      "field_uuid": "7b968239-ab21-41f3-9b4a-361486f7d8b8"
     },
     {
       "name": "File_Hash",
       "type": "string",
-      "field_uuid": "ef94dd2a-5f19-4980-ad3f-ff4933f2be33"
+      "field_uuid": "39d82ff1-d4c6-47ca-ad6b-ed6ebe27db0e"
     },
     {
       "name": "Relative_Path",
       "type": "string",
-      "field_uuid": "712a6e0a-32e2-4c6a-8edb-b92e7ae995b5"
+      "field_uuid": "9779fc92-4a6c-46d3-a881-8e7155fcb15f"
     },
     {
       "name": "Is_Binary",
       "type": "boolean",
-      "field_uuid": "f78c0df6-3e34-42e1-8442-d1cd91bd80a0"
+      "field_uuid": "a0c8a108-9406-4802-b6a2-2b269edb54d0"
     },
     {
       "name": "Is_Mounted",
       "type": "boolean",
-      "field_uuid": "3e6edfbf-2db6-4662-a025-7e9232b3d03a"
+      "field_uuid": "3f780025-da9b-43bc-bf70-aa4b38fd45ba"
     }
   ],
   "Values": [
     [
-      "51570153-41be-47f9-b6ef-43ff8adda039",
+      "c2ca6371-16a4-43d2-9c9b-02517ab1f323",
       "persistent_policy.txt",
       ".txt",
-      "# Modern Agent Persistent Policy\n\n- Operate strictly within authorized workspace boundaries.\n- Validate every tool invocation through Gatekeeper capability tokens.\n- Preserve BEJSON 105 structural integrity and record audit trails on every turn.\n- Never expose unmasked credentials, API keys, or secret environment variables.",
-      "10",
-      "c722927d95a8714a4877e466c9186f5bda267a49a131a86956ffb151c5817be0",
+      "# Modern Agent Persistent Policy\n- **Domains**: `[global, document, python, data_bejson, libraries_105]`\n\n- Operate strictly within authorized workspace boundaries.\n- Validate every tool invocation through Gatekeeper capability tokens.\n- Preserve BEJSON 105 structural integrity and record audit trails on every turn.\n- Never expose unmasked credentials, API keys, or secret environment variables.",
+      "14",
+      "409d0d92eb8ddcc941847cd2ddd503e3fcc30d851640a4b3e0359c63b0fb4819",
       "persistent_policy.txt",
       false,
       false
     ]
-  ],
-  "Schema_Name": "Chunked-105a",
-  "Schema_Version": "1.0.1",
-  "Schema_Description": "Standard schema for chunking single projects.",
-  "Chunk_Date": "2026-12-04",
-  "Session_Is_Mounted": false,
-  "Mount_Path": "",
-  "Package_Version": "10"
+  ]
 }

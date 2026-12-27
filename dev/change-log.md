@@ -332,3 +332,44 @@
 ## V10110-PKG165 (2026-12-24)
 - Remediated all 27 MEDIUM findings from the 500-line AST trace audit across 18 modules under `agent_core/`, replacing silent `except Exception: pass` and unlogged sentinel returns with `logger.debug(...)`.
 - Re-verified `0` CRITICAL, `0` HIGH, and `0` MEDIUM AST findings across all 148 runtime files.
+
+## V10110-PKG167 (2026-12-26)
+- Applied mobile HUD direct-chat UX fix directly onto the latest re-vendored repo baseline (`e953312`): removed dead `S) Select - A) Action`, `S) Select - A) Apply`, and `Selected:` labels from `mobile_tuipref.py`, changed main-frame header to `Session:` + `- Type to chat | 1-9) Slot | M) Desk | X) Exit`, replaced raw `slot.conversation` submenu header with `Direct Chat` and `Chat > `, stopped hijacking `1-9`/`R`/`M` during chat, and wired live submenu line refresh in `HudController._on_event()`.
+- Added `dev/tests/test_pkg167_mobile_chat_ux.py` (4 regression tests) and logged UI directive in `dev/UIPref.md`.
+
+## V10110-PKG168 (2026-12-27)
+- Implemented planned `PKG143` core features: `agent_core/event_loop/lib_bejson_modern_agent_loop_detector.py` (`TurnStepEvent`, rolling SHA-256 `LoopDetector` for 3x identical repeats / `A->B->A->B` oscillation / 3x consecutive error streaks, and `partition_tool_calls_for_scheduling`), wired `MultiSessionOrchestrator.run_turn_stream()` async generator and hybrid `asyncio.gather()` concurrent read-only tool batching (keeping mutating calls strictly sequential) in `lib_bejson_modern_agent_event_loop.py`, and added `-p`, `--output-format [text|json|bejson]`, and `--max-turns` to `run_agent.py`.
+- Added `working_directory` to `HudSnapshot` (synced live in `HudController`), displayed `CWD:` in `ConversationSlotEngine` (`Direct Chat`), word-wrapped mobile transcript replies instead of single-line clipping, and enabled `/slash` commands (including `/cd`) directly in `MobileTuiPrefHudEngine.parse_mobile_command()`.
+- Added `dev/tests/test_pkg168_stream_batching_loop_detector.py` (11 regression tests).
+
+## [V10110-PKG169] - 2026-12-27
+- Added single-letter `E` toggle (`E)Fold` / `E)Full`, `[FULL]` / `[FOLD]`) in mobile `Direct Chat` to switch between expanded word-wrapped responses and compact collapsed single-line summaries.
+- Added dedicated `Exec:` row in `Direct Chat` displaying running/recent executable commands (`Exec: <cmd> [RUN|OK|ERR]` or `Exec: (idle)`), backed by clean command extraction in `ToolTelemetryWrapper`.
+- Registered and wired canonical config gates in `GATE_REGISTRY` and `config/config.json`: `gate.execution.loop_detector_enabled`, `gate.execution.concurrent_read_batching_enabled`, `gate.hud.chat_expand_toggle_enabled`, `gate.hud.chat_exec_cmd_row_enabled`, and `hud.chat_expand_default`.
+- Surfaced `gate.*` entries in `ConfigGatesSlotEngine` and added 5 regression tests in `dev/tests/test_pkg169_chat_expand_exec_row_and_gates.py`.
+
+## [V10110-PKG170] - 2026-12-27
+- Created `agent_core/session/lib_bejson_modern_agent_memory_store.py` implementing `ThreeTierMemoryStore` (Tier 1 `data/memory_index.105a.bejson` with 150-char pointer cap, Tier 2 confined `data/memory/` topic files, Strict Write Discipline, SHA-256 drift detection, skeptical-memory preamble, and `consolidate()` idle job emitting `data/jobs/memory_consolidation.job.105a.bejson`).
+- Wired `gate.storage.three_tier_memory_enabled` and `gate.storage.memory_idle_consolidation_enabled` in `GATE_REGISTRY`, `config/config.json`, `MultiSessionOrchestrator`, `compose_event_loop_stack`, and `ComponentInitArgsFactory`.
+- Added `/memory [list|show|write|dream]` slash command and fixed mobile `Direct Chat` `/slash` routing (`parse_operator_slash_command`) and `HudController` `slash_action` config lookup.
+- Added 8 regression tests in `dev/tests/test_pkg170_three_tier_memory.py`.
+
+## [V10110-PKG171] - 2026-12-27
+- Standardized `HUD_MOBILE_MAX_COLS`, `HUD_SUBMENU_FRAME_COLS`, and `HUD_SUBMENU_MAX_COLS` to `57` columns (and wired `HudController` to pass `HUD_SUBMENU_FRAME_COLS` to slot renderers).
+- Removed `[44-COL]` fluff from submenu top headers (`=== CONVERSATION ===`).
+- Styled all TUI dividers (`===` and `---`) and labels (submenu/session headers, hotkeys `E)`/`B)`/`X)`/`1-9)`/`M)`, `CWD:`, `Exec:`, `Tool:`, `U`/`M` timestamps, `Chat >` / `Action >` prompts) in ANSI Red (`#DE2626`).
+- Added 3 regression tests in `dev/tests/test_pkg171_mobile_57col_red_labels.py`.
+
+## [V10110-PKG172] - 2026-12-27
+- **Merged Red Team + Bottleneck & Concurrency Audit & Full Remediation (26/26 Findings):**
+  - Red Team (`RT-01`..`RT-12`): Per-wrapper gatekeeper flag maps + recursive `env -S` parsing; shared `path_has_symlink_component()` intermediate symlink guard in gatekeeper and verifier judge; hardened `env_scrub` (expanded secret/hijack sets + `strict_allowlist`) with verifier judge delegation; capability token ASCII/timestamp/nonce-revocation hardening; launcher ANSI/OSC sanitization & PGID/cmdline guard; HUD `strip_ansi` C1/DCS/RIS coverage and `HudRedactor` hyphenated `sk-`/`ghp_`/`AKIA` & safe-key hardening; `/plan` `O_NOFOLLOW` confinement; Flask `allow_unauthenticated=False` fail-closed guard; autonomous delivery symlink guard.
+  - Bottleneck & Concurrency (`BC-01`..`BC-14`): Atomic `start_goal_async` lock reservation & lock-free killswitch read; bounded concurrent hook stdout/stderr capture (`16 KiB` cap); `asyncio.to_thread` offloading for session registry, shard writer, hook MFDB recording, domain headers, and compaction; `future.cancel()` on `_run_coro` timeout & startup cancellation flag; thread-safe `ThreeTierMemoryStore` (`_write_lock` + `ResilientPIDLock`), `SessionManager._ctx_lock`, and `EngineService` locks; pruned `os.walk` with early caps in search tools; `32768`-char `MODEL_STREAM` cap; coalesced 64-byte mobile stdin reads.
+  - Added `dev/audits/PKG172_RedTeam_and_Concurrency_Merged_Audit.md` and `dev/tests/test_pkg172_redteam_and_concurrency_remediation.py`.
+
+## V10110-PKG173 (2026-12-27)
+- Added `agent_core/primitives/lib_bejson_modern_agent_local_registry.py` to handle project registration and registry event logging locally inside the confined `data/registry/` subfolder (`project_registration.105a.bejson` and `registry_log.105a.bejson`) via BEJSON `105a` + `ResilientPIDLock` + atomic writes.
+- Added canonical config gates in `agent_core/lib_bejson_modern_agent_constants.py` and `config/config.json`: `gate.registry.local_only_default` (`true`), `gate.registry.external_sync_enabled` (`false`), and `registry.local_dir` (`"data/registry"`).
+- Updated `run_agent.py` so `--register` registers and logs locally in `data/registry/` by default without requiring Android `/storage/emulated/0/.env/user/definitions.json` or external `PROJECT_INDEX_ROOT`/`PROJECT_CHUNKER`; added opt-in `--external-registry` with graceful local fallback.
+- Updated `advanced_launcher.py` to store `launcher_registry.105a.bejson` in `data/registry/` with seamless startup migration from legacy `data/launcher_registry.105a.bejson`.
+- Updated `agent_core/session/lib_bejson_modern_agent_session_manager.py` so hydrating a session whose stored `working_directory_path` belongs to another device falls back cleanly to local `data/sessions/<uuid>/workspace`.
+- Added 7 regression tests in `dev/tests/test_pkg173_local_registry_subfolder.py`.

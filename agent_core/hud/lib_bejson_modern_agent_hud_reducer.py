@@ -17,6 +17,7 @@ from agent_core.spi.lib_bejson_modern_agent_hud_interfaces import (
     FEEDBACK_KIND_INFO,
     FEEDBACK_KIND_SUCCESS,
     HUD_EVENT_BUS_DROPPED,
+    HUD_EVENT_CHAT_EXPAND_TOGGLED,
     HUD_EVENT_CONFIRM_REQUESTED,
     HUD_EVENT_CONFIRM_RESOLVED,
     HUD_EVENT_ENGINE_SWAPPED,
@@ -114,11 +115,16 @@ def reduce_hud_state(snapshot: HudSnapshot, event: HudEvent) -> HudSnapshot:
         if not delta:
             return snap
         ts = _hhmmss_from_utc(event.ts_utc)
+        _max_stream_chars = 32768
         if snap.transcript and snap.transcript[-1][0] == "MODEL_STREAM":
             prev = snap.transcript[-1]
-            updated = snap.transcript[:-1] + (("MODEL_STREAM", prev[1], prev[2] + delta),)
+            combined = prev[2] + delta
+            if len(combined) > _max_stream_chars:
+                combined = combined[-_max_stream_chars:]
+            updated = snap.transcript[:-1] + (("MODEL_STREAM", prev[1], combined),)
         else:
-            updated = _cap_tail(snap.transcript + (("MODEL_STREAM", ts, delta),), HUD_TRANSCRIPT_RING_MAX_ITEMS)
+            clipped_delta = delta[-_max_stream_chars:] if len(delta) > _max_stream_chars else delta
+            updated = _cap_tail(snap.transcript + (("MODEL_STREAM", ts, clipped_delta),), HUD_TRANSCRIPT_RING_MAX_ITEMS)
         return replace(snap, transcript=updated)
 
     if et == HUD_EVENT_TOKEN_METRICS:
@@ -170,6 +176,7 @@ def reduce_hud_state(snapshot: HudSnapshot, event: HudEvent) -> HudSnapshot:
             started_monotonic=event.ts_monotonic,
             duration_ms=0,
             risk_level=str(p.get("risk_level", "LOW")),
+            command_text=str(p.get("command_text", "")),
         )
         timeline = _cap_tail(snap.tool_timeline + (item,), HUD_TOOL_TIMELINE_MAX_ITEMS)
         return replace(snap, tool_timeline=timeline, tool_iteration_current=snap.tool_iteration_current + 1)
@@ -288,5 +295,11 @@ def reduce_hud_state(snapshot: HudSnapshot, event: HudEvent) -> HudSnapshot:
 
     if et == HUD_EVENT_TRANSCRIPT_CLEARED:
         return replace(snap, transcript=())
+
+    if et == HUD_EVENT_CHAT_EXPAND_TOGGLED:
+        explicit = p.get("expanded")
+        new_exp = bool(explicit) if explicit is not None else (not snap.responses_expanded)
+        fb = HudFeedbackBanner(FEEDBACK_KIND_INFO, "Responses: EXPANDED." if new_exp else "Responses: COLLAPSED.", event.ts_monotonic)
+        return replace(snap, responses_expanded=new_exp, feedback=fb)
 
     return snap

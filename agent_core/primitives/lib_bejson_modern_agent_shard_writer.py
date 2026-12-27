@@ -4,6 +4,7 @@ shard_writer.py | Per-session append shards: row cap, seal, hash chain, blob spi
 """
 import hashlib
 from datetime import datetime, timezone
+import asyncio
 from pathlib import Path
 from typing import List
 
@@ -98,7 +99,7 @@ class ShardWriter:
         cache_key = (session_uuid, shard_kind)
         if cache_key in self._active_shard_by_key:
             return self._active_shard_by_key[cache_key]
-        async with self.path_lock.lock(self.shard_index_path):
+        def _resolve_sync() -> tuple:
             index_document = self._load_shard_index()
             index_rows = self._index_rows_for(index_document, session_uuid, shard_kind)
             if index_rows and not self._index_value(index_document, index_rows[-1], "sealed_flag"):
@@ -121,13 +122,16 @@ class ShardWriter:
                     0, "", previous_sha256, False, utc_timestamp()])
                 self.entity_documents.verify_document(index_document)
                 self.atomic_writer.write_document(self.shard_index_path, index_document)
-            resolved = (sequence_index, shard_path)
+            return (sequence_index, shard_path)
+
+        async with self.path_lock.lock(self.shard_index_path):
+            resolved = await asyncio.to_thread(_resolve_sync)
             self._active_shard_by_key[cache_key] = resolved
             return resolved
 
     async def _record_seal(self, session_uuid: str, shard_kind: str, sequence_index: int,
                            shard_path: Path, row_count: int) -> None:
-        async with self.path_lock.lock(self.shard_index_path):
+        def _seal_sync() -> None:
             index_document = self._load_shard_index()
             for row in self._index_rows_for(index_document, session_uuid, shard_kind):
                 if self._index_value(index_document, row, "sequence_index") == sequence_index:
@@ -136,6 +140,9 @@ class ShardWriter:
                     self._set_index_value(index_document, row, "row_count", row_count)
             self.entity_documents.verify_document(index_document)
             self.atomic_writer.write_document(self.shard_index_path, index_document)
+
+        async with self.path_lock.lock(self.shard_index_path):
+            await asyncio.to_thread(_seal_sync)
         self._active_shard_by_key.pop((session_uuid, shard_kind), None)
 
     async def append(self, session_uuid: str, shard_kind: str, values_without_uuid_and_digest: list) -> str:
@@ -145,20 +152,24 @@ class ShardWriter:
         shard_index is locked only on shard creation and seal.
         """
         sequence_index, shard_path = await self._resolve_active_shard(session_uuid, shard_kind)
-        async with self.path_lock.lock(shard_path):
+        def _append_sync() -> tuple:
             shard_document = core_load_file(str(shard_path))
             if shard_document is None:
                 shard_document = self._new_shard_document(session_uuid, shard_kind, sequence_index, "")
             if shard_document.get("Shard_Sealed"):
                 self._active_shard_by_key.pop((session_uuid, shard_kind), None)
                 raise AgentError(f"write to sealed shard {shard_path.name}", E_AGENT_SHARD_SEAL_VIOLATION)
-            record_uuid = self.entity_documents.append_row(shard_document, values_without_uuid_and_digest)
+            rec_uuid = self.entity_documents.append_row(shard_document, values_without_uuid_and_digest)
             self.entity_documents.verify_document(shard_document)
-            row_count = len(shard_document["Values"])
-            seal_now = row_count >= self.shard_row_cap
-            if seal_now:
+            r_count = len(shard_document["Values"])
+            s_now = r_count >= self.shard_row_cap
+            if s_now:
                 shard_document["Shard_Sealed"] = True
             self.atomic_writer.write_document(shard_path, shard_document)
+            return rec_uuid, r_count, s_now
+
+        async with self.path_lock.lock(shard_path):
+            record_uuid, row_count, seal_now = await asyncio.to_thread(_append_sync)
         if seal_now:
             await self._record_seal(session_uuid, shard_kind, sequence_index, shard_path, row_count)
         return record_uuid

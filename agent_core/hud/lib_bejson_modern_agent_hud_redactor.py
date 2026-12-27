@@ -14,9 +14,17 @@ VERSION = 10109
 SECRET_MARKERS = ("key", "token", "secret", "password", "credential", "authorization")
 REDACTED_PLACEHOLDER = "[REDACTED]"
 
+_SAFE_NON_SECRET_KEYS = frozenset({
+    "confirm_nonce", "token_nonce", "key_reference", "credential_reference",
+    "secret_reference", "api_key_env", "token_env",
+})
+
 _PATTERNS = (
     re.compile(r"AIza[0-9A-Za-z\-_]{35}"),
-    re.compile(r"sk-[A-Za-z0-9]{20,}"),
+    re.compile(r"sk-[A-Za-z0-9\-_]{20,}"),
+    re.compile(r"ghp_[A-Za-z0-9]{30,}"),
+    re.compile(r"github_pat_[A-Za-z0-9_]{30,}"),
+    re.compile(r"AKIA[0-9A-Z]{16}"),
     re.compile(r"(?i)(x-goog-api-key\s*[:=]\s*)([^\s,;\"']+)"),
     re.compile(r"(?i)(Authorization\s*:\s*Bearer\s+)([^\s,;\"']+)"),
     re.compile(r"(?i)(Bearer\s+)([A-Za-z0-9\-._~+/]+=*)"),
@@ -52,16 +60,15 @@ class HudRedactor:
         for secret in self._secrets:
             if secret in out:
                 out = out.replace(secret, REDACTED_PLACEHOLDER)
-        out = _PATTERNS[0].sub(REDACTED_PLACEHOLDER, out)
-        out = _PATTERNS[1].sub(REDACTED_PLACEHOLDER, out)
-        out = _PATTERNS[2].sub(r"\1" + REDACTED_PLACEHOLDER, out)
-        out = _PATTERNS[3].sub(r"\1" + REDACTED_PLACEHOLDER, out)
-        out = _PATTERNS[4].sub(r"\1" + REDACTED_PLACEHOLDER, out)
+        for pat in _PATTERNS[:5]:
+            out = pat.sub(REDACTED_PLACEHOLDER, out)
+        for pat in _PATTERNS[5:]:
+            out = pat.sub(r"\1" + REDACTED_PLACEHOLDER, out)
         return out
 
     def redact_value(self, value: Any, *, key_hint: str = "") -> Any:
         lower_key = key_hint.lower()
-        if lower_key and any(m in lower_key for m in SECRET_MARKERS) and "reference" not in lower_key and "nonce" not in lower_key:
+        if lower_key and any(m in lower_key for m in SECRET_MARKERS) and lower_key not in _SAFE_NON_SECRET_KEYS:
             return REDACTED_PLACEHOLDER
         if isinstance(value, str):
             return self.redact_text(value)

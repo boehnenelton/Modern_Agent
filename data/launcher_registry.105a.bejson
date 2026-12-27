@@ -1,0 +1,53 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "ModernAgentLauncherRegistry"
+  ],
+  "Launcher_Version": "V10110-PKG143",
+  "Launcher_Beats": 0,
+  "Fields": [
+    {
+      "name": "slot_id",
+      "type": "string",
+      "field_uuid": "1b4dab45-25a1-4f7f-a86d-6f8a35b27d93"
+    },
+    {
+      "name": "pid",
+      "type": "integer",
+      "field_uuid": "4555f497-7187-4946-8bf8-cb4aaf544424"
+    },
+    {
+      "name": "mode",
+      "type": "string",
+      "field_uuid": "1f37ef63-5b98-4274-b3c3-8963866ba4a7"
+    },
+    {
+      "name": "port",
+      "type": "integer",
+      "field_uuid": "dd86d6f6-0e90-4ec9-af75-5187243ce2ab"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "field_uuid": "a95ad873-a10d-4bc5-8b31-e78c8d8ee04c"
+    },
+    {
+      "name": "started_iso",
+      "type": "string",
+      "field_uuid": "6cb61f4c-a955-4c3c-94f6-a10ba6c2d042"
+    },
+    {
+      "name": "log_file",
+      "type": "string",
+      "field_uuid": "4eff4669-512b-4fea-9bab-78ae5fc11c9a"
+    },
+    {
+      "name": "last_status",
+      "type": "string",
+      "field_uuid": "e31c1acb-1747-4505-b843-d786e9db6d61"
+    }
+  ],
+  "Values": []
+}

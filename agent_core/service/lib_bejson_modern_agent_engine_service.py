@@ -68,10 +68,11 @@ class ModernAgentEngineService:
     @property
     def heartbeat(self) -> Any:
         """Return the lazily initialized native ModernAgentHeartbeatRunner bound to this service."""
-        if self._heartbeat is None:
-            from agent_core.service.lib_bejson_modern_agent_heartbeat import ModernAgentHeartbeatRunner
-            self._heartbeat = ModernAgentHeartbeatRunner(self, data_dir=self._project_root / "data")
-        return self._heartbeat
+        with self._state_lock:
+            if self._heartbeat is None:
+                from agent_core.service.lib_bejson_modern_agent_heartbeat import ModernAgentHeartbeatRunner
+                self._heartbeat = ModernAgentHeartbeatRunner(self, data_dir=self._project_root / "data")
+            return self._heartbeat
 
     @property
     def is_running(self) -> bool:
@@ -85,6 +86,7 @@ class ModernAgentEngineService:
             if self._started:
                 return
             ready_event = threading.Event()
+            startup_cancelled = threading.Event()
             startup_error: List[BaseException] = []
 
             def _loop_runner() -> None:
@@ -101,7 +103,8 @@ class ModernAgentEngineService:
                     return
                 ready_event.set()
                 try:
-                    loop.run_forever()
+                    if not startup_cancelled.is_set():
+                        loop.run_forever()
                 finally:
                     try:
                         loop.run_until_complete(self._async_teardown())
@@ -127,6 +130,13 @@ class ModernAgentEngineService:
                 self._thread = None
                 raise startup_error[0]
             if not ready:
+                startup_cancelled.set()
+                if self._loop is not None and not self._loop.is_closed():
+                    try:
+                        self._loop.call_soon_threadsafe(self._loop.stop)
+                    except RuntimeError:
+                        pass
+                LOGGER.warning("ModernAgentEngineService startup timed out; cancellation flag set for daemon thread.")
                 raise RuntimeError("ModernAgentEngineService startup timed out after 30.0s.")
             if self._loop is None:
                 raise RuntimeError("ModernAgentEngineService failed to start background event loop.")
@@ -230,7 +240,11 @@ class ModernAgentEngineService:
                 raise AgentError("engine service is not running", E_AGENT_SHUTDOWN_IN_PROGRESS)
             loop = self._loop
         future = asyncio.run_coroutine_threadsafe(coro, loop)
-        return future.result(timeout=timeout_sec)
+        try:
+            return future.result(timeout=timeout_sec)
+        except TimeoutError:
+            future.cancel()
+            raise
 
     def publish_event(self, event_type: str, payload: Optional[Dict[str, Any]] = None) -> None:
         """Broadcast a structured event dictionary to all active SSE subscribers."""
@@ -263,6 +277,10 @@ class ModernAgentEngineService:
             if sub_q in self._subscribers:
                 self._subscribers.remove(sub_q)
 
+    def _subscriber_count(self) -> int:
+        with self._sub_lock:
+            return len(self._subscribers)
+
     def health(self) -> Dict[str, Any]:
         """Return live service health, uptime, version, and active session count."""
         running = self.is_running
@@ -274,7 +292,7 @@ class ModernAgentEngineService:
             "version": self._version_tag,
             "uptime_sec": uptime,
             "active_sessions": sessions_count,
-            "subscribers": len(self._subscribers),
+            "subscribers": self._subscriber_count(),
             "heartbeat_status": str(hb_state.get("status", "IDLE")),
             "killswitch_halted": bool((hb_state.get("killswitch") or {}).get("armed", False)),
         }

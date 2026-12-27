@@ -31,7 +31,7 @@ VERSION = 10110
 
 from agent_core.action.lib_bejson_modern_agent_confinement_helpers import (  # noqa: E402
     DENIED_COMMAND_SUBSTRINGS, DENIED_SHELL_EXECUTABLES, READ_ONLY_SHELL_COMMANDS,
-    SHELL_WRITE_OPERATORS, resolve_confined_path, risk_rank,
+    SHELL_WRITE_OPERATORS, path_has_symlink_component, resolve_confined_path, risk_rank,
 )
 
 READ_ONLY_FS_TOOLS = frozenset({
@@ -305,15 +305,35 @@ class DefaultGatekeeper(GatekeeperInterface):
                 # Transparent wrappers pass execution to the next non-flag command token
                 if executable_name in _TRANSPARENT_WRAPPERS:
                     idx += 1
-                    _wrapper_value_flags = frozenset(
-                        {"-n", "-u", "-C", "-S", "-s", "-k", "-i", "-o", "-e", "-I", "-L", "-P", "-d"}
-                    )
+                    _per_wrapper_value_flags = {
+                        "env": frozenset({"-u", "--unset", "-C", "--chdir"}),
+                        "timeout": frozenset({"-k", "--kill-after", "-s", "--signal"}),
+                        "nice": frozenset({"-n", "--adjustment"}),
+                        "stdbuf": frozenset({"-i", "-o", "-e"}),
+                        "xargs": frozenset({"-I", "-L", "-n", "-P", "-d", "-E", "-s", "-a"}),
+                        "chrt": frozenset({"-p"}),
+                        "ionice": frozenset({"-c", "-n", "-p"}),
+                        "taskset": frozenset({"-c", "-p"}),
+                    }
+                    value_flags = _per_wrapper_value_flags.get(executable_name, frozenset())
                     while idx < len(tokens) and tokens[idx] not in _SHELL_SEPARATORS:
                         nxt = tokens[idx]
                         if nxt == "--":
                             idx += 1
                             break
-                        if nxt in _wrapper_value_flags:
+                        if executable_name == "env" and nxt in ("-S", "--split-string"):
+                            if idx + 1 < len(tokens):
+                                split_arg = tokens[idx + 1]
+                                sub_denied, simulated_cwd, sub_exe = self._assess_bash_fragment(
+                                    split_arg, action_request, simulated_cwd
+                                )
+                                if sub_denied is not None:
+                                    return sub_denied, simulated_cwd, first_executable or sub_exe
+                                idx += 2
+                            else:
+                                idx += 1
+                            continue
+                        if nxt in value_flags:
                             idx += 2
                             continue
                         if nxt.startswith("-") or _ENV_ASSIGN_RE.match(nxt) or (
@@ -358,8 +378,11 @@ class DefaultGatekeeper(GatekeeperInterface):
                 )
             elif not token.startswith("-"):
                 try:
-                    rel_cand = simulated_cwd / token
-                    if rel_cand.is_symlink():
+                    if path_has_symlink_component(
+                        action_request.workspace_root_path,
+                        simulated_cwd,
+                        token,
+                    ):
                         resolve_confined_path(
                             action_request.workspace_root_path,
                             simulated_cwd,

@@ -133,6 +133,7 @@ def create_app(
     *,
     api_token: Optional[str] = None,
     auto_start: bool = True,
+    allow_unauthenticated: Optional[bool] = None,
 ) -> Any:
     """Create and configure a Flask application backed by ModernAgentEngineService."""
     try:
@@ -159,6 +160,12 @@ def create_app(
         atexit.register(_stop_weak_service)
 
     expected_token = (api_token or os.environ.get("MODERN_AGENT_API_TOKEN", "")).strip()
+    if not expected_token:
+        if allow_unauthenticated is False:
+            raise ValueError(
+                "Refusing to create unauthenticated Flask app: supply api_token or allow_unauthenticated=True."
+            )
+        logging.getLogger("modern_agent.flask_wrapper").warning("Flask app created without API token (unauthenticated mode active).")
 
     def _resolve_confined_workspace(raw_ws: Any) -> Optional[Path]:
         if not raw_ws:

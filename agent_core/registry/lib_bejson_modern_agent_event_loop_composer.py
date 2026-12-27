@@ -39,5 +39,8 @@ def compose_event_loop_stack(router: ComponentRouter,
         data_root_path=Path(data_root_path),
         system_instruction_text=system_instruction_text,
         install_signal_handlers=install_signal_handlers,
+        loop_detector_enabled=router.config.gate_enabled("gate.execution.loop_detector_enabled", default=True),
+        concurrent_read_batching_enabled=router.config.gate_enabled("gate.execution.concurrent_read_batching_enabled", default=True),
+        three_tier_memory_enabled=router.config.gate_enabled("gate.storage.three_tier_memory_enabled", default=True),
     )
     return EventLoopStack(orchestrator=orchestrator)

@@ -33,6 +33,7 @@ HUD_EVENT_SLOT_UPDATED = "hud.slot_updated"
 HUD_EVENT_BUS_DROPPED = "hud.bus_dropped"             # gap marker (I14)
 HUD_EVENT_THINKING_TOGGLED = "hud.thinking_toggled"
 HUD_EVENT_TRANSCRIPT_CLEARED = "hud.transcript_cleared"
+HUD_EVENT_CHAT_EXPAND_TOGGLED = "hud.chat_expand_toggled"
 
 FEEDBACK_KIND_SUCCESS = "SUCCESS"   # Law 3: [✓] Bold White ALL CAPS
 FEEDBACK_KIND_ERROR = "ERROR"       # Law 3: [X] Bold Red lowercase
@@ -81,6 +82,7 @@ class HudToolActivityItem:
     started_monotonic: float
     duration_ms: int = 0
     risk_level: str = "LOW"
+    command_text: str = ""
 
 
 @dataclass(frozen=True)
@@ -146,6 +148,8 @@ class HudSnapshot:
     thinking_visible: bool = False
     dropped_event_count: int = 0     # H7 drop accounting surfaced in snapshot
     last_event_seq: int = 0
+    working_directory: str = ""
+    responses_expanded: bool = True
 
 
 @dataclass(frozen=True)

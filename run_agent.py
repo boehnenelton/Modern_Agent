@@ -70,19 +70,43 @@ def _resolve_definitions_var(var_name: str) -> str:
     if value:
         return value
     from agent_core.primitives.lib_bejson_modern_agent_core_bootstrap import core_get_field_map, core_load_file
-    definitions_path = Path(os.environ.get("DEFINITIONS_FILE", "/storage/emulated/0/.env/user/definitions.json"))
-    if definitions_path.is_file():
-        doc = core_load_file(str(definitions_path))
-        if isinstance(doc, dict) and isinstance(doc.get("Values"), list):
-            fmap = core_get_field_map(doc)
-            name_col, val_col = fmap.get("var_name", 0), fmap.get("var_value", 1)
-            for row in doc["Values"]:
-                if len(row) > max(name_col, val_col) and row[name_col] == var_name:
-                    return str(row[val_col])
+    candidates = []
+    if os.environ.get("DEFINITIONS_FILE"):
+        candidates.append(Path(os.environ["DEFINITIONS_FILE"]).expanduser())
+    candidates.append(SCRIPT_PATH / "config" / "definitions.json")
+    if os.environ.get("BEJSON_ENV_ROOT"):
+        candidates.append(Path(os.environ["BEJSON_ENV_ROOT"]).expanduser() / "user" / "definitions.json")
+    if os.environ.get("EXTERNAL_STORAGE"):
+        candidates.append(Path(os.environ["EXTERNAL_STORAGE"]).expanduser() / ".env" / "user" / "definitions.json")
+    candidates.append(Path.home() / "storage" / "shared" / ".env" / "user" / "definitions.json")
+    candidates.append(Path.home() / ".env" / "user" / "definitions.json")
+    for definitions_path in candidates:
+        if definitions_path.is_file():
+            doc = core_load_file(str(definitions_path))
+            if isinstance(doc, dict) and isinstance(doc.get("Values"), list):
+                fmap = core_get_field_map(doc)
+                name_col, val_col = fmap.get("var_name", 0), fmap.get("var_value", 1)
+                for row in doc["Values"]:
+                    if len(row) > max(name_col, val_col) and row[name_col] == var_name:
+                        return str(row[val_col])
     return ""
 
 
-def run_registration() -> int:
+def run_registration(config: Optional[ModularConfig] = None, *, external: bool = False) -> int:
+    from agent_core.primitives.lib_bejson_modern_agent_local_registry import (
+        record_local_registry_event,
+        register_project_locally,
+    )
+    local_info = register_project_locally(project_root=SCRIPT_PATH, config=config)
+    local_only = bool(config.get("gate.registry.local_only_default", True)) if config is not None else True
+    external_sync = bool(config.get("gate.registry.external_sync_enabled", False)) if config is not None else False
+    attempt_external = bool(external or (external_sync and not local_only))
+
+    if not attempt_external:
+        print(f"Registered locally in {local_info['registration_path']}")
+        print(f"Registry log: {local_info['log_path']}")
+        return errors.EXIT_SUCCESS
+
     chunker_root = _resolve_definitions_var("PROJECT_CHUNKER")
     if chunker_root:
         chunker_cli = Path(chunker_root) / "CLI" / "project_chunker.py"
@@ -92,15 +116,21 @@ def run_registration() -> int:
                 str(SCRIPT_PATH), "--track", "--official-path", str(SCRIPT_PATH)
             ])
     index_root = _resolve_definitions_var("PROJECT_INDEX_ROOT")
-    if not index_root:
-        print("PROJECT_CHUNKER / PROJECT_INDEX_ROOT is not set; resolve it from definitions.json first.")
-        return errors.EXIT_ENVIRONMENT_FAILURE
-    candidates = [Path(index_root) / "cli_project_register.py", Path(index_root) / "Project_Registration.py"]
-    for candidate in candidates:
-        if candidate.is_file():
-            return subprocess.call([sys.executable, str(candidate), "--register", str(SCRIPT_PATH)])
-    print("No registration tool found under PROJECT_CHUNKER or PROJECT_INDEX_ROOT.")
-    return errors.EXIT_PATH_SELECTION_FAILURE
+    if index_root:
+        candidates = [Path(index_root) / "cli_project_register.py", Path(index_root) / "Project_Registration.py"]
+        for candidate in candidates:
+            if candidate.is_file():
+                return subprocess.call([sys.executable, str(candidate), "--register", str(SCRIPT_PATH)])
+
+    record_local_registry_event(
+        "EXTERNAL_REGISTRY_UNAVAILABLE",
+        {"reason": "PROJECT_CHUNKER / PROJECT_INDEX_ROOT not configured on this device; handled locally."},
+        project_root=SCRIPT_PATH,
+        config=config,
+        status="FALLBACK_LOCAL",
+    )
+    print(f"External registry unavailable on this device; registered locally in {local_info['registration_path']}")
+    return errors.EXIT_SUCCESS
 
 
 def pull_free_models_command() -> int:
@@ -151,7 +181,69 @@ def run_hud_replay_command(
     return errors.EXIT_SUCCESS
 
 
-async def run_conversation(config: ModularConfig, first_prompt: str) -> int:
+def _format_stream_result(
+    output_format: str,
+    session_uuid: str,
+    events: list,
+    outcome,
+) -> str:
+    import json as _json
+    event_dicts = [
+        {
+            "event_type": ev.event_type,
+            "session_uuid": ev.session_uuid,
+            "iteration": ev.iteration,
+            "payload": dict(ev.payload),
+        }
+        for ev in events
+    ]
+    if output_format == "json":
+        return _json.dumps({
+            "session_uuid": session_uuid,
+            "outcome": outcome.outcome_enum if outcome else "FAILED",
+            "final_text": outcome.final_text if outcome else "",
+            "tool_iterations": outcome.tool_iterations if outcome else 0,
+            "error_code": outcome.error_code if outcome else 0,
+            "error_text": outcome.error_text if outcome else "",
+            "events": event_dicts,
+        }, indent=2)
+    if output_format == "bejson":
+        from agent_core.primitives.lib_bejson_modern_agent_core_bootstrap import (
+            core_add_record_105,
+            core_create_105a,
+            core_define_field,
+            core_serialize,
+        )
+        doc = core_create_105a(
+            "HeadlessTurnEvent",
+            [],
+            Outcome=outcome.outcome_enum if outcome else "FAILED",
+            Final_Text=outcome.final_text if outcome else "",
+            Tool_Iterations=int(outcome.tool_iterations if outcome else 0),
+            Error_Code=int(outcome.error_code if outcome else 0),
+        )
+        core_define_field(doc, "event_type", "string")
+        core_define_field(doc, "session_uuid", "string")
+        core_define_field(doc, "iteration", "integer")
+        core_define_field(doc, "payload_json", "string")
+        for ev in event_dicts:
+            core_add_record_105(doc, [
+                ev["event_type"],
+                ev["session_uuid"],
+                int(ev["iteration"]),
+                _json.dumps(ev["payload"], sort_keys=True, default=str),
+            ])
+        return _json.dumps(core_serialize(doc), indent=2)
+    return outcome.final_text if (outcome and outcome.final_text) else f"[{outcome.outcome_enum if outcome else 'FAILED'}] error {outcome.error_code if outcome else 1}"
+
+
+async def run_conversation(
+    config: ModularConfig,
+    first_prompt: str,
+    *,
+    output_format: str = "text",
+    max_turns: int = 0,
+) -> int:
     from agent_core.registry.lib_bejson_modern_agent_action_composer import compose_action_stack
     from agent_core.registry.lib_bejson_modern_agent_component_router import ComponentRouter
     from agent_core.registry.lib_bejson_modern_agent_event_loop_composer import compose_event_loop_stack
@@ -160,6 +252,8 @@ async def run_conversation(config: ModularConfig, first_prompt: str) -> int:
     from agent_core.registry.lib_bejson_modern_agent_session_composer import compose_session_stack
     from agent_core.registry.lib_bejson_modern_agent_storage_composer import compose_storage_stack
 
+    if max_turns > 0:
+        config = config.with_overrides(max_tool_iterations_per_turn=int(max_turns))
     router = ComponentRouter(config)
     data_dir, db_dir = SCRIPT_PATH / "data", SCRIPT_PATH / "db"
     storage = compose_storage_stack(router, db_dir)
@@ -173,22 +267,36 @@ async def run_conversation(config: ModularConfig, first_prompt: str) -> int:
     context = await orchestrator.open_session()
     session_uuid = context.session_uuid
     prompts = [first_prompt] if first_prompt else None
+    turns_executed = 0
     try:
         while True:
+            if max_turns > 0 and turns_executed >= max_turns:
+                break
             if prompts is not None:
                 if not prompts:
                     break
                 prompt_text = prompts.pop(0)
             else:
-                print("You> ", end="", flush=True)
+                if output_format == "text":
+                    print("You> ", end="", flush=True)
                 prompt_text = sys.stdin.readline()
                 if not prompt_text or not prompt_text.strip():
                     break
-            outcome = await orchestrator.run_turn(session_uuid, prompt_text.strip())
-            print(build_rule_line())
-            print(outcome.final_text or f"[{outcome.outcome_enum}] error {outcome.error_code}")
-            print(build_rule_line())
-            if outcome.error_code:
+            turns_executed += 1
+            if output_format in ("json", "bejson") and hasattr(orchestrator, "run_turn_stream"):
+                events = []
+                outcome = None
+                async for ev in orchestrator.run_turn_stream(session_uuid, prompt_text.strip()):
+                    events.append(ev)
+                    if ev.outcome is not None:
+                        outcome = ev.outcome
+                print(_format_stream_result(output_format, session_uuid, events, outcome))
+            else:
+                outcome = await orchestrator.run_turn(session_uuid, prompt_text.strip())
+                print(build_rule_line())
+                print(outcome.final_text or f"[{outcome.outcome_enum}] error {outcome.error_code}")
+                print(build_rule_line())
+            if outcome and outcome.error_code:
                 return errors.EXIT_SCHEMA_VALIDATION_FAILURE if outcome.error_code == errors.E_AGENT_ACTION_PARSE_FAILED else 1
     finally:
         await orchestrator.shutdown()
@@ -376,13 +484,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         epilog="Exit codes: 0 ok, 10 path failure, 20 environment failure, 30 schema/config failure.",
     )
     parser.add_argument("--version", action="store_true", help="print project and package version")
-    parser.add_argument("--register", action="store_true", help="register this project (needs PROJECT_INDEX_ROOT)")
+    parser.add_argument("--register", action="store_true", help="register this project locally in data/registry/ (default)")
+    parser.add_argument("--external-registry", action="store_true", help="also forward --register to external PROJECT_INDEX_ROOT when available")
     parser.add_argument("--config", action="store_true", help="show effective provider configuration")
     parser.add_argument("--list-engines", action="store_true", help="list active canonical engine implementations")
     parser.add_argument("--reset", action="store_true", help="delete sessions and shards (needs --yes)")
     parser.add_argument("--yes", action="store_true", help="confirm --reset")
     parser.add_argument("--pull-free-models", action="store_true", help="download all free OpenRouter models to data/free_models/")
-    parser.add_argument("--prompt", default="", help="run one prompt then exit; omit for line-by-line stdin")
+    parser.add_argument("-p", "--prompt", default="", help="run one prompt then exit; omit for line-by-line stdin")
+    parser.add_argument("--output-format", choices=("text", "json", "bejson"), default="text", help="headless output format for plain/streamed runs")
+    parser.add_argument("--max-turns", type=int, default=0, help="optional maximum turns/tool iterations cap for headless runs")
     parser.add_argument(
         "--hud",
         choices=("auto", "mobile", "desktop", "desktop-textual", "headless"),
@@ -399,7 +510,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         print(f"Modern_Agent_Design V{PROJECT_VERSION}-PKG{PACKAGE_VERSION}")
         return errors.EXIT_SUCCESS
     if arguments.register:
-        return run_registration()
+        try:
+            reg_config = ModularConfig.from_file()
+        except errors.AgentError:
+            reg_config = None
+        return run_registration(reg_config, external=bool(arguments.external_registry))
     if arguments.pull_free_models:
         return pull_free_models_command()
     if arguments.reset:
@@ -431,7 +546,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     strict_hud=arguments.strict_hud,
                 )
             )
-        return asyncio.run(run_conversation(config, arguments.prompt))
+        return asyncio.run(run_conversation(config, arguments.prompt, output_format=arguments.output_format, max_turns=arguments.max_turns))
     except errors.AgentError as agent_error:
         print(f"Agent error {agent_error.code}: {agent_error}")
         return exit_code_for(agent_error, strict_hud=arguments.strict_hud)

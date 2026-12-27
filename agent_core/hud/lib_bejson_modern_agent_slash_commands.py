@@ -104,6 +104,7 @@ SLASH_COMMAND_HELP: Tuple[Tuple[str, str], ...] = (
     ("/syntax [path]", "Run zero-execution ast.parse Python syntax check on a file or directory"),
     ("/tools [filter]", "List registered agent tools and their Gatekeeper risk levels"),
     ("/checklist", "Show active BEJSON 105a session checklist"),
+    ("/memory [list|show|write|dream]", "Inspect, write, or consolidate Three-Tier Skeptical Memory"),
     ("/hud <mode>", "Switch HUD viewport (mobile|desktop|desktop-textual|headless)"),
     ("/engines | /sessions | /slots | /config", "Open corresponding HUD panel slot"),
     ("/thinking | /clear | /exit", "Toggle thinking, clear transcript, or quit"),
@@ -203,6 +204,8 @@ def parse_operator_slash_command(raw_line: str, snapshot: Optional[HudSnapshot] 
         return HudCommand("slash_action", {"name": "tools", "args": args})
     if cmd == "/checklist":
         return HudCommand("slash_action", {"name": "checklist", "args": args})
+    if cmd == "/memory":
+        return HudCommand("slash_action", {"name": "memory", "args": args})
     return HudCommand("slash_action", {"name": "unknown", "raw": cmd, "args": args})
 
 
@@ -528,6 +531,56 @@ def _cmd_checklist(sc: _SlashContext) -> str:
     return checklist_view(sc.ws_root)
 
 
+def _cmd_memory(sc: _SlashContext) -> str:
+    from agent_core.session.lib_bejson_modern_agent_memory_store import ThreeTierMemoryStore
+
+    if sc.config is not None and hasattr(sc.config, "gate_enabled"):
+        if not sc.config.gate_enabled("gate.storage.three_tier_memory_enabled", default=True):
+            return "Three-Tier Memory is config-gated off (gate.storage.three_tier_memory_enabled=false)."
+    data_root = getattr(sc.orchestrator, "data_root_path", None) if sc.orchestrator is not None else None
+    store = ThreeTierMemoryStore(Path(data_root) if data_root is not None else (sc.ws_root / "data"))
+    sub = sc.args[0].lower() if sc.args else "list"
+    if sub == "list":
+        entries = store.list_entries()
+        if not entries:
+            return "Memory index is empty. Use /memory write <topic_key> <summary> :: <content>."
+        lines = [f"Memory Topics ({len(entries)}):"]
+        for e in entries:
+            flag = " [STALE]" if e.stale_flag else ""
+            lines.append(f"- {e.topic_key}{flag}: {e.pointer_summary}")
+        return "\n".join(lines)
+    if sub == "show":
+        if len(sc.args) < 2:
+            return "Usage: /memory show <topic_key>"
+        res = store.read_topic(sc.args[1])
+        if res is None:
+            return f"Memory topic not found: {sc.args[1]}"
+        status = "VERIFIED" if res.sha256_verified else "SHA256_MISMATCH"
+        return f"[{res.entry.topic_key}] ({status})\n{res.content_text}"
+    if sub == "write":
+        if len(sc.args) < 3:
+            return "Usage: /memory write <topic_key> <summary> :: <content>"
+        topic = sc.args[1]
+        rest = " ".join(sc.args[2:])
+        if "::" in rest:
+            summary, content = rest.split("::", 1)
+        else:
+            summary, content = rest, rest
+        entry = store.write_topic(topic, summary.strip(), content.strip())
+        return f"Saved memory topic '{entry.topic_key}' ({entry.topic_relpath}, sha256={entry.content_sha256[:12]})."
+    if sub == "dream":
+        if sc.config is not None and hasattr(sc.config, "gate_enabled"):
+            if not sc.config.gate_enabled("gate.storage.memory_idle_consolidation_enabled", default=True):
+                return "Memory idle consolidation is config-gated off (gate.storage.memory_idle_consolidation_enabled=false)."
+        rep = store.consolidate(workspace_root=sc.ws_root)
+        return (
+            f"Memory consolidation complete: total={rep.total_entries}, "
+            f"deduped={rep.duplicates_removed}, stale={rep.stale_marked}, "
+            f"healthy={rep.healthy_entries} ({rep.job_artifact_relpath})."
+        )
+    return "Usage: /memory [list|show <topic>|write <topic> <summary> :: <content>|dream]"
+
+
 
 from agent_core.hud.lib_bejson_modern_agent_slash_governance import (
     _cmd_domains,
@@ -566,6 +619,7 @@ SLASH_ACTION_HANDLERS: Dict[str, Callable[[_SlashContext], str]] = {
     "tools": _cmd_tools,
     "rollback": _cmd_rollback,
     "checklist": _cmd_checklist,
+    "memory": _cmd_memory,
 }
 
 

@@ -15,7 +15,18 @@ from agent_core.spi.lib_bejson_modern_agent_hud_interfaces import (
 
 VERSION = 10109
 
-ANSI_ESCAPE_RE = re.compile(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\)|[78])")
+ANSI_ESCAPE_RE = re.compile(
+    r"\x1b(?:"
+    r"\[[0-?]*[ -/]*[@-~]"
+    r"|\][^\x07\x1b]*(?:\x07|\x1b\\)"
+    r"|[PX^_][^\x07\x1b]*(?:\x07|\x1b\\)"
+    r"|[@-Z\\-_a-z]"
+    r"|[78]"
+    r")"
+    r"|\x9b[0-?]*[ -/]*[@-~]"
+    r"|[\x90\x9d\x9e\x9f][^\x07\x9c]*(?:\x07|\x9c)"
+    r"|[\x80-\x9f]|\x1b"
+)
 _ZERO_WIDTH_CATEGORIES = frozenset({"Mn", "Me", "Cc", "Cf"})
 
 RED_TRUECOLOR = "\033[38;2;222;38;38m"

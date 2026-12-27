@@ -96,16 +96,19 @@ def _handle_find_files(ctx: ToolExecutionContext) -> ToolExecutionResult:
     limit = max(1, min(_MAX_FIND_RESULTS, l_val))
     matches: List[str] = []
     ws_resolved = ws_root.resolve()
-    for p in sorted(base.rglob("*")):
-        if any(part in _SKIP_SEARCH_DIRS for part in p.relative_to(base).parts):
-            continue
-        if p.is_symlink():
-            continue
-        rel = p.relative_to(ws_resolved).as_posix()
-        if fnmatch.fnmatch(p.name, pattern) or fnmatch.fnmatch(rel, pattern):
-            matches.append(rel)
-            if len(matches) >= limit:
-                break
+    for dirpath, dirnames, filenames in os.walk(base, followlinks=False):
+        dirnames[:] = sorted(d for d in dirnames if d not in _SKIP_SEARCH_DIRS)
+        for name in sorted(dirnames + filenames):
+            p = Path(dirpath) / name
+            if p.is_symlink():
+                continue
+            rel = p.relative_to(ws_resolved).as_posix()
+            if fnmatch.fnmatch(p.name, pattern) or fnmatch.fnmatch(rel, pattern):
+                matches.append(rel)
+                if len(matches) >= limit:
+                    break
+        if len(matches) >= limit:
+            break
     return ToolExecutionResult(output_text="\n".join(matches) if matches else "(no matches)", exit_code=0, duration_ms=ctx.elapsed_ms())
 
 def _handle_fuzzy_find(ctx: ToolExecutionContext) -> ToolExecutionResult:
@@ -127,18 +130,21 @@ def _handle_fuzzy_find(ctx: ToolExecutionContext) -> ToolExecutionResult:
     ws_resolved = ws_root.resolve()
     scored: List[Tuple[float, str]] = []
     scanned = 0
-    for p in sorted(base.rglob("*")):
-        if p.is_symlink() or not p.is_file():
-            continue
-        if any(part in _SKIP_SEARCH_DIRS for part in p.relative_to(base).parts):
-            continue
-        scanned += 1
+    for dirpath, dirnames, filenames in os.walk(base, followlinks=False):
+        dirnames[:] = sorted(d for d in dirnames if d not in _SKIP_SEARCH_DIRS)
+        for fname in sorted(filenames):
+            p = Path(dirpath) / fname
+            if p.is_symlink() or not p.is_file():
+                continue
+            scanned += 1
+            if scanned > _MAX_FUZZY_SCAN_ENTRIES:
+                break
+            rel = p.relative_to(ws_resolved).as_posix()
+            sc = _fuzzy_score_path(query, rel, p.name)
+            if sc > 0.0:
+                scored.append((sc, rel))
         if scanned > _MAX_FUZZY_SCAN_ENTRIES:
             break
-        rel = p.relative_to(ws_resolved).as_posix()
-        sc = _fuzzy_score_path(query, rel, p.name)
-        if sc > 0.0:
-            scored.append((sc, rel))
     scored.sort(key=lambda item: (-item[0], len(item[1]), item[1]))
     top = [f"{rel} (score={sc:.2f})" for sc, rel in scored[:limit]]
     return ToolExecutionResult(output_text="\n".join(top) if top else "(no matches)", exit_code=0, duration_ms=ctx.elapsed_ms())
@@ -171,6 +177,10 @@ def search_workspace_text(
             dirnames[:] = sorted(d for d in dirnames if d not in _SKIP_SEARCH_DIRS)
             for fname in sorted(filenames):
                 files.append(Path(dirpath) / fname)
+                if len(files) > _MAX_COUNT_MATCH_FILES:
+                    break
+            if len(files) > _MAX_COUNT_MATCH_FILES:
+                break
     ws_resolved = ws_root.resolve()
     hits: List[str] = []
     total_bytes = 0
