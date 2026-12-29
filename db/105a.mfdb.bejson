@@ -43,7 +43,7 @@
       "session_registry",
       "entities/session_registry.105.bejson",
       "Modern Agent session lifecycle and state registry (Format 105)",
-      19,
+      26,
       "1.0.0",
       "record_uuid"
     ],
@@ -52,7 +52,7 @@
       "shard_index",
       "entities/shard_index.105.bejson",
       "Modern Agent immutable turn/event shard index linked to session_registry (Format 105)",
-      31,
+      38,
       "1.0.0",
       "record_uuid"
     ]
@@ -63,7 +63,7 @@
   "Schema_Version": "1.0.0",
   "Author": "Elton Boehnen",
   "Created_At": "2026-11-30T03:33:53Z",
-  "Modified_At": "2026-11-30T03:33:53Z",
+  "Modified_At": "2026-12-28T11:51:23Z",
   "Network_Role": "Master",
   "Ref_Integrity": "true"
 }

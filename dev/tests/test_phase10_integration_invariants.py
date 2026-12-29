@@ -164,9 +164,9 @@ class IntegrationInvariantTests(unittest.TestCase):
         row = tracker["Values"][0]
         fmap = {f["name"]: i for i, f in enumerate(tracker["Fields"])}
         self.assertEqual(row[fmap["Project_Version"]], "10110")
-        self.assertEqual(int(row[fmap["Package_Version"]]), 173)
+        self.assertEqual(int(row[fmap["Package_Version"]]), 176)
         self.assertEqual(row[fmap["Project_GUID"]], "GUID_PLACEHOLDER")
-        self.assertEqual(row[fmap["Archive_Filename"]], "Modern_Agent_Design-V10110-PKG173.zip")
+        self.assertEqual(row[fmap["Archive_Filename"]], "Modern_Agent_Design-V10110-PKG176.zip")
 
 
     def test_hostile_audit_migrate_taxonomy_and_strict_bejson_tools(self):
