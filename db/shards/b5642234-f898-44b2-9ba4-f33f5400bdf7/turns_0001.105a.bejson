@@ -1,0 +1,62 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "turns_shard"
+  ],
+  "Session_Identifier": "b5642234-f898-44b2-9ba4-f33f5400bdf7",
+  "Shard_Kind": "TURNS",
+  "Shard_Sequence_Index": 1,
+  "Shard_Previous_SHA256": "",
+  "Shard_Sealed": false,
+  "Fields": [
+    {
+      "name": "turn_parent_uuid",
+      "type": "string",
+      "field_uuid": "46381972-03f3-4314-b516-ca8729b9b2df"
+    },
+    {
+      "name": "turn_actor_role_enum",
+      "type": "string",
+      "field_uuid": "ccffa0f8-98dc-4f73-9d0b-62066afd262d"
+    },
+    {
+      "name": "turn_payload_content_text",
+      "type": "string",
+      "field_uuid": "437f2a3e-d4ff-4358-b5bf-3bda17f32516"
+    },
+    {
+      "name": "turn_payload_blob_sha256",
+      "type": "string",
+      "field_uuid": "37b8ee38-e5e6-47e9-9312-dbed76c59b54"
+    },
+    {
+      "name": "turn_token_count_metric",
+      "type": "integer",
+      "field_uuid": "ded3eb46-6538-4616-a3fe-0fb804846ca6"
+    },
+    {
+      "name": "turn_created_at",
+      "type": "string",
+      "field_uuid": "ab89478c-10e6-4ccc-a0a6-6c064c0f48af"
+    },
+    {
+      "name": "turn_row_sha256_digest",
+      "type": "string",
+      "field_uuid": "d6ca0ce9-a190-40a7-854d-d21574e3a020"
+    }
+  ],
+  "Values": [
+    [
+      "0cf69a4b-b1ba-413f-a936-c87a0e949326",
+      "",
+      "USER",
+      "hi",
+      "",
+      0,
+      "2026-12-27T05:05:56.960598+00:00",
+      "6a62e80012f3fe02af25678621464adde91d702ff3e020c2e7869a4ab75899e3"
+    ]
+  ]
+}
