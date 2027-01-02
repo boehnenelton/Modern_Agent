@@ -75,7 +75,9 @@ def _write_105a_records(
         core_define_field(doc, name, ftype)
     for rec in records:
         core_add_record_105(doc, [rec[name] for name, _ in fields])
-    core_validate(doc)
+    val_res = core_validate(doc)
+    if not val_res.valid:
+        raise ValueError(f"BEJSON 105a validation failed for {target_path.name}: {val_res.errors}")
     with ResilientPIDLock(target_path):
         write_document_atomically(target_path, doc)
 
@@ -85,7 +87,9 @@ def _read_105a_records(target_path: Path) -> List[Dict[str, Any]]:
     if not target_path.exists():
         return []
     doc = core_load_file(target_path)
-    core_validate(doc)
+    val_res = core_validate(doc)
+    if not val_res.valid:
+        raise ValueError(f"BEJSON 105a validation failed reading {target_path.name}: {val_res.errors}")
     fmap = core_get_field_map(doc)
     rows: List[Dict[str, Any]] = []
     for row in doc.get("Values") or []:

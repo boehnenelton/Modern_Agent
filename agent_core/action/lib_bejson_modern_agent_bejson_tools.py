@@ -17,7 +17,14 @@ from agent_core.primitives.lib_bejson_modern_agent_core_bootstrap import (
     core_define_field,
     core_get_field_map,
     core_load_file,
+    ResilientPIDLock,
     core_validate,
+)
+from agent_core.primitives.lib_bejson_modern_agent_row_digest import (
+    DIGEST_FIELD_SUFFIX,
+    compute_row_digest,
+    digest_field_name,
+    row_values_excluding_digest,
 )
 
 VERSION = 10109
@@ -25,6 +32,27 @@ MAX_PROJECTED_ROWS = 200
 MAX_BEJSON_TOOL_BYTES = 5 * 1024 * 1024
 MAX_BEJSON_FIELDS = 64
 IMMUTABLE_BEJSON_FIELDS = frozenset({"record_uuid", "row_digest"})
+
+
+def _is_immutable_field(field_name: str) -> bool:
+    name = str(field_name or "")
+    return name in IMMUTABLE_BEJSON_FIELDS or name.endswith(DIGEST_FIELD_SUFFIX)
+
+
+def _refresh_doc_row_digests(doc: dict, row_indices=None) -> None:
+    """Recompute trailing *_row_sha256_digest column if present (SEC-11)."""
+    try:
+        dname = digest_field_name(doc)
+    except ValueError:
+        return
+    fmap = core_get_field_map(doc)
+    d_idx = fmap[dname]
+    values = doc.get("Values", [])
+    indices = range(len(values)) if row_indices is None else row_indices
+    for idx in indices:
+        if 0 <= idx < len(values) and isinstance(values[idx], list) and len(values[idx]) > d_idx:
+            row = values[idx]
+            row[d_idx] = compute_row_digest(str(row[0]), row_values_excluding_digest(doc, row))
 ALLOWED_PRIMITIVE_TYPES = frozenset({"string", "integer", "number", "boolean"})
 _IDENTIFIER_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_\-]{0,63}$")
 
@@ -57,6 +85,8 @@ def _coerce_typed_value(raw_value: Any, field_type: str) -> Tuple[bool, Any, str
     if raw_value is None:
         return True, None, ""
     if ft == "string":
+        if isinstance(raw_value, (dict, list)):
+            return True, json.dumps(raw_value, separators=(",", ":"), sort_keys=True), ""
         return True, str(raw_value), ""
     if ft == "boolean":
         if isinstance(raw_value, bool):
@@ -70,6 +100,14 @@ def _coerce_typed_value(raw_value: Any, field_type: str) -> Tuple[bool, Any, str
     if ft == "integer":
         if isinstance(raw_value, bool):
             return False, None, "boolean is not a valid integer"
+        if isinstance(raw_value, float):
+            if not math.isfinite(raw_value) or not raw_value.is_integer():
+                return False, None, f"cannot losslessly coerce non-integer float {raw_value!r} to integer"
+            return True, int(raw_value), ""
+        if isinstance(raw_value, str):
+            s = raw_value.strip()
+            if "." in s:
+                return False, None, f"cannot losslessly coerce decimal string {raw_value!r} to integer"
         try:
             return True, int(raw_value), ""
         except (TypeError, ValueError):
@@ -215,7 +253,7 @@ def validate_bejson_create(
         ftype = str(item.get("type", "")).strip().lower()
         if not _IDENTIFIER_RE.match(fname):
             return False, None, f"invalid field name {fname!r} at index {idx}"
-        if fname in IMMUTABLE_BEJSON_FIELDS:
+        if _is_immutable_field(fname):
             return False, None, f"cannot declare reserved field name {fname!r}"
         if fname in seen:
             return False, None, f"duplicate field name {fname!r}"
@@ -238,13 +276,14 @@ def validate_bejson_create(
 
 
 def create_bejson_file(target_path: Path, records_type: str, raw_fields_json: Any) -> Tuple[bool, str]:
-    """Create a validated new BEJSON 105a file atomically (never overwrites existing files)."""
-    ok, doc, err = validate_bejson_create(target_path, records_type, raw_fields_json)
-    if not ok or doc is None:
-        return False, err
+    """Create a validated new BEJSON 105a file atomically under PID lock (no TOCTOU overwrite)."""
     target_path.parent.mkdir(parents=True, exist_ok=True)
-    core_atomic_write(str(target_path), doc)
-    return True, f"created BEJSON 105a {target_path.name} (Records_Type={records_type}, Fields={len(doc['Fields'])})"
+    with ResilientPIDLock(str(target_path)):
+        ok, doc, err = validate_bejson_create(target_path, records_type, raw_fields_json)
+        if not ok or doc is None:
+            return False, err
+        core_atomic_write(str(target_path), doc)
+        return True, f"created BEJSON 105a {target_path.name} (Records_Type={records_type}, Fields={len(doc['Fields'])})"
 
 
 def validate_bejson_add_field(
@@ -268,7 +307,7 @@ def validate_bejson_add_field(
     ftype = str(field_type or "").strip().lower()
     if not _IDENTIFIER_RE.match(fname):
         return False, None, "", "", f"invalid field name {fname!r}"
-    if fname in IMMUTABLE_BEJSON_FIELDS:
+    if _is_immutable_field(fname):
         return False, None, "", "", f"cannot add reserved field name {fname!r}"
     existing_names = {str(f.get("name", "")) for f in fields if isinstance(f, dict)}
     if fname in existing_names:
@@ -285,16 +324,18 @@ def validate_bejson_add_field(
 
 
 def add_bejson_field(target_path: Path, field_name: str, field_type: str) -> Tuple[bool, str]:
-    """Append a typed field to a BEJSON file, null-pad existing rows, validate, and write atomically."""
-    ok, doc, fname, ftype, err = validate_bejson_add_field(target_path, field_name, field_type)
-    if not ok or doc is None:
-        return False, err
-    core_define_field(doc, fname, ftype)
-    res = core_validate(doc)
-    if not res.valid:
-        return False, f"BEJSON validation failed: {res.errors}"
-    core_atomic_write(str(target_path), doc)
-    return True, f"added field {fname} ({ftype}) to {target_path.name} (total fields={len(doc['Fields'])})"
+    """Append a typed field to a BEJSON file under PID lock, refresh digests, validate, and write atomically."""
+    with ResilientPIDLock(str(target_path)):
+        ok, doc, fname, ftype, err = validate_bejson_add_field(target_path, field_name, field_type)
+        if not ok or doc is None:
+            return False, err
+        core_define_field(doc, fname, ftype)
+        _refresh_doc_row_digests(doc)
+        res = core_validate(doc)
+        if not res.valid:
+            return False, f"BEJSON validation failed: {res.errors}"
+        core_atomic_write(str(target_path), doc)
+        return True, f"added field {fname} ({ftype}) to {target_path.name} (total fields={len(doc['Fields'])})"
 
 
 def validate_bejson_delete_row(
@@ -318,16 +359,17 @@ def validate_bejson_delete_row(
 
 
 def delete_bejson_row(target_path: Path, row_index: int) -> Tuple[bool, str]:
-    """Delete one row from a BEJSON file, validate, and write atomically."""
-    ok, doc, r_idx, err = validate_bejson_delete_row(target_path, row_index)
-    if not ok or doc is None or r_idx is None:
-        return False, err
-    doc["Values"].pop(r_idx)
-    res = core_validate(doc)
-    if not res.valid:
-        return False, f"BEJSON validation failed: {res.errors}"
-    core_atomic_write(str(target_path), doc)
-    return True, f"deleted row[{r_idx}] from {target_path.name} (remaining rows={len(doc['Values'])})"
+    """Delete one row from a BEJSON file under PID lock, validate, and write atomically."""
+    with ResilientPIDLock(str(target_path)):
+        ok, doc, r_idx, err = validate_bejson_delete_row(target_path, row_index)
+        if not ok or doc is None or r_idx is None:
+            return False, err
+        doc["Values"].pop(r_idx)
+        res = core_validate(doc)
+        if not res.valid:
+            return False, f"BEJSON validation failed: {res.errors}"
+        core_atomic_write(str(target_path), doc)
+        return True, f"deleted row[{r_idx}] from {target_path.name} (remaining rows={len(doc['Values'])})"
 
 
 def validate_bejson_cell_update(
@@ -345,7 +387,7 @@ def validate_bejson_cell_update(
         return False, None, None, None, None, f"unsupported Format_Version {fmt_ver!r}; bejson_set_value requires strict BEJSON 105 or 105a"
     if not isinstance(doc.get("Fields"), list) or not isinstance(doc.get("Values"), list):
         return False, None, None, None, None, f"malformed BEJSON structure in {target_path.name}"
-    if field_name in IMMUTABLE_BEJSON_FIELDS:
+    if _is_immutable_field(field_name):
         return False, None, None, None, None, f"cannot mutate immutable column {field_name!r}"
     fmap = core_get_field_map(doc)
     if field_name not in fmap:
@@ -372,17 +414,19 @@ def set_bejson_cell_value(
     field_name: str,
     raw_value: Any,
 ) -> Tuple[bool, str]:
-    ok, doc, r_idx, col_idx, typed_val, err = validate_bejson_cell_update(
-        target_path, row_index, field_name, raw_value
-    )
-    if not ok or doc is None or r_idx is None or col_idx is None:
-        return False, err
-    doc["Values"][r_idx][col_idx] = typed_val
-    res = core_validate(doc)
-    if not res.valid:
-        return False, f"BEJSON validation failed: {res.errors}"
-    core_atomic_write(str(target_path), doc)
-    return True, f"updated {target_path.name} row[{r_idx}].{field_name} = {typed_val!r}"
+    with ResilientPIDLock(str(target_path)):
+        ok, doc, r_idx, col_idx, typed_val, err = validate_bejson_cell_update(
+            target_path, row_index, field_name, raw_value
+        )
+        if not ok or doc is None or r_idx is None or col_idx is None:
+            return False, err
+        doc["Values"][r_idx][col_idx] = typed_val
+        _refresh_doc_row_digests(doc, [r_idx])
+        res = core_validate(doc)
+        if not res.valid:
+            return False, f"BEJSON validation failed: {res.errors}"
+        core_atomic_write(str(target_path), doc)
+        return True, f"updated {target_path.name} row[{r_idx}].{field_name} = {typed_val!r}"
 
 
 def validate_bejson_row_append(
@@ -412,7 +456,7 @@ def validate_bejson_row_append(
         if not isinstance(f, dict):
             continue
         fname = str(f.get("name", ""))
-        if fname in IMMUTABLE_BEJSON_FIELDS:
+        if _is_immutable_field(fname):
             continue
         user_fields.append((fname, str(f.get("type", ""))))
 
@@ -420,7 +464,7 @@ def validate_bejson_row_append(
     if isinstance(parsed, dict):
         allowed_names = {fn for fn, _ in user_fields}
         for key in parsed.keys():
-            if key in IMMUTABLE_BEJSON_FIELDS:
+            if _is_immutable_field(key):
                 return False, None, None, f"cannot specify immutable column {key!r}"
             if key not in allowed_names:
                 return False, None, None, f"unknown field {key!r} in {target_path.name}"
@@ -450,14 +494,27 @@ def validate_bejson_row_append(
 
 
 def append_bejson_row(target_path: Path, raw_row_json: Any) -> Tuple[bool, str]:
-    """Validate and atomically append a typed row to a strict BEJSON 105/105a document."""
-    ok, doc, coerced, err = validate_bejson_row_append(target_path, raw_row_json)
-    if not ok or doc is None or coerced is None:
-        return False, err
-    core_add_record_105(doc, coerced)
-    res = core_validate(doc)
-    if not res.valid:
-        return False, f"BEJSON validation failed: {res.errors}"
-    core_atomic_write(str(target_path), doc)
-    row_idx = len(doc.get("Values", [])) - 1
-    return True, f"appended row[{row_idx}] to {target_path.name} (total rows={row_idx + 1})"
+    """Validate and atomically append a typed row under PID lock, refreshing row digest if present."""
+    with ResilientPIDLock(str(target_path)):
+        ok, doc, coerced, err = validate_bejson_row_append(target_path, raw_row_json)
+        if not ok or doc is None or coerced is None:
+            return False, err
+        # If document has trailing *_row_sha256_digest column, append placeholder then recompute
+        has_digest = False
+        try:
+            digest_field_name(doc)
+            has_digest = True
+        except ValueError:
+            has_digest = False
+        row_payload = list(coerced)
+        if has_digest:
+            row_payload.append("")
+        core_add_record_105(doc, row_payload)
+        row_idx = len(doc.get("Values", [])) - 1
+        if has_digest:
+            _refresh_doc_row_digests(doc, [row_idx])
+        res = core_validate(doc)
+        if not res.valid:
+            return False, f"BEJSON validation failed: {res.errors}"
+        core_atomic_write(str(target_path), doc)
+        return True, f"appended row[{row_idx}] to {target_path.name} (total rows={row_idx + 1})"

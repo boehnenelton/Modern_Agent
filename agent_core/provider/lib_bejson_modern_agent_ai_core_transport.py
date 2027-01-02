@@ -118,7 +118,7 @@ class AICoreProviderTransport(ProviderTransportInterface):
         self.max_payload_bytes = int(action_tags_max_payload_bytes)
         self.pinned_cap_bytes = int(pinned_cap_bytes)
         self.narrative_cap_bytes = int(narrative_cap_bytes)
-        self.extensions_pipeline = VendoredExtensionsPipeline(enabled=True)
+        self.extensions_pipeline = VendoredExtensionsPipeline(enabled=bool(getattr(self, "_plugins_enabled", True)))
         self.max_retries = int(max_retries)
         self.initial_backoff_seconds = float(initial_backoff_seconds)
         self.max_backoff_seconds = float(max_backoff_seconds)

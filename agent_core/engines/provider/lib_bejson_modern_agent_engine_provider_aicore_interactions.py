@@ -88,10 +88,18 @@ class AiCoreInteractionsTransportEngine(EngineLifecycleMixin, AICoreProviderTran
         if bubble_rebuilt or state.get("effective_model") != self.model_name:
             prev_id = None
 
-        payload = self.build_ai_core_payload(request)
-        if prev_id:
+        if prev_id and request.messages:
+            inc_req = ProviderRequest(
+                session_uuid=request.session_uuid,
+                messages=(request.messages[-1],),
+                tool_declarations=request.tool_declarations,
+                system_instruction_text=request.system_instruction_text,
+                bubble_rebuilt=False,
+            )
+            payload = self.build_ai_core_payload(inc_req)
             payload["previous_interaction_id"] = prev_id
         else:
+            payload = self.build_ai_core_payload(request)
             payload.pop("previous_interaction_id", None)
 
         explicit_keys: Optional[List[str]] = None

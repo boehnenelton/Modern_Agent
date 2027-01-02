@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Domains: [global, python, automation, agent_harness]
 """
-heartbeat_runner.py | Standalone CLI for Modern_Agent's native heartbeat watchdog, fail-closed killswitch, and autonomous /goal loop | V10110-PKG148 | 2026-12-20 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 6b48ec4c-379b-4cc9-8f04-b23dc73ed0ca
+heartbeat_runner.py | Standalone CLI for Modern_Agent's native heartbeat watchdog, fail-closed killswitch, and autonomous /goal loop | V10110-PKG159 | 2026-12-20 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 6b48ec4c-379b-4cc9-8f04-b23dc73ed0ca
 """
 from __future__ import annotations
 
@@ -90,6 +90,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         print(json.dumps(ks, indent=2) if args.json_output else f"Killswitch DISARMED (RUN): {ks['reason']}")
         return 0
 
+    if args.autonomous and not args.goal.strip():
+        print("Error: --autonomous requires a non-empty --goal", file=sys.stderr)
+        return 2
+
     if args.status or not args.goal.strip():
         payload = {
             "version": VERSION,
@@ -147,7 +151,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         print(f"Goal Status: {result['status']} (turns={result['turns']}, beats={result['beats']}, elapsed={result['elapsed_sec']}s)")
         if result.get("last_reply"):
             print(result["last_reply"])
-    return 0 if result["status"] in ("COMPLETE", "BLOCKED") else 1
+    return 0 if result["status"] == "COMPLETE" else 1
 
 
 if __name__ == "__main__":

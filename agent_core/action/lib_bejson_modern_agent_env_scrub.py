@@ -5,11 +5,7 @@ lib_bejson_modern_agent_env_scrub.py | Shared pure Tier 5 subprocess environment
 from typing import Dict, FrozenSet, Mapping
 
 VERSION = 10110
-SENSITIVE_ENV_SUBSTRINGS = (
-    "KEY", "SECRET", "TOKEN", "PASSWORD", "PASS", "CREDENTIAL",
-    "SECUREENV", "DEFINITIONS_FILE", "AUTH", "COOKIE", "SESSION",
-    "DATABASE_URL", "REDIS_URL", "PRIVATE", "BEARER", "PAT", "API_",
-)
+from agent_core.lib_bejson_modern_agent_constants import SENSITIVE_ENV_SUBSTRINGS
 SAFE_ENV_ALLOWLIST = frozenset({
     "PATH", "HOME", "LANG", "LC_ALL", "TERM", "TMPDIR", "USER", "LOGNAME", "SHELL",
 })

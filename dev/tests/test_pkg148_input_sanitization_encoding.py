@@ -81,7 +81,7 @@ class Pkg148InputSanitizationEncodingTests(unittest.TestCase):
             )
             svc.start()
             try:
-                app = flask_wrapper.create_app(service=svc, auto_start=False)
+                app = flask_wrapper.create_app(service=svc, auto_start=False, allow_unauthenticated=True)
                 client = app.test_client()
 
                 # Invalid X-Request-ID with injection characters must be replaced

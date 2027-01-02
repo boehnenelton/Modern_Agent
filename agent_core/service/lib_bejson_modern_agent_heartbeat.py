@@ -537,7 +537,8 @@ class ModernAgentHeartbeatRunner:
                         self._next_step = f"Reached max_turns={eff_max_turns}"
                         break
                     self._turn_count += 1
-                    self._beat_count += 1
+                    if not (self._watchdog_thread is not None and self._watchdog_thread.is_alive()):
+                        self._beat_count += 1
                     turn_idx = self._turn_count
                     current_next = self._next_step
                     self._last_activity_mono = time.monotonic()

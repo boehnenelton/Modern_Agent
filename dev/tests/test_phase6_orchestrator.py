@@ -67,7 +67,7 @@ class Phase6OrchestratorTests(unittest.IsolatedAsyncioTestCase):
         storage_stack = compose_storage_stack(router, self.db_dir)
         process_stack = compose_process_stack(router, storage_stack)
         session_stack = compose_session_stack(router, storage_stack, process_stack, self.data_dir)
-        action_stack = compose_action_stack(router, storage_stack, process_stack)
+        action_stack = compose_action_stack(router, storage_stack, process_stack, decision_callback=(lambda req, ass: asyncio.sleep(0, result="APPROVED")))
         provider_stack = ProviderStack(_DummyCredentialResolver(), _ScriptedTransport(transport_handler))
         loop_stack = compose_event_loop_stack(
             router, session_stack, provider_stack, action_stack, self.data_dir

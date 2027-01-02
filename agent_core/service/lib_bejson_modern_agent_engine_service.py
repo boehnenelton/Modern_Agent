@@ -23,6 +23,84 @@ VERSION = 10110
 LOGGER = logging.getLogger("modern_agent.service")
 
 
+
+class ServiceConfirmationBridge:
+    """Thread-safe confirmation queue bridging headless PolicyConfirmationDispatcher to WSGI/Flask APIs (SEC-01)."""
+
+    def __init__(self, service: "ModernAgentEngineService", timeout_seconds: float = 30.0) -> None:
+        self._service = service
+        self.timeout_seconds = max(1.0, float(timeout_seconds))
+        self._lock = threading.Lock()
+        self._pending: Dict[str, Dict[str, Any]] = {}
+
+    async def decision_callback(self, action_request: Any, assessment: Any) -> str:
+        import secrets as _secrets
+        from agent_core.spi.lib_bejson_modern_agent_interfaces import (
+            CONFIRMATION_APPROVED,
+            CONFIRMATION_DECLINED,
+            CONFIRMATION_TIMEOUT,
+        )
+
+        loop = asyncio.get_running_loop()
+        fut: "asyncio.Future[str]" = loop.create_future()
+        request_id = f"cfm_{_secrets.token_hex(8)}"
+        tool_call = getattr(action_request, "tool_call", None)
+        tool_name = str(getattr(tool_call, "tool_name", getattr(action_request, "tool_name", "unknown")))
+        session_uuid = str(getattr(action_request, "session_uuid", ""))
+        risk_level = str(getattr(assessment, "risk_level_enum", "HIGH"))
+        reason = str(getattr(assessment, "reason_text", ""))
+        meta = {
+            "request_id": request_id,
+            "session_uuid": session_uuid,
+            "tool_name": tool_name,
+            "risk_level": risk_level,
+            "reason": reason,
+            "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        }
+        with self._lock:
+            self._pending[request_id] = {"meta": meta, "future": fut, "loop": loop}
+        self._service.publish_event("CONFIRMATION_REQUESTED", meta)
+        try:
+            return await asyncio.wait_for(fut, timeout=self.timeout_seconds)
+        except asyncio.TimeoutError:
+            with self._lock:
+                self._pending.pop(request_id, None)
+            self._service.publish_event("CONFIRMATION_TIMEOUT", {"request_id": request_id})
+            return CONFIRMATION_TIMEOUT
+        except asyncio.CancelledError:
+            with self._lock:
+                self._pending.pop(request_id, None)
+            return CONFIRMATION_DECLINED
+
+    def list_pending(self) -> List[Dict[str, Any]]:
+        with self._lock:
+            return [dict(entry["meta"]) for entry in self._pending.values()]
+
+    def resolve(self, request_id: str, approved: bool) -> bool:
+        from agent_core.spi.lib_bejson_modern_agent_interfaces import (
+            CONFIRMATION_APPROVED,
+            CONFIRMATION_DECLINED,
+        )
+
+        with self._lock:
+            entry = self._pending.pop(request_id, None)
+        if entry is None:
+            return False
+        verdict = CONFIRMATION_APPROVED if approved else CONFIRMATION_DECLINED
+        loop = entry["loop"]
+        fut = entry["future"]
+
+        def _set() -> None:
+            if not fut.done():
+                fut.set_result(verdict)
+
+        try:
+            loop.call_soon_threadsafe(_set)
+        except RuntimeError:
+            return False
+        return True
+
+
 class ModernAgentEngineService:
     """Owns a dedicated background asyncio event loop hosting the Modern_Agent runtime stack.
 
@@ -153,6 +231,13 @@ class ModernAgentEngineService:
             thread = self._thread
             self._started = False
 
+        if getattr(self, "_confirmation_bridge", None) is not None:
+            try:
+                for item in self._confirmation_bridge.list_pending():
+                    self._confirmation_bridge.resolve(item["request_id"], False)
+            except Exception as exc:  # noqa: BLE001
+                LOGGER.debug("confirmation bridge drain warning: %s", exc)
+
         if self._heartbeat is not None:
             try:
                 self._heartbeat.stop()
@@ -220,7 +305,14 @@ class ModernAgentEngineService:
         storage = compose_storage_stack(router, db_dir)
         process = compose_process_stack(router, storage)
         session = compose_session_stack(router, storage, process, data_dir)
-        action = compose_action_stack(router, storage, process)
+        cfm_timeout = float(cfg.get("gatekeeper_confirmation_timeout_seconds", 30.0) or 30.0)
+        self._confirmation_bridge = ServiceConfirmationBridge(self, timeout_seconds=cfm_timeout)
+        action = compose_action_stack(
+            router,
+            storage,
+            process,
+            decision_callback=self._confirmation_bridge.decision_callback,
+        )
         provider = compose_provider_stack(router)
         if self._require_credentials:
             provider.credential_resolver.resolve()
@@ -356,11 +448,17 @@ class ModernAgentEngineService:
             return []
         result: List[Dict[str, Any]] = []
         for ctx in mgr.list_active_sessions():
+            raw_state = str(getattr(ctx, "state_enum", getattr(ctx, "status", "ACTIVE")))
+            if raw_state.upper() == "TERMINATED":
+                continue
+            turn_count = getattr(ctx, "turn_count", None)
+            if turn_count is None:
+                turn_count = getattr(ctx, "last_turn_sequence_number", 0)
             result.append(
                 {
                     "session_uuid": str(getattr(ctx, "session_uuid", "")),
-                    "status": str(getattr(ctx, "status", "ACTIVE")),
-                    "turn_count": int(getattr(ctx, "turn_count", 0)),
+                    "status": raw_state,
+                    "turn_count": int(turn_count or 0),
                 }
             )
         return result
@@ -436,7 +534,12 @@ class ModernAgentEngineService:
         )
         from agent_core.autonomous.lib_bejson_modern_agent_autonomous_schemas import GoalContract
 
-        eff_workspace = Path(workspace_root).resolve() if workspace_root is not None else self._project_root
+        if workspace_root is not None:
+            eff_workspace = Path(workspace_root).resolve()
+        else:
+            ws_tag = (session_uuid or "").strip() or f"autonomous_{int(time.time())}"
+            eff_workspace = (self._project_root / "data" / "sessions" / ws_tag / "workspace").resolve()
+            eff_workspace.mkdir(parents=True, exist_ok=True)
         contract = GoalContract(
             objective_summary=(objective or "").strip(),
             acceptance_criteria=list(acceptance_criteria or []),

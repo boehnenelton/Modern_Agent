@@ -84,6 +84,28 @@ def encode_setting_value(value: Any) -> tuple:
     return ("json", json.dumps(value, separators=(",", ":")))
 
 
+from dataclasses import dataclass as _dataclass
+
+
+@_dataclass(frozen=True)
+class ComponentConfigView:
+    subsystem: str
+    component: str
+    enabled: bool
+    engine_class: str
+    implementation: str
+    fallback_classes: tuple
+    fallbacks: tuple
+    wrappers: tuple
+
+
+@_dataclass(frozen=True)
+class SubsystemConfigView:
+    name: str
+    enabled: bool
+    components: Dict[str, ComponentConfigView]
+
+
 class ModularConfig:
     def __init__(self, settings: Mapping[str, Any],
                  discriminators: Optional[Mapping[str, str]] = None):
@@ -192,6 +214,42 @@ class ModularConfig:
     def component_fallbacks(self, subsystem_name: str, component_name: str) -> tuple:
         raw = self._settings.get(f"component.{subsystem_name}.{component_name}.fallbacks", [])
         return tuple(str(item) for item in raw) if isinstance(raw, (list, tuple)) else ()
+
+    @property
+    def subsystems(self) -> Dict[str, SubsystemConfigView]:
+        """Synthesize structured subsystem/component views from flat config keys (FUN-01/BND-09)."""
+        sub_names: set = set()
+        comp_pairs: Dict[str, set] = {}
+        for key in self._settings:
+            parts = key.split(".")
+            if len(parts) == 3 and parts[0] == "subsystem" and parts[2] == "enabled":
+                sub_names.add(parts[1])
+            elif len(parts) == 4 and parts[0] == "component":
+                sub_names.add(parts[1])
+                comp_pairs.setdefault(parts[1], set()).add(parts[2])
+        result: Dict[str, SubsystemConfigView] = {}
+        for s_name in sorted(sub_names):
+            comps: Dict[str, ComponentConfigView] = {}
+            for c_name in sorted(comp_pairs.get(s_name, ())):
+                impl = self.component_implementation(s_name, c_name)
+                fbs = self.component_fallbacks(s_name, c_name)
+                wrps = self.component_wrappers(s_name, c_name)
+                comps[c_name] = ComponentConfigView(
+                    subsystem=s_name,
+                    component=c_name,
+                    enabled=self.component_enabled(s_name, c_name),
+                    engine_class=impl,
+                    implementation=impl,
+                    fallback_classes=fbs,
+                    fallbacks=fbs,
+                    wrappers=wrps,
+                )
+            result[s_name] = SubsystemConfigView(
+                name=s_name,
+                enabled=self.subsystem_enabled(s_name),
+                components=comps,
+            )
+        return result
 
     def import_allow_prefixes(self) -> tuple:
         return tuple(self._settings.get(ALLOW_PREFIXES_SETTING, []))

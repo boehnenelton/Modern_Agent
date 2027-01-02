@@ -105,8 +105,12 @@ def build_document(rows: List[List[Any]], source_url: str, total_models: int, pu
 
 
 def pull_free_models(output_path: Path, url: str = OPENROUTER_MODELS_URL, fetcher: Fetcher = fetch_models_bytes,
-                     timeout_seconds: float = 30.0, max_attempts: int = 3, backoff_seconds: float = 0.5) -> Dict[str, Any]:
-    """Fetch, filter, validate, then atomically write. Nothing is written unless every step succeeds."""
+                     timeout_seconds: float = 30.0, max_attempts: int = 3, backoff_seconds: float = 0.5,
+                     config: Any = None) -> Dict[str, Any]:
+    """Fetch, filter, validate, then atomically write. Honors gate.provider.free_models_pull_enabled."""
+    if config is not None and hasattr(config, "gate_enabled"):
+        if not config.gate_enabled("gate.provider.free_models_pull_enabled", True):
+            raise AgentError("free_models pull disabled by gate.provider.free_models_pull_enabled", E_AGENT_FREE_MODELS_FETCH_FAILED)
     last_error: Optional[Exception] = None
     body = b""
     for attempt in range(max_attempts):

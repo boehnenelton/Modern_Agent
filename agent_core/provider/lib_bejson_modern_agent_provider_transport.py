@@ -142,6 +142,8 @@ class RestProviderTransport(ProviderTransportInterface):
         self.line_cap_bytes = line_cap_bytes
         self.stream_deadline_seconds = stream_deadline_seconds
         self.request_timeout_seconds = request_timeout_seconds
+        self.circuit_breaker_enabled = bool(adapter_only_options.get('circuit_breaker_enabled', True))
+        self.query_leak_guard_enabled = bool(adapter_only_options.get('query_leak_guard_enabled', True))
         self.max_retries = max_retries
         self.initial_backoff_seconds = initial_backoff_seconds
         self.max_backoff_seconds = max_backoff_seconds

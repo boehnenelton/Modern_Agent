@@ -238,7 +238,7 @@ class Pkg145ContinuousAutonomousLoopTests(unittest.TestCase):
                 self.assertEqual(probe_res["iterations"], 2)
 
                 # Test Flask POST /api/sessions/<uuid>/autonomous
-                app = flask_wrapper.create_app(service=svc, auto_start=False)
+                app = flask_wrapper.create_app(service=svc, auto_start=False, allow_unauthenticated=True)
                 client = app.test_client()
                 sid = client.post("/api/sessions").get_json()["session_uuid"]
                 resp = client.post(

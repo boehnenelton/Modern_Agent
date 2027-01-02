@@ -485,7 +485,14 @@ def _handle_edit_file(ctx: ToolExecutionContext) -> ToolExecutionResult:
     replace_all = _parse_bool_arg(args, "replace_all", False)
     if not old_text:
         return ToolExecutionResult(output_text="error: old_text cannot be empty", exit_code=1, duration_ms=ctx.elapsed_ms())
-    original = target.read_text(encoding="utf-8", errors="replace")
+    try:
+        original = target.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        return ToolExecutionResult(
+            output_text=f"error: cannot edit non-UTF-8 or binary file: {target.name}",
+            exit_code=1,
+            duration_ms=ctx.elapsed_ms(),
+        )
     occurrences = original.count(old_text)
     if occurrences == 0:
         return ToolExecutionResult(output_text=f"error: old_text not found in {target.name}", exit_code=1, duration_ms=ctx.elapsed_ms())

@@ -301,7 +301,7 @@
       "e26b457f-fdd5-4d73-a6d6-99d381a35738",
       "gatekeeper_auto_approve_up_to",
       "string",
-      "HIGH",
+      "MEDIUM",
       "Highest risk level automatically approved by default policy.",
       "GENERAL"
     ],
@@ -1296,6 +1296,14 @@
       "data/registry",
       "Relative local subfolder under project root for local registry logs, registrations, and launcher state.",
       "STORAGE"
+    ],
+    [
+      "28e61d40-a3ac-4c76-b7a2-8f95baf5af52",
+      "component.provider.provider_transport.fallbacks",
+      "json",
+      "[\"agent_core.engines.provider.lib_bejson_modern_agent_engine_provider_stdlib_rest.StdlibGeminiRestTransportEngine\"]",
+      "Standby fallback transport for provider_transport (ART-08).",
+      "COMPONENT"
     ]
   ]
 }

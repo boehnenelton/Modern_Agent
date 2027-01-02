@@ -45,6 +45,9 @@ def compose_storage_stack(router: ComponentRouter, database_root_path: Path,
         registry=schema_registry, database_root_path=database_root_path,
         entity_documents=entity_documents, atomic_writer=atomic_writer, path_lock=path_lock,
         shard_row_cap=int(router.config.get("shard_row_cap", DEFAULT_SHARD_ROW_CAP)),
+        payload_blob_spill_enabled=router.config.gate_enabled("gate.storage.payload_blob_spill_enabled", True),
+        shard_sealing_enabled=router.config.gate_enabled("gate.storage.shard_sealing_enabled", True),
+        two_tier_locking_enabled=router.config.gate_enabled("gate.storage.two_tier_locking_enabled", True),
     )
     return StorageStack(sanitizer, row_digest, atomic_writer, path_lock,
                         schema_registry, entity_documents, shard_store)

@@ -220,7 +220,7 @@ class Pkg144ModernAgentHeartbeatTests(unittest.TestCase):
             )
             svc.start()
             try:
-                app = flask_wrapper.create_app(service=svc, auto_start=False)
+                app = flask_wrapper.create_app(service=svc, auto_start=False, allow_unauthenticated=True)
                 client = app.test_client()
 
                 # Create session + run goal via Flask API

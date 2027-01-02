@@ -41,6 +41,8 @@ class HudReplayLedger:
         self._logs_dir.mkdir(parents=True, exist_ok=True)
         self._path = self._logs_dir / f"hud_replay_{self._session_uuid}.105a.bejson"
         self._doc: Optional[dict] = None
+        self._append_count: int = 0
+        self._verify_every_n: int = 25
 
     @property
     def path(self) -> Path:
@@ -80,7 +82,9 @@ class HudReplayLedger:
             payload_text,
         ]
         record_uuid = self._storage.entity_documents.append_row(doc, row_values)
-        self._storage.entity_documents.verify_document(doc)
+        self._append_count += 1
+        if self._append_count == 1 or (self._append_count % self._verify_every_n == 0):
+            self._storage.entity_documents.verify_document(doc)
         self._storage.atomic_writer.write_document(self._path, doc)
         return record_uuid
 

@@ -54,7 +54,7 @@ class E2EBase(unittest.IsolatedAsyncioTestCase):
         storage = compose_storage_stack(router, self.db_dir)
         process = compose_process_stack(router, storage)
         session = compose_session_stack(router, storage, process, self.data_dir)
-        action = compose_action_stack(router, storage, process)
+        action = compose_action_stack(router, storage, process, decision_callback=(lambda req, ass: asyncio.sleep(0, result="APPROVED")))
         loop = compose_event_loop_stack(router, session, ProviderStack(FixedCredentialResolver(), adapter), action, self.data_dir)
         return loop.orchestrator, storage, session, wire
 

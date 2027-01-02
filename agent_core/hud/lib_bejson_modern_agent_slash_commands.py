@@ -358,8 +358,14 @@ def _cmd_model(sc: _SlashContext) -> str:
     if not sc.args:
         return f"Active model: {getattr(sc.provider, 'model_name', 'unknown')}"
     new_model = str(sc.args[0]).strip()
+    updated_any = False
     if hasattr(sc.provider, "model_name"):
         sc.provider.model_name = new_model
+        updated_any = True
+    if hasattr(sc.provider, "model_id"):
+        sc.provider.model_id = new_model
+        updated_any = True
+    if updated_any:
         return f"Active model switched -> {new_model}"
     return f"provider {type(sc.provider).__name__} does not support live model switching"
 

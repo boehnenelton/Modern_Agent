@@ -281,6 +281,14 @@ class SessionStateContext:
                 self, "environment_variable_map", types.MappingProxyType(dict(self.environment_variable_map))
             )
 
+    @property
+    def expected_version(self) -> int:
+        return self.context_version
+
+    @property
+    def environment(self) -> dict:
+        return dict(self.environment_variable_map)
+
     def with_updates(self, **overrides) -> "SessionStateContext":
         current = {
             "session_uuid": self.session_uuid,
@@ -442,6 +450,7 @@ class ProviderRequest:
     messages: tuple
     tool_declarations: tuple = ()
     system_instruction_text: str = ""
+    bubble_rebuilt: bool = False
 
 
 @dataclass(frozen=True)

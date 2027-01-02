@@ -128,6 +128,7 @@ DEFAULT_LAUNCHER_CONFIG: Dict[str, Any] = {
 # Runtime process table: slot_id ("1".."9") -> worker metadata dict
 _workers: Dict[str, Dict[str, Any]] = {}
 _lock = threading.Lock()
+_registry_save_lock = threading.Lock()
 _print_lock = threading.Lock()
 
 _launcher_beats = 0
@@ -260,7 +261,12 @@ def load_launcher_config() -> Dict[str, Any]:
 
 
 def save_registry() -> None:
-    """Persist supervised process slots atomically to data/launcher_registry.105a.bejson."""
+    """Persist supervised process slots atomically to data/launcher_registry.105a.bejson (serialized, CON-01)."""
+    with _registry_save_lock:
+        _save_registry_locked()
+
+
+def _save_registry_locked() -> None:
     doc = core_new_document(
         "105a",
         "ModernAgentLauncherRegistry",
@@ -442,6 +448,7 @@ def spawn_background_mode(
     host: Optional[str] = None,
     port: Optional[int] = None,
     slot_override: Optional[str] = None,
+    max_turns: int = 20,
 ) -> str:
     """Spawn a supervised background process (Flask wrapper or headless worker) in a tracked slot."""
     cfg = load_launcher_config()
@@ -461,6 +468,7 @@ def spawn_background_mode(
         host=eff_host,
         port=eff_port or 5050,
         hud_format=eff_fmt,
+        max_turns=max_turns,
     )
     log_file = LOG_DIR / f"launcher_slot_{slot_id}.log"
     rotate_slot_log_if_needed(log_file)

@@ -1,6 +1,6 @@
 # Domains: [global, python, bejson105, libraries_105]
 """
-lib_bejson_modern_agent_capability_tokens.py | HMAC-SHA256 capability tokens with attenuation and non-delegable surface checks | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+lib_bejson_modern_agent_capability_tokens.py | HMAC-SHA256 capability tokens with attenuation, FIFO revocation ring, and non-delegable surface checks | 10110 | 2026-12-29 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
 import base64
 import hashlib
@@ -8,6 +8,7 @@ import hmac
 import json
 import secrets
 import time
+from collections import OrderedDict
 from typing import Any, Mapping, Optional, Sequence
 
 from agent_core.lib_bejson_modern_agent_errors import (
@@ -17,7 +18,7 @@ from agent_core.spi.lib_bejson_modern_agent_interfaces import (
     CapabilityTokenInterface, RISK_LEVEL_ORDER, SURFACE_DELEGATED_WORKER,
 )
 
-VERSION = 10102
+VERSION = 10110
 NON_DELEGABLE_SURFACES = frozenset({SURFACE_DELEGATED_WORKER})
 
 
@@ -29,16 +30,16 @@ def _risk_rank(risk_level_enum: str) -> int:
 
 
 class HmacCapabilityTokenManager(CapabilityTokenInterface):
-    """Mints and verifies HMAC-SHA256 capability tokens; enforces strict attenuation on child tokens."""
+    """Mints and verifies HMAC-SHA256 capability tokens; enforces strict attenuation and FIFO revocation (SEC-08)."""
 
-    def __init__(self, signing_secret: Optional[bytes] = None):
+    def __init__(self, signing_secret: Optional[bytes] = None, max_revoked_nonces: int = 65536):
         if signing_secret is None:
             signing_secret = secrets.token_bytes(32)
         elif isinstance(signing_secret, str):
             signing_secret = signing_secret.encode("utf-8")
         self._signing_secret = bytes(signing_secret)
-        self._revoked_nonces: set[str] = set()
-        self._max_revoked_nonces = 4096
+        self._revoked_nonces: "OrderedDict[str, float]" = OrderedDict()
+        self._max_revoked_nonces = max(1, int(max_revoked_nonces))
 
     def _sign(self, payload_b64: bytes) -> str:
         return hmac.new(self._signing_secret, payload_b64, hashlib.sha256).hexdigest()
@@ -88,13 +89,17 @@ class HmacCapabilityTokenManager(CapabilityTokenInterface):
         return f"{payload_b64.decode('ascii')}.{signature}"
 
     def revoke_nonce(self, token_nonce: str) -> None:
-        """Revoke a capability token nonce to prevent replay."""
+        """Revoke a capability token nonce using FIFO eviction (never clear all)."""
         nonce = str(token_nonce or "").strip()
         if not nonce:
             return
-        if len(self._revoked_nonces) >= self._max_revoked_nonces:
-            self._revoked_nonces.clear()
-        self._revoked_nonces.add(nonce)
+        if nonce in self._revoked_nonces:
+            self._revoked_nonces.move_to_end(nonce)
+            self._revoked_nonces[nonce] = time.time()
+            return
+        while len(self._revoked_nonces) >= self._max_revoked_nonces:
+            self._revoked_nonces.popitem(last=False)
+        self._revoked_nonces[nonce] = time.time()
 
     def verify(self, token_text: str) -> Mapping[str, Any]:
         if not isinstance(token_text, str) or not token_text or "." not in token_text:

@@ -22,6 +22,8 @@ from agent_core.action.lib_bejson_modern_agent_env_scrub import scrub_environmen
 from agent_core.action.lib_bejson_modern_agent_confinement_helpers import (
     DENIED_COMMAND_SUBSTRINGS,
     DENIED_SHELL_EXECUTABLES,
+    extract_subshell_fragments,
+    inspect_shell_command_fragment,
     path_has_symlink_component,
     resolve_confined_path,
 )
@@ -109,51 +111,30 @@ class StaticVerificationGate:
         return None
 
     def _validate_command(self, cmd_str: str) -> Optional[str]:
-        for forbidden in DENIED_COMMAND_SUBSTRINGS:
-            if forbidden in cmd_str:
-                return f"blocked command: contains denied pattern {forbidden!r}"
-        try:
-            argv = shlex.split(cmd_str)
-        except ValueError as exc:
-            return f"blocked command: unparseable syntax ({exc})"
-        if not argv:
+        if not (cmd_str or "").strip():
             return "blocked command: empty command"
-        idx = 0
-        while idx < len(argv):
-            tok = argv[idx]
-            if "=" in tok and not tok.startswith("-"):
-                _, _, rhs = tok.partition("=")
-                err = self._validate_path_token(rhs)
-                if err:
-                    return err
-                idx += 1
-                continue
-            exe_name = Path(tok).name
-            if exe_name in DENIED_SHELL_EXECUTABLES:
-                return f"blocked command: executable {exe_name!r} is on the deny-list"
-            if exe_name in self._WRAPPER_EXECUTABLES:
-                idx += 1
-                while idx < len(argv) and (argv[idx].startswith("-") or ("=" in argv[idx] and not argv[idx].startswith("-"))):
-                    if "=" in argv[idx] and not argv[idx].startswith("-"):
-                        _, _, rhs = argv[idx].partition("=")
-                        err = self._validate_path_token(rhs)
-                        if err:
-                            return err
-                    idx += 1
-                if exe_name == "timeout" and idx < len(argv) and argv[idx][:1].isdigit():
-                    idx += 1
-                continue
-            break
-        for token in argv[idx + 1:]:
-            if "=" in token and not token.startswith("-"):
-                _, _, rhs = token.partition("=")
-                err = self._validate_path_token(rhs)
-                if err:
-                    return err
-                continue
-            err = self._validate_path_token(token)
-            if err:
-                return err
+        try:
+            denial_reason, sim_cwd, _ = inspect_shell_command_fragment(
+                cmd_str,
+                self.workspace_root,
+                self.workspace_root,
+                path_confinement_enabled=True,
+                denied_commands_guard_enabled=True,
+            )
+            if denial_reason is not None:
+                return f"blocked command: {denial_reason}"
+            for frag in extract_subshell_fragments(cmd_str):
+                sub_reason, _, _ = inspect_shell_command_fragment(
+                    frag,
+                    self.workspace_root,
+                    sim_cwd,
+                    path_confinement_enabled=True,
+                    denied_commands_guard_enabled=True,
+                )
+                if sub_reason is not None:
+                    return f"blocked command: subshell denied ({sub_reason})"
+        except AgentError as exc:
+            return f"blocked command: {exc}"
         return None
 
     def run(self) -> List[CheckResult]:
@@ -392,14 +373,17 @@ class GoalEvaluatorJudge:
             )
 
         has_objective_checks = bool(static_results or probe_results)
-        if not has_objective_checks and not agent_claimed_complete:
-            delta = "No objective checks configured and agent has not signaled [GOAL_STATUS: COMPLETE]."
+        if not has_objective_checks:
+            delta = (
+                "No objective verification checks (static_results or probe_results) were executed; "
+                "self-attested completion cannot pass verification."
+            )
             return JudgeVerdict(
                 status="FAIL",
                 passed_criteria=[],
-                failed_criteria=list(contract.acceptance_criteria) or ["Agent completion tag"],
+                failed_criteria=list(contract.acceptance_criteria) or ["Objective verification check required"],
                 failure_delta=delta,
-                error_signature=compute_error_signature(f"incomplete:{agent_reply[:200]}"),
+                error_signature=compute_error_signature(f"no_objective_checks:{agent_reply[:200]}"),
                 static_results=static_dicts,
                 probe_results=probe_dicts,
             )

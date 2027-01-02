@@ -2,6 +2,7 @@
 """
 lib_bejson_modern_agent_tool_executor.py | Unified tool executor: consumes single-use Gatekeeper decision and dispatches to TOOL_HANDLERS | 10110 | 2026-12-18 | Elton Boehnen - boehnenelton2024@gmail.com - boehnenelton2024.pages.dev - github.com/boehnenelton | 79989598-a9d6-45db-88ad-bb3076004ca4
 """
+import asyncio
 import inspect
 import time
 from typing import Mapping
@@ -67,7 +68,9 @@ class DefaultToolExecutor(ToolExecutorInterface):
             atomic_writer=self.atomic_writer,
             default_command_timeout_seconds=self.default_command_timeout_seconds,
         )
-        result = handler(ctx)
+        if inspect.iscoroutinefunction(handler):
+            return await handler(ctx)
+        result = await asyncio.to_thread(handler, ctx)
         if inspect.isawaitable(result):
             return await result
         return result

@@ -122,7 +122,14 @@ class ArtifactDeliveryPublisher:
                     zf.write(resolved, resolved.relative_to(self.workspace_root).as_posix())
                     file_count += 1
 
-        digest = hashlib.sha256(zip_path.read_bytes()).hexdigest()
+        h = hashlib.sha256()
+        with open(zip_path, "rb") as _zf_fh:
+            while True:
+                _chunk = _zf_fh.read(65536)
+                if not _chunk:
+                    break
+                h.update(_chunk)
+        digest = h.hexdigest()
         return {
             "goal_id": goal_id,
             "archive_path": str(zip_path),
@@ -178,8 +185,12 @@ class ContinuousAutonomousController:
 
     def _is_killswitch_halted(self) -> bool:
         hb = getattr(self._service, "heartbeat", None)
-        if hb is not None and hasattr(hb, "is_halted"):
-            return bool(hb.is_halted())
+        if hb is not None:
+            if hasattr(hb, "is_halted") and bool(hb.is_halted()):
+                return True
+            goal_stop = getattr(hb, "_goal_stop", None)
+            if goal_stop is not None and hasattr(goal_stop, "is_set") and bool(goal_stop.is_set()):
+                return True
         return False
 
     def run(
@@ -249,10 +260,14 @@ class ContinuousAutonomousController:
             self.dag_store.mark_status(active_task.task_id, "RUNNING")
             reflection_block = self.reflection_ledger.format_prompt_context(limit=5)
             criteria_block = "\n".join(f"- {c}" for c in contract.acceptance_criteria) or "- Satisfy the goal cleanly."
+            hint_line = f"VERIFICATION HINT: {active_task.verification_hint}\n" if active_task.verification_hint else ""
+            token_budget_line = f"TOKEN BUDGET: <= {contract.max_tokens} tokens\n" if getattr(contract, "max_tokens", 0) else ""
             prompt = (
                 f"[Autonomous FSM Iteration {iteration}/{contract.max_iterations} | Task {active_task.task_id}]\n"
                 f"GOAL: {contract.objective_summary}\n"
                 f"ACTIVE SUBTASK: {active_task.description}\n"
+                f"{hint_line}"
+                f"{token_budget_line}"
                 f"ACCEPTANCE CRITERIA:\n{criteria_block}\n"
                 f"{(reflection_block + chr(10)) if reflection_block else ''}"
                 f"{MODERN_AGENT_GOAL_PROMPT_SUFFIX}"

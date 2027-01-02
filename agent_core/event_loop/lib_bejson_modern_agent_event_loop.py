@@ -82,7 +82,8 @@ class MultiSessionOrchestrator(OrchestratorInterface):
                  hook_runner: Optional[BejsonHookRunner] = None,
                  loop_detector_enabled: bool = True,
                  concurrent_read_batching_enabled: bool = True,
-                 three_tier_memory_enabled: bool = True):
+                 three_tier_memory_enabled: bool = True,
+                 tool_loop_bound_enforced: bool = True):
         self.session_manager = session_manager
         self.reconciler = reconciler
         self.provider_transport = provider_transport
@@ -91,6 +92,7 @@ class MultiSessionOrchestrator(OrchestratorInterface):
         self.data_root_path = Path(data_root_path)
         self.system_instruction_text = system_instruction_text
         self.install_signal_handlers = install_signal_handlers
+        self.tool_loop_bound_enforced = bool(tool_loop_bound_enforced)
         self.context_token_budget = max(1, int(context_token_budget))
         self.compactor = compactor if compactor is not None else ContextCompactor()
         self.hook_runner = hook_runner if hook_runner is not None else BejsonHookRunner.from_file_or_empty()
@@ -202,14 +204,26 @@ class MultiSessionOrchestrator(OrchestratorInterface):
             LOGGER.warning("failed to load TURNS shards for session %s: %s", session_uuid, exc)
             return []
         hydrated: List[ProviderMessage] = []
+        blob_store = getattr(self.session_manager, "blob_store", None) or getattr(shard_store, "blob_store", None)
         for doc in shards:
             from agent_core.primitives.lib_bejson_modern_agent_core_bootstrap import core_get_field_map
             fields = core_get_field_map(doc)
             r_i = fields.get("turn_actor_role_enum")
             t_i = fields.get("turn_payload_content_text")
+            b_i = fields.get("turn_payload_blob_sha256")
             for row in doc.get("Values", []):
                 role = str(row[r_i]) if r_i is not None and r_i < len(row) else ACTOR_ROLE_USER
                 text = str(row[t_i]) if t_i is not None and t_i < len(row) else ""
+                blob_sha = str(row[b_i]) if b_i is not None and b_i < len(row) and row[b_i] else ""
+                if blob_sha and blob_store is not None and (not text or len(text) < 200):
+                    try:
+                        raw_blob = blob_store.read_blob(blob_sha)
+                        if isinstance(raw_blob, bytes):
+                            text = raw_blob.decode("utf-8", errors="replace")
+                        elif isinstance(raw_blob, str) and raw_blob:
+                            text = raw_blob
+                    except Exception as exc:
+                        LOGGER.warning("blob hydration failed for %s: %s", blob_sha, exc)
                 hydrated.append(ProviderMessage(actor_role_enum=role, content_text=text))
         return hydrated
 
@@ -329,12 +343,31 @@ class MultiSessionOrchestrator(OrchestratorInterface):
         except Exception as exc:
             LOGGER.warning("session %s state recovery fallback: %s", session_uuid, exc)
 
+    def _session_domains_path(self, session_uuid: str) -> Path:
+        return self.data_root_path / "sessions" / session_uuid / "session_domains.json"
+
     def get_session_domains(self, session_uuid: str) -> frozenset[str]:
+        if session_uuid not in self._session_domains:
+            p = self._session_domains_path(session_uuid)
+            if p.is_file():
+                try:
+                    raw = json.loads(p.read_text(encoding="utf-8"))
+                    if isinstance(raw, list) and raw:
+                        self._session_domains[session_uuid] = frozenset(str(x) for x in raw)
+                except Exception as exc:
+                    LOGGER.debug("failed loading session domains for %s: %s", session_uuid, exc)
         return self._session_domains.get(session_uuid, frozenset({"global"}))
 
     def set_session_domains(self, session_uuid: str, domains: Sequence[str]) -> Tuple[frozenset[str], Tuple[str, ...]]:
         res = self.hook_runner.domain_registry.resolve_domains(domains, include_global=True, check_conflicts=True)
         self._session_domains[session_uuid] = res.canonical_domains
+        try:
+            from agent_core.primitives.lib_bejson_modern_agent_atomic_writer import atomic_replace_file_content
+            p = self._session_domains_path(session_uuid)
+            p.parent.mkdir(parents=True, exist_ok=True)
+            atomic_replace_file_content(p, (json.dumps(sorted(res.canonical_domains)) + "\n").encode("utf-8"))
+        except Exception as exc:
+            LOGGER.debug("failed persisting session domains for %s: %s", session_uuid, exc)
         return res.canonical_domains, res.alias_warnings
 
     def _effective_domains_for_tool(self, session_uuid: str, workspace_root: Path, tool_name: str, target_path_str: str) -> frozenset[str]:
@@ -399,12 +432,24 @@ class MultiSessionOrchestrator(OrchestratorInterface):
         tool_iterations: int,
     ) -> TurnOutcome:
         if self.hook_runner.matching_hooks(HOOK_EVENT_ON_STOP):
-            await self.hook_runner.run_event(
+            stop_hooks = await self.hook_runner.run_event(
                 HOOK_EVENT_ON_STOP,
                 workspace_root=workspace_root,
                 env_extras={"MODERN_AGENT_SESSION_UUID": session_uuid},
                 active_domains=self.get_session_domains(session_uuid),
             )
+            if getattr(stop_hooks, "blocked", False):
+                from agent_core.lib_bejson_modern_agent_errors import E_AGENT_GATEKEEPER_DENIED
+                reason = getattr(stop_hooks, "block_reason", "") or "OnStop hook blocked final response"
+                await self._safe_recover_to_idle(session_uuid, AGENT_STATE_RECOVERING_ERROR)
+                return TurnOutcome(
+                    session_uuid=session_uuid,
+                    outcome_enum=TURN_OUTCOME_FAILED,
+                    final_text="",
+                    tool_iterations=tool_iterations,
+                    error_code=E_AGENT_GATEKEEPER_DENIED,
+                    error_text=reason,
+                )
         await self.session_manager.transition_state(
             session_uuid, AGENT_STATE_COMMITTING_TURN_TRANSACTION
         )
@@ -825,11 +870,28 @@ class MultiSessionOrchestrator(OrchestratorInterface):
                     _emit(TURN_EVENT_COMPLETED, iteration=tool_iterations, outcome=outcome)
                     return outcome
 
-                tool_outputs_summary = await self._dispatch_tool_calls_with_batching(
-                    session_uuid, response, workspace_root, capability_token,
-                    require_confirm_from, messages, open_intent_ref,
-                    detector, tool_iterations, _emit,
-                )
+                try:
+                    tool_outputs_summary = await self._dispatch_tool_calls_with_batching(
+                        session_uuid, response, workspace_root, capability_token,
+                        require_confirm_from, messages, open_intent_ref,
+                        detector, tool_iterations, _emit,
+                    )
+                except (asyncio.CancelledError, AgentError) as _tool_abort_exc:
+                    answered_ids = {
+                        m.tool_result_call_identifier
+                        for m in messages
+                        if getattr(m, "actor_role_enum", "") == ACTOR_ROLE_TOOL and getattr(m, "tool_result_call_identifier", "")
+                    }
+                    for tc in response.tool_calls:
+                        cid = getattr(tc, "call_identifier", "")
+                        if cid and cid not in answered_ids:
+                            messages.append(ProviderMessage(
+                                actor_role_enum=ACTOR_ROLE_TOOL,
+                                content_text=f"tool call aborted: {type(_tool_abort_exc).__name__}: {_tool_abort_exc}",
+                                tool_result_call_identifier=cid,
+                                tool_result_tool_name=getattr(tc, "tool_name", ""),
+                            ))
+                    raise
 
                 await self.session_manager.transition_state(
                     session_uuid, AGENT_STATE_COMMITTING_TURN_TRANSACTION

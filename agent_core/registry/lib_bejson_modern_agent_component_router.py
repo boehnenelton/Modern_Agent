@@ -163,6 +163,11 @@ class ComponentRouter:
         else:
             self._instances.pop((subsystem_name, component_name), None)
 
+    @property
+    def cached_instances(self) -> Dict[Tuple[str, str], Any]:
+        """Public read-only snapshot of cached engine instances for readiness probes (FUN-02)."""
+        return dict(self._instances)
+
     def get_cached_instance(self, subsystem_name: str, component_name: str) -> Optional[Any]:
         """Return the currently cached engine instance for a slot, or None if unresolved."""
         return self._instances.get((subsystem_name, component_name))

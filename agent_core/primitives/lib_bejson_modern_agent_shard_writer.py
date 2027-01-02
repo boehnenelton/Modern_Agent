@@ -35,13 +35,19 @@ class ShardWriter:
 
     def __init__(self, registry: SchemaRegistryInterface, database_root_path: Path,
                  entity_documents: EntityDocumentsInterface, atomic_writer: AtomicWriterInterface,
-                 path_lock: PathLockInterface, shard_row_cap: int = SHARD_ROW_CAP_DEFAULT):
+                 path_lock: PathLockInterface, shard_row_cap: int = SHARD_ROW_CAP_DEFAULT,
+                 payload_blob_spill_enabled: bool = True,
+                 shard_sealing_enabled: bool = True,
+                 two_tier_locking_enabled: bool = True):
         self.registry = registry
         self.entity_documents = entity_documents
         self.atomic_writer = atomic_writer
         self.path_lock = path_lock
         self.database_root_path = Path(database_root_path)
         self.shard_row_cap = shard_row_cap
+        self.payload_blob_spill_enabled = bool(payload_blob_spill_enabled)
+        self.shard_sealing_enabled = bool(shard_sealing_enabled)
+        self.two_tier_locking_enabled = bool(two_tier_locking_enabled)
         self.shard_index_path = self.database_root_path / "entities" / "shard_index.105.bejson"
         self._active_shard_by_key: dict = {}
 

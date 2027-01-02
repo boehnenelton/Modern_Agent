@@ -165,6 +165,7 @@ class DesktopTextualHudEngine(HudEngineInterface):
             return HudCommand("confirm_decision", {"raw_input": text})
         if text.startswith("/"):
             return parse_operator_slash_command(text, snap)
+        sid = snap.active_session_uuid if snap is not None else ""
         return HudCommand("prompt", {"text": text, "session_uuid": sid})
 
     def _build_textual_app(self, initial_snapshot: HudSnapshot) -> Any:

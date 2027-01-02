@@ -75,6 +75,8 @@ def compose_provider_stack(router: ComponentRouter,
         action_tags_max_per_response=int(config.get("provider_action_tags_max_per_response", DEFAULT_ACTION_TAGS_MAX_PER_RESPONSE)),
         action_tags_max_payload_bytes=int(config.get("provider_action_tags_max_payload_bytes", DEFAULT_ACTION_TAGS_MAX_PAYLOAD_BYTES)),
         context_bubble_enabled=bool(config.get("gate.provider.context_bubble_enabled", True)),
+        circuit_breaker_enabled=config.gate_enabled("gate.provider.circuit_breaker_enabled", True),
+        query_leak_guard_enabled=config.gate_enabled("gate.provider.query_leak_guard_enabled", True),
         context_bubble_rebuild_interval=int(config.get("provider_context_bubble_rebuild_interval", DEFAULT_CONTEXT_BUBBLE_REBUILD_INTERVAL)),
     )
     return ProviderStack(credential_resolver, provider_transport)

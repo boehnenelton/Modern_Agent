@@ -32,7 +32,19 @@ CHECKPOINT_INDEX_FIELDS: List[Tuple[str, str]] = [
     ("created_at", "string"),
 ]
 
-DEFAULT_SKIP_DIRS: Set[str] = {".git", "__pycache__", ".pytest_cache", ".mypy_cache", ".vfs_checkpoints"}
+DEFAULT_SKIP_DIRS: Set[str] = {
+    ".git", "__pycache__", ".pytest_cache", ".mypy_cache", ".vfs_checkpoints",
+    "config", "lib", "db", "data", ".modern_agent_backups",
+}
+def _stream_sha256(file_path: Path, chunk_size: int = 65536) -> str:
+    h = hashlib.sha256()
+    with open(file_path, "rb") as fh:
+        while True:
+            chunk = fh.read(chunk_size)
+            if not chunk:
+                break
+            h.update(chunk)
+    return h.hexdigest()
 DEFAULT_SKIP_SUFFIXES: Set[str] = {".pyc", ".pyo", ".lock"}
 
 
@@ -50,10 +62,16 @@ class VfsCheckpointManager:
         self.index_path = self.checkpoint_dir / "vfs_checkpoints.105a.bejson"
 
     def _is_excluded(self, path: Path) -> bool:
+        # Skip symlinks before resolve() so symlinks pointing outside workspace never raise ValueError (FUN-23)
+        if path.is_symlink():
+            return True
         resolved = path.resolve()
         if resolved == self.checkpoint_dir or self.checkpoint_dir in resolved.parents:
             return True
-        rel_parts = resolved.relative_to(self.workspace_root).parts
+        try:
+            rel_parts = resolved.relative_to(self.workspace_root).parts
+        except ValueError:
+            return True
         if any(part in DEFAULT_SKIP_DIRS for part in rel_parts):
             return True
         if resolved.is_file() and resolved.suffix in DEFAULT_SKIP_SUFFIXES:
@@ -78,7 +96,7 @@ class VfsCheckpointManager:
                     tf.add(item, arcname=arcname, recursive=False)
                     file_count += 1
 
-        digest = hashlib.sha256(archive_path.read_bytes()).hexdigest()
+        digest = _stream_sha256(archive_path)
         record: Dict[str, Any] = {
             "checkpoint_id": ckpt_id,
             "step_id": str(step_id),
@@ -109,10 +127,17 @@ class VfsCheckpointManager:
         if not archive_path.is_file():
             raise FileNotFoundError(f"Checkpoint archive missing: {archive_path}")
 
-        actual_sha = hashlib.sha256(archive_path.read_bytes()).hexdigest()
+        actual_sha = _stream_sha256(archive_path)
         if actual_sha != str(match["sha256"]):
             raise ValueError(f"Checkpoint archive integrity mismatch for {checkpoint_id}")
 
+        # Write rollback journal before mutating workspace (FUN-23)
+        journal_path = self.checkpoint_dir / "rollback_journal.json"
+        import json as _json
+        journal_path.write_text(
+            _json.dumps({"checkpoint_id": checkpoint_id, "archive_path": str(archive_path), "started_at": utc_now_iso()}),
+            encoding="utf-8",
+        )
         # Remove current non-excluded files and empty directories before restoring
         removed_files = 0
         for item in sorted(self.workspace_root.rglob("*"), reverse=True):
@@ -144,6 +169,10 @@ class VfsCheckpointManager:
                     os.chmod(dest, member.mode & 0o777)
                     restored_files += 1
 
+        try:
+            journal_path.unlink(missing_ok=True)
+        except OSError:
+            pass
         LOGGER.info(
             "Rolled back workspace to %s (removed=%d, restored=%d)",
             checkpoint_id,

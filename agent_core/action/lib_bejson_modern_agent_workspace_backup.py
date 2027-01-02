@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from agent_core.primitives.lib_bejson_modern_agent_core_bootstrap import (
+    ResilientPIDLock,
     utc_now_iso,
     core_add_record_105,
     core_atomic_write,
@@ -98,15 +99,44 @@ def _load_or_create_checkpoints(workspace_root: Path) -> Tuple[Path, dict]:
     return cp_path, doc
 
 
+def _checkpoint_referenced_backup_ids(bdir: Path) -> set:
+    cp_path = bdir / CHECKPOINTS_FILENAME
+    if not cp_path.is_file() or cp_path.is_symlink():
+        return set()
+    cp_doc = core_load_file(str(cp_path))
+    if not isinstance(cp_doc, dict):
+        return set()
+    fmap = core_get_field_map(cp_doc)
+    csv_idx = fmap.get("backup_ids_csv")
+    if csv_idx is None:
+        return set()
+    referenced = set()
+    for row in cp_doc.get("Values", []):
+        if csv_idx < len(row):
+            for bid in str(row[csv_idx]).split(","):
+                if bid.strip():
+                    referenced.add(bid.strip())
+    return referenced
+
+
 def _prune_old_snapshots(bdir: Path, doc: dict) -> None:
     values = doc.get("Values", [])
     if len(values) <= MAX_BACKUP_SNAPSHOTS:
         return
     fmap = core_get_field_map(doc)
     bf_idx = fmap.get("backup_file")
+    bid_idx = fmap.get("backup_id")
+    protected_ids = _checkpoint_referenced_backup_ids(bdir)
     overflow = len(values) - MAX_BACKUP_SNAPSHOTS
-    removed = values[:overflow]
-    doc["Values"] = values[overflow:]
+    kept = []
+    removed = []
+    for row in values:
+        bid = str(row[bid_idx]) if (bid_idx is not None and bid_idx < len(row)) else ""
+        if len(removed) < overflow and bid not in protected_ids:
+            removed.append(row)
+        else:
+            kept.append(row)
+    doc["Values"] = kept
     if bf_idx is not None:
         for row in removed:
             if bf_idx < len(row):
@@ -147,17 +177,19 @@ def snapshot_before_write(
     snap_path = bdir / snap_name
     atomic_writer.replace_content(snap_path, raw_bytes)
 
-    ledger_path, doc = _load_or_create_ledger(ws)
-    core_add_record_105(doc, [backup_id, rel, digest, snap_name, tool_name, utc_now_iso()])
-    _prune_old_snapshots(bdir, doc)
-    res = core_validate(doc)
-    if not res.valid:
-        try:
-            snap_path.unlink(missing_ok=True)
-        except OSError:
-            pass
-        return None
-    core_atomic_write(str(ledger_path), doc)
+    ledger_lock_target = bdir / LEDGER_FILENAME
+    with ResilientPIDLock(str(ledger_lock_target)):
+        ledger_path, doc = _load_or_create_ledger(ws)
+        core_add_record_105(doc, [backup_id, rel, digest, snap_name, tool_name, utc_now_iso()])
+        _prune_old_snapshots(bdir, doc)
+        res = core_validate(doc)
+        if not res.valid:
+            try:
+                snap_path.unlink(missing_ok=True)
+            except OSError:
+                pass
+            return None
+        core_atomic_write(str(ledger_path), doc)
     return backup_id
 
 
@@ -252,12 +284,13 @@ def create_checkpoint(workspace_root: Path, label: str) -> Tuple[bool, str]:
     for item in list_backups(ws):
         latest_by_path[item["relative_path"]] = item["backup_id"]
     ids_csv = ",".join(latest_by_path.values())
-    cp_path, doc = _load_or_create_checkpoints(ws)
-    core_add_record_105(doc, [clean_label, ids_csv, utc_now_iso()])
-    res = core_validate(doc)
-    if not res.valid:
-        return False, f"checkpoint validation failed: {res.errors}"
-    core_atomic_write(str(cp_path), doc)
+    with ResilientPIDLock(str(bdir / CHECKPOINTS_FILENAME)):
+        cp_path, doc = _load_or_create_checkpoints(ws)
+        core_add_record_105(doc, [clean_label, ids_csv, utc_now_iso()])
+        res = core_validate(doc)
+        if not res.valid:
+            return False, f"checkpoint validation failed: {res.errors}"
+        core_atomic_write(str(cp_path), doc)
     return True, f"checkpoint '{clean_label}' saved ({len(latest_by_path)} tracked file(s))"
 
 
@@ -319,6 +352,8 @@ def restore_backup_or_checkpoint(
             integrity_errors.append(f"{bid}: destination out of bounds")
             continue
         dest.parent.mkdir(parents=True, exist_ok=True)
+        if dest.is_file() and not dest.is_symlink():
+            snapshot_before_write(ws, dest, "restore_file_pre_undo", atomic_writer)
         atomic_writer.replace_content(dest, raw_bytes)
         restored.append(f"{meta['relative_path']} ({bid})")
 

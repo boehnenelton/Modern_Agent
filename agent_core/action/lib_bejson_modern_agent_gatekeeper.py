@@ -30,9 +30,12 @@ from agent_core.spi.lib_bejson_modern_agent_interfaces import (
 VERSION = 10110
 
 from agent_core.action.lib_bejson_modern_agent_confinement_helpers import (  # noqa: E402
-    DENIED_COMMAND_SUBSTRINGS, DENIED_SHELL_EXECUTABLES, READ_ONLY_SHELL_COMMANDS,
-    SHELL_WRITE_OPERATORS, path_has_symlink_component, resolve_confined_path, risk_rank,
+    DENIED_COMMAND_SUBSTRINGS, DENIED_SHELL_EXECUTABLES, PROTECTED_BACKUP_DIR_NAME,
+    READ_ONLY_SHELL_COMMANDS, SHELL_WRITE_OPERATORS, extract_subshell_fragments,
+    inspect_shell_command_fragment, is_protected_backup_path, path_has_symlink_component,
+    resolve_confined_path, risk_rank, tokenize_shell_with_operators,
 )
+from agent_core.hud.lib_bejson_modern_agent_hud_redactor import HudRedactor  # noqa: E402
 
 READ_ONLY_FS_TOOLS = frozenset({
     "read_file",
@@ -97,7 +100,34 @@ HIGH_RISK_WORKSPACE_STATE_TOOLS = frozenset({
     "restore_file",
 })
 
-PROTECTED_BACKUP_DIR_NAME = ".modern_agent_backups"
+COGNITIVE_READ_ONLY_TOOLS = frozenset({
+    "cognitive_search",
+    "cognitive_query",
+    "cognitive_list",
+    "cognitive_read",
+    "cognitive_status",
+    "cognitive_recall",
+})
+_SENSITIVE_ARG_KEY_RE = re.compile(r"(api_key|secret|token|password|passwd|authorization|cookie|credential|private_key)", re.IGNORECASE)
+_SHARED_AUDIT_REDACTOR = HudRedactor()
+
+
+def _redact_audit_value(val, _depth: int = 0):
+    if _depth > 6:
+        return "[REDACTED_DEPTH]"
+    if isinstance(val, dict):
+        out = {}
+        for k, v in val.items():
+            if _SENSITIVE_ARG_KEY_RE.search(str(k)):
+                out[str(k)] = "[REDACTED]"
+            else:
+                out[str(k)] = _redact_audit_value(v, _depth + 1)
+        return out
+    if isinstance(val, (list, tuple)):
+        return [_redact_audit_value(v, _depth + 1) for v in val]
+    if isinstance(val, str):
+        return _SHARED_AUDIT_REDACTOR.redact_text(val)
+    return val
 ACTIVE_PLAN_REL_PATH = Path("dev") / "active_plan.md"
 PLAN_MODE_WRITABLE_TOOLS = frozenset({"write_file", "append_file", "edit_file"})
 
@@ -181,12 +211,16 @@ class DefaultGatekeeper(GatekeeperInterface):
                  capability_tokens: Optional[CapabilityTokenInterface] = None,
                  require_confirmation_from: str = RISK_LEVEL_HIGH,
                  dry_run_mode: bool = False,
-                 plan_mode: bool = False):
+                 plan_mode: bool = False,
+                 path_confinement_enabled: bool = True,
+                 denied_commands_guard_enabled: bool = True):
         self.confirmation_dispatcher = confirmation_dispatcher
         self.capability_tokens = capability_tokens
         self.require_confirmation_from = require_confirmation_from
         self.dry_run_mode = bool(dry_run_mode)
         self.plan_mode = bool(plan_mode)
+        self.path_confinement_enabled = bool(path_confinement_enabled)
+        self.denied_commands_guard_enabled = bool(denied_commands_guard_enabled)
         self._pending_decisions: Dict[str, Tuple[Tuple[str, str, str, str, str, str, str], float]] = {}
 
     def set_dry_run(self, enabled: bool) -> bool:
@@ -207,192 +241,27 @@ class DefaultGatekeeper(GatekeeperInterface):
 
     def _assess_bash_fragment(self, command_text: str, action_request: ActionRequest,
                               simulated_cwd: Path) -> Tuple[Optional[RiskAssessment], Path, str]:
-        """Inspect one shell command fragment; returns (denied_assessment_or_None, updated_cwd, first_exec)."""
-        for forbidden_sub in DENIED_COMMAND_SUBSTRINGS:
-            if forbidden_sub in command_text:
-                return (
-                    RiskAssessment(
-                        surface_enum=SURFACE_BASH_SHELL,
-                        risk_level_enum=RISK_LEVEL_CRITICAL,
-                        side_effect_class_enum=SIDE_EFFECT_MUTATING,
-                        denied=True,
-                        reason_text=f"command contains denied pattern {forbidden_sub!r}",
-                    ),
-                    simulated_cwd,
-                    "",
-                )
-        try:
-            tokens = _tokenize_shell_with_operators(command_text)
-        except ValueError as exc:
+        """Inspect one shell command fragment via unified Tier 5 shell policy (SEC-03/09, BND-01)."""
+        denial_reason, updated_cwd, first_executable = inspect_shell_command_fragment(
+            command_text,
+            action_request.workspace_root_path,
+            simulated_cwd,
+            path_confinement_enabled=self.path_confinement_enabled,
+            denied_commands_guard_enabled=self.denied_commands_guard_enabled,
+        )
+        if denial_reason is not None:
             return (
                 RiskAssessment(
                     surface_enum=SURFACE_BASH_SHELL,
                     risk_level_enum=RISK_LEVEL_CRITICAL,
                     side_effect_class_enum=SIDE_EFFECT_MUTATING,
                     denied=True,
-                    reason_text=f"unparseable shell syntax: {exc}",
+                    reason_text=denial_reason,
                 ),
-                simulated_cwd,
-                "",
+                updated_cwd,
+                first_executable,
             )
-        if not tokens:
-            return (
-                RiskAssessment(
-                    surface_enum=SURFACE_BASH_SHELL,
-                    risk_level_enum=RISK_LEVEL_CRITICAL,
-                    side_effect_class_enum=SIDE_EFFECT_MUTATING,
-                    denied=True,
-                    reason_text="no command tokens",
-                ),
-                simulated_cwd,
-                "",
-            )
-
-        first_executable = ""
-        idx = 0
-        is_cmd_head = True
-        expect_redirect_target = False
-        while idx < len(tokens):
-            token = tokens[idx]
-            if token in _SHELL_SEPARATORS:
-                is_cmd_head = True
-                expect_redirect_target = False
-                idx += 1
-                continue
-            if token in _SHELL_REDIRECTORS or (token.endswith((">", "<")) and token[:-1].isdigit()):
-                expect_redirect_target = True
-                idx += 1
-                continue
-            if expect_redirect_target:
-                expect_redirect_target = False
-                if token.startswith("~"):
-                    raise AgentError(
-                        f"home-directory path {token!r} resolves outside workspace",
-                        E_AGENT_PATH_CONFINEMENT_VIOLATION,
-                    )
-                if token != "/dev/null":
-                    resolve_confined_path(action_request.workspace_root_path, simulated_cwd, token)
-                idx += 1
-                continue
-            if is_cmd_head:
-                # Skip leading VAR=val environment assignments while still checking their values for path escapes
-                if _ENV_ASSIGN_RE.match(token):
-                    _, _, rhs = token.partition("=")
-                    if rhs.startswith("~"):
-                        raise AgentError(
-                            f"home-directory path {rhs!r} resolves outside workspace",
-                            E_AGENT_PATH_CONFINEMENT_VIOLATION,
-                        )
-                    if rhs.startswith("/") or ".." in Path(rhs).parts:
-                        resolve_confined_path(action_request.workspace_root_path, simulated_cwd, rhs)
-                    idx += 1
-                    continue
-                executable_name = Path(token).name
-                if not first_executable:
-                    first_executable = executable_name
-                if executable_name in DENIED_SHELL_EXECUTABLES:
-                    return (
-                        RiskAssessment(
-                            surface_enum=SURFACE_BASH_SHELL,
-                            risk_level_enum=RISK_LEVEL_CRITICAL,
-                            side_effect_class_enum=SIDE_EFFECT_MUTATING,
-                            denied=True,
-                            reason_text=f"executable {executable_name!r} is on the deny-list",
-                        ),
-                        simulated_cwd,
-                        first_executable,
-                    )
-                # Transparent wrappers pass execution to the next non-flag command token
-                if executable_name in _TRANSPARENT_WRAPPERS:
-                    idx += 1
-                    _per_wrapper_value_flags = {
-                        "env": frozenset({"-u", "--unset", "-C", "--chdir"}),
-                        "timeout": frozenset({"-k", "--kill-after", "-s", "--signal"}),
-                        "nice": frozenset({"-n", "--adjustment"}),
-                        "stdbuf": frozenset({"-i", "-o", "-e"}),
-                        "xargs": frozenset({"-I", "-L", "-n", "-P", "-d", "-E", "-s", "-a"}),
-                        "chrt": frozenset({"-p"}),
-                        "ionice": frozenset({"-c", "-n", "-p"}),
-                        "taskset": frozenset({"-c", "-p"}),
-                    }
-                    value_flags = _per_wrapper_value_flags.get(executable_name, frozenset())
-                    while idx < len(tokens) and tokens[idx] not in _SHELL_SEPARATORS:
-                        nxt = tokens[idx]
-                        if nxt == "--":
-                            idx += 1
-                            break
-                        if executable_name == "env" and nxt in ("-S", "--split-string"):
-                            if idx + 1 < len(tokens):
-                                split_arg = tokens[idx + 1]
-                                sub_denied, simulated_cwd, sub_exe = self._assess_bash_fragment(
-                                    split_arg, action_request, simulated_cwd
-                                )
-                                if sub_denied is not None:
-                                    return sub_denied, simulated_cwd, first_executable or sub_exe
-                                idx += 2
-                            else:
-                                idx += 1
-                            continue
-                        if nxt in value_flags:
-                            idx += 2
-                            continue
-                        if nxt.startswith("-") or _ENV_ASSIGN_RE.match(nxt) or (
-                            executable_name == "timeout"
-                            and re.fullmatch(r"\d+(?:\.\d+)?[smhd]?", nxt) is not None
-                        ):
-                            idx += 1
-                            continue
-                        break
-                    is_cmd_head = True
-                    continue
-                is_cmd_head = False
-                if executable_name == "cd":
-                    if idx + 1 >= len(tokens) or tokens[idx + 1] in _SHELL_SEPARATORS:
-                        raise AgentError("bare 'cd' escapes workspace to HOME", E_AGENT_PATH_CONFINEMENT_VIOLATION)
-                    target_dir = tokens[idx + 1]
-                    if target_dir == "-" or target_dir.startswith("~"):
-                        raise AgentError(
-                            f"cd target {target_dir!r} escapes workspace confinement",
-                            E_AGENT_PATH_CONFINEMENT_VIOLATION,
-                        )
-                    simulated_cwd = resolve_confined_path(
-                        action_request.workspace_root_path,
-                        simulated_cwd,
-                        target_dir,
-                    )
-                    idx += 2
-                    continue
-                idx += 1
-                continue
-
-            if token.startswith("~"):
-                raise AgentError(
-                    f"home-directory path {token!r} resolves outside workspace",
-                    E_AGENT_PATH_CONFINEMENT_VIOLATION,
-                )
-            if token.startswith("/") or ".." in Path(token).parts:
-                resolve_confined_path(
-                    action_request.workspace_root_path,
-                    simulated_cwd,
-                    token,
-                )
-            elif not token.startswith("-"):
-                try:
-                    if path_has_symlink_component(
-                        action_request.workspace_root_path,
-                        simulated_cwd,
-                        token,
-                    ):
-                        resolve_confined_path(
-                            action_request.workspace_root_path,
-                            simulated_cwd,
-                            token,
-                        )
-                except OSError as exc:
-                    import logging
-                    logging.getLogger("modern_agent.gatekeeper").debug("relative symlink check skipped for %r: %s", token, exc)
-            idx += 1
-        return None, simulated_cwd, first_executable
+        return None, updated_cwd, first_executable
 
     def _assess_bash(self, action_request: ActionRequest) -> RiskAssessment:
         command_text = str(action_request.tool_call.arguments.get("command", "")).strip()
@@ -434,11 +303,12 @@ class DefaultGatekeeper(GatekeeperInterface):
         )
 
     def assess(self, action_request: ActionRequest) -> RiskAssessment:
-        resolve_confined_path(
-            action_request.workspace_root_path,
-            action_request.working_directory_path,
-            str(action_request.working_directory_path),
-        )
+        if self.path_confinement_enabled:
+            resolve_confined_path(
+                action_request.workspace_root_path,
+                action_request.working_directory_path,
+                str(action_request.working_directory_path),
+            )
         tool_name = action_request.tool_call.tool_name
         args = action_request.tool_call.arguments
         if tool_name == "bash":
@@ -571,6 +441,29 @@ class DefaultGatekeeper(GatekeeperInterface):
                 side_effect_class_enum=SIDE_EFFECT_MUTATING,
                 denied=False,
             )
+        if tool_name.startswith("cognitive_"):
+            if tool_name in COGNITIVE_READ_ONLY_TOOLS:
+                return RiskAssessment(
+                    surface_enum=SURFACE_FILE_SYSTEM,
+                    risk_level_enum=RISK_LEVEL_READ_ONLY,
+                    side_effect_class_enum=SIDE_EFFECT_READ_ONLY,
+                    denied=False,
+                )
+            if self.plan_mode:
+                return RiskAssessment(
+                    surface_enum=SURFACE_FILE_SYSTEM,
+                    risk_level_enum=RISK_LEVEL_HIGH,
+                    side_effect_class_enum=SIDE_EFFECT_MUTATING,
+                    denied=True,
+                    reason_text=f"PLAN_ONLY mode denies mutating cognitive tool {tool_name!r}",
+                )
+            cog_risk = RISK_LEVEL_HIGH if "delete" in tool_name else RISK_LEVEL_MEDIUM
+            return RiskAssessment(
+                surface_enum=SURFACE_FILE_SYSTEM,
+                risk_level_enum=cog_risk,
+                side_effect_class_enum=SIDE_EFFECT_MUTATING,
+                denied=False,
+            )
         raise AgentError(f"unknown tool {tool_name!r}", E_AGENT_UNKNOWN_TOOL)
 
     def _verify_capability_token(self, action_request: ActionRequest, assessment: RiskAssessment) -> None:
@@ -599,7 +492,7 @@ class DefaultGatekeeper(GatekeeperInterface):
 
     async def authorize(self, action_request: ActionRequest, assessment: RiskAssessment) -> AuthorizationDecision:
         self._verify_capability_token(action_request, assessment)
-        sanitized_args = json.dumps(dict(action_request.tool_call.arguments), sort_keys=True)
+        sanitized_args = json.dumps(_redact_audit_value(dict(action_request.tool_call.arguments)), sort_keys=True)
         if assessment.denied:
             raise AgentError(
                 f"gatekeeper denied {action_request.tool_call.tool_name}: {assessment.reason_text}",

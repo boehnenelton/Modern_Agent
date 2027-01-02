@@ -145,6 +145,14 @@ def create_app(
 
     app = Flask("modern_agent_flask_wrapper")
     app.config["MAX_CONTENT_LENGTH"] = _MAX_REQUEST_BODY_BYTES
+    from agent_core.primitives.lib_bejson_modern_agent_core_bootstrap import local_guard_install_flask_guard
+    local_guard_install_flask_guard(
+        app,
+        request,
+        jsonify,
+        max_content_length=_MAX_REQUEST_BODY_BYTES,
+        content_security_policy=_DEFAULT_CSP,
+    )
     sse_lock = threading.Lock()
     active_sse = [0]
     engine_service = service if service is not None else ModernAgentEngineService(version_tag=VERSION)
@@ -178,7 +186,11 @@ def create_app(
 
     def _require_auth() -> Optional[Any]:
         if not expected_token:
-            return None
+            if allow_unauthenticated is True:
+                return None
+            if request.method == "GET" and request.path in ("/api/health", "/api/ready"):
+                return None
+            return jsonify({"error": "unauthorized: API token required (or explicitly enable allow_unauthenticated=True)"}), 401
         supplied = request.headers.get("X-Agent-Token", "").strip()
         if not supplied:
             auth_hdr = request.headers.get("Authorization", "")
@@ -436,9 +448,13 @@ def create_app(
         with sse_lock:
             if active_sse[0] >= _MAX_SSE_SUBSCRIBERS:
                 return jsonify({"error": "too many concurrent SSE subscribers"}), 429
-            active_sse[0] += 1
 
         def _stream() -> Iterator[str]:
+            with sse_lock:
+                if active_sse[0] >= _MAX_SSE_SUBSCRIBERS:
+                    yield f"data: {json.dumps({'event_type': 'ERROR', 'error': 'too many concurrent SSE subscribers'})}\n\n"
+                    return
+                active_sse[0] += 1
             sub_q = engine_service.subscribe_events()
             emitted = 0
             try:
@@ -471,7 +487,8 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser.add_argument("--about", action="store_true", help="Print metadata and exit")
     parser.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=5050, help="Bind port (default: 5050)")
-    parser.add_argument("--token", default="", help="API token (X-Agent-Token / Bearer); or set MODERN_AGENT_API_TOKEN")
+    parser.add_argument("--token", default="", help="[DEPRECATED: visible in ps] API token; prefer MODERN_AGENT_API_TOKEN or --token-file")
+    parser.add_argument("--token-file", default="", help="Path to a file containing the API token (avoids exposing secret in argv/ps)")
     parser.add_argument("--allow-unauthenticated", action="store_true", help="Explicitly allow starting the HTTP server without an API token")
     return parser.parse_args(argv)
 
@@ -492,7 +509,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         print("Endpoints: /api/health, /api/ready, /api/engines, /api/sessions, /api/sessions/<uuid>/turn, /api/sessions/<uuid>/goal, /api/sessions/<uuid>/autonomous, /api/heartbeat, /api/heartbeat/killswitch, /api/heartbeat/stop, /api/confirmations, /api/events")
         return 0
 
-    effective_token = (args.token or os.environ.get("MODERN_AGENT_API_TOKEN", "")).strip()
+    file_token = ""
+    if getattr(args, "token_file", ""):
+        file_token = Path(args.token_file).read_text(encoding="utf-8").strip()
+    if args.token:
+        LOGGER.warning("Passing --token on CLI argv exposes the secret in process listings (ps); prefer MODERN_AGENT_API_TOKEN or --token-file.")
+    effective_token = (file_token or args.token or os.environ.get("MODERN_AGENT_API_TOKEN", "")).strip()
     if not effective_token and not args.allow_unauthenticated:
         sys.stderr.write(
             "ERROR: Refusing to start unauthenticated Flask server. "
@@ -500,7 +522,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         )
         return 2
     service = ModernAgentEngineService(version_tag=VERSION)
-    app = create_app(service=service, api_token=effective_token or None, auto_start=True)
+    app = create_app(service=service, api_token=effective_token or None, auto_start=True, allow_unauthenticated=bool(args.allow_unauthenticated))
     try:
         app.run(host=args.host, port=args.port, debug=False, threaded=True, use_reloader=False)
     except KeyboardInterrupt:

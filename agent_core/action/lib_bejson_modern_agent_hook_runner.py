@@ -744,7 +744,7 @@ class BejsonHookRunner:
         legacy_path: Path = DEFAULT_HOOKS_CONFIG_PATH,
         *,
         record_runs: bool = True,
-        strict_mfdb: bool = False,
+        strict_mfdb: bool = True,
     ) -> "BejsonHookRunner":
         if mfdb_manifest.is_file():
             try:

@@ -47,7 +47,7 @@ def compose_action_stack(router: ComponentRouter,
     confirmation_dispatcher = resolve(
         "confirmation_dispatcher",
         ConfirmationDispatcherInterface,
-        auto_approve_up_to=str(config.get("gatekeeper_auto_approve_up_to", "HIGH")),
+        auto_approve_up_to=str(config.get("gatekeeper_auto_approve_up_to", "MEDIUM")),
         decision_callback=decision_callback,
         timeout_seconds=float(config.get("gatekeeper_confirmation_timeout_seconds", DEFAULT_CONFIRMATION_TIMEOUT_SECONDS)),
     )
@@ -57,11 +57,14 @@ def compose_action_stack(router: ComponentRouter,
         confirmation_dispatcher=confirmation_dispatcher,
         capability_tokens=capability_tokens,
         require_confirmation_from=str(config.get("gatekeeper_require_confirmation_from", "HIGH")),
+        path_confinement_enabled=config.gate_enabled("gate.security.path_confinement_enabled", True),
+        denied_commands_guard_enabled=config.gate_enabled("gate.security.denied_commands_guard_enabled", True),
     )
     containment = resolve(
         "containment",
         ContainmentInterface,
         require_namespace_sandbox=config.gate_enabled("containment_require_namespace_sandbox", False),
+        env_scrubbing_enabled=config.gate_enabled("gate.security.env_scrubbing_enabled", True),
     )
     tool_executor = resolve(
         "tool_executor",

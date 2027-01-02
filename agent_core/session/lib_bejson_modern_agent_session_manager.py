@@ -108,6 +108,8 @@ class MultiSessionManager(SessionManagerInterface):
             verify_document(registry_doc)
             write_document_atomically(self.session_registry_path, registry_doc)
 
+        if environment:
+            self._save_session_env_sidecar(actual_session_uuid, environment)
         self._session_contexts[actual_session_uuid] = initial_context
         return initial_context
 
@@ -135,10 +137,11 @@ class MultiSessionManager(SessionManagerInterface):
                         pid = row[field_map[prefix + "owner_pid"]]
                         ticks = row[field_map[prefix + "owner_start_ticks"]]
                         ver = row[field_map[prefix + "context_version"]]
+                        env_map = self._load_session_env_sidecar(session_uuid)
                         ctx = SessionStateContext(
                             session_uuid=session_uuid,
                             working_directory_path=cwd,
-                            environment_variable_map={},
+                            environment_variable_map=env_map,
                             active_turn_uuid="",
                             context_version=ver,
                             state_enum=state,
@@ -185,8 +188,79 @@ class MultiSessionManager(SessionManagerInterface):
             async with TwoTierPathLock(self.session_registry_path):
                 await asyncio.to_thread(_persist_swap)
 
+            if updated.environment_variable_map:
+                self._save_session_env_sidecar(session_uuid, updated.environment_variable_map)
+
             with self._ctx_lock:
                 self._session_contexts[session_uuid] = updated
+
+    def _session_env_path(self, session_uuid: str) -> Path:
+        return self.data_root_path / "sessions" / session_uuid / "session_env.json"
+
+    def _save_session_env_sidecar(self, session_uuid: str, env_map: Mapping[str, str]) -> None:
+        try:
+            import json as _json
+            from agent_core.primitives.lib_bejson_modern_agent_atomic_writer import atomic_replace_file_content
+            from agent_core.primitives.lib_bejson_modern_agent_core_bootstrap import ResilientPIDLock
+            p = self._session_env_path(session_uuid)
+            p.parent.mkdir(parents=True, exist_ok=True)
+            safe = {str(k): str(v) for k, v in env_map.items() if not any(s in str(k).upper() for s in ("KEY", "SECRET", "TOKEN", "PASS", "AUTH"))}
+            with ResilientPIDLock(p):
+                atomic_replace_file_content(p, (_json.dumps(safe, sort_keys=True) + "\n").encode("utf-8"))
+        except Exception as exc:
+            LOGGER.debug("session env sidecar save skipped for %s: %s", session_uuid, exc)
+
+    def _load_session_env_sidecar(self, session_uuid: str) -> Dict[str, str]:
+        try:
+            import json as _json
+            p = self._session_env_path(session_uuid)
+            if p.is_file():
+                data = _json.loads(p.read_text(encoding="utf-8"))
+                if isinstance(data, dict):
+                    return {str(k): str(v) for k, v in data.items()}
+        except Exception as exc:
+            LOGGER.debug("session env sidecar load skipped for %s: %s", session_uuid, exc)
+        return {}
+
+    def update_context(
+        self,
+        session_uuid: str,
+        expected_version: int,
+        working_directory_path: Path,
+        environment: Optional[Mapping[str, str]] = None,
+    ) -> SessionStateContext:
+        """Synchronous CAS context update for slash commands like /cd (FUN-03)."""
+        from agent_core.primitives.lib_bejson_modern_agent_core_bootstrap import ResilientPIDLock
+        current = self.get_session(session_uuid)
+        if current.context_version != expected_version:
+            raise AgentError(
+                f"CAS failed on session {session_uuid}: expected version {expected_version}, got {current.context_version}",
+                E_AGENT_SESSION_ISOLATION_BREACH,
+            )
+        new_env = dict(environment) if environment is not None else dict(current.environment_variable_map)
+        updated = current.with_updates(
+            working_directory_path=Path(working_directory_path).resolve(),
+            environment_variable_map=new_env,
+            context_version=current.context_version + 1,
+        )
+        with ResilientPIDLock(self.session_registry_path):
+            registry_doc = self._load_registry_document()
+            field_map = core_get_field_map(registry_doc)
+            prefix = self.registry.entity_prefix(SESSION_REGISTRY_ENTITY) + "_"
+            for row in registry_doc.get("Values", []):
+                if row[0] == session_uuid:
+                    row[field_map[prefix + "working_directory_path"]] = str(updated.working_directory_path)
+                    row[field_map[prefix + "context_version"]] = updated.context_version
+                    row[field_map[prefix + "updated_at"]] = datetime.now(timezone.utc).isoformat()
+                    refresh_row_digest(registry_doc, row)
+                    break
+            verify_document(registry_doc)
+            write_document_atomically(self.session_registry_path, registry_doc)
+        if new_env:
+            self._save_session_env_sidecar(session_uuid, new_env)
+        with self._ctx_lock:
+            self._session_contexts[session_uuid] = updated
+        return updated
 
     def release_session(self, session_uuid: str) -> None:
         """Evict cached in-memory locks/contexts/shard-pointers for a terminated session."""

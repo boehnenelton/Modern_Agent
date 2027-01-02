@@ -58,6 +58,7 @@ bejson_mfdb_escapes_root = core_path_guard_module._bejson_mfdb_escapes_root
 
 LocalGuardError = local_guard_module.LocalGuardError
 local_guard_redact_secrets = local_guard_module.redact_secrets
+local_guard_install_flask_guard = local_guard_module.install_flask_guard
 local_guard_is_public_address = local_guard_module.is_public_address
 local_guard_build_guarded_opener = local_guard_module._build_guarded_opener
 local_guard_validate_fetch_url = local_guard_module.validate_fetch_url
